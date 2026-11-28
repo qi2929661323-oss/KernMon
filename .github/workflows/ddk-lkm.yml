@@ -27,6 +27,11 @@ on:
         required: false
         default: ''
         type: string
+      no_selinux_hide:
+        description: 'build without selinux_hide (for kernels that do not export SELinux internals)'
+        required: false
+        default: '0'
+        type: string
 
 jobs:
   build-kernelsu-ko:
@@ -64,6 +69,9 @@ jobs:
         fi
         if [ "${{ github.event_name }}" = "pull_request" ]; then
           EXTRA_ARGS="$EXTRA_ARGS KSU_IS_PR_BUILD=1"
+        fi
+        if [ "${{ inputs.no_selinux_hide }}" = "1" ]; then
+          EXTRA_ARGS="$EXTRA_ARGS KSU_NO_SELINUX_HIDE=1"
         fi
         CONFIG_KSU=m CC=clang make $EXTRA_ARGS
         
@@ -141,6 +149,9 @@ jobs:
         fi
         if [ "${{ github.event_name }}" = "pull_request" ]; then
           EXTRA_ARGS="$EXTRA_ARGS KSU_IS_PR_BUILD=1"
+        fi
+        if [ "${{ inputs.no_selinux_hide }}" = "1" ]; then
+          EXTRA_ARGS="$EXTRA_ARGS KSU_NO_SELINUX_HIDE=1"
         fi
         
         MDIR=$(realpath .)
