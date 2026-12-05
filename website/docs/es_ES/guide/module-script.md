@@ -37,7 +37,7 @@ No se deben incluir archivos exclusivos de los módulos, como `post-fs-data.sh`,
 
 Hay dos formas de ejecutar un script de un solo uso:
 
-- **Desde la tienda de módulos**: las entradas del registro de [KernMon Modules](https://modules.kernmon.org) con `kind: script` muestran una insignia "Script" y un botón **Ejecutar** en lugar de **Instalar**. La descarga se verifica con el tamaño y el SHA-256 del registro, y `module.prop` debe contener el `id` registrado.
+- **Desde la tienda de módulos**: las entradas del registro de [KernMon Modules](https://modules.kernelsu.org) con `kind: script` muestran una insignia "Script" y un botón **Ejecutar** en lugar de **Instalar**. La descarga se verifica con el tamaño y el SHA-256 del registro, y `module.prop` debe contener el `id` registrado.
 - **Desde un ZIP local**: si se selecciona un único ZIP del almacenamiento (o se abre uno desde otra aplicación) y su `module.prop` tiene `oneshot=true`, se abre la página de ejecución en lugar del instalador. La página también ofrece la opción **Instalar como módulo de todos modos**.
 
 Antes de ejecutar, el gestor comprueba que `module.prop` declare `oneshot` con un `id` válido y que `action.sh` exista en la raíz del ZIP, y a continuación extrae el ZIP. Se rechazan las rutas absolutas, `..`, los enlaces simbólicos y los archivos especiales, y el contenido extraído está limitado a 64 MiB y 4096 entradas.
@@ -55,7 +55,7 @@ La salida se muestra igual que la salida de Acción y se puede guardar. Después
 | Variable | Valor |
 | --- | --- |
 | `ASH_STANDALONE` | `1` |
-| `KernMon` | `true` |
+| `KERNMON` | `true` |
 | `KERNMON_VER`, `KERNMON_VER_CODE`, `KERNMON_KERNEL_VER_CODE` | versiones de KernMon, igual que para los módulos |
 | `KERNMON_LATE_LOAD` | `1` solo en [modo de carga tardía](module.md#late-load-mode) |
 | `KERNMON_MODULE` | el ID del script |
@@ -152,4 +152,4 @@ MODE=${KERNMON_PARAM_MODE:-a}
 
 ## Publicación {#publishing}
 
-Para publicar un script de un solo uso en [KernMon Modules](https://modules.kernmon.org), hay que establecer `kind: script` en `module.yaml`. Consultar [Script entries](https://github.com/KernMon-Modules/tools/blob/main/docs/developers/module-yaml.md#script-entries-kind-script) para conocer las reglas del registro.
+Para publicar un script de un solo uso en [KernMon Modules](https://modules.kernelsu.org), hay que establecer `kind: script` en `module.yaml`. Consultar [Script entries](https://github.com/KernMon-Modules/tools/blob/main/docs/developers/module-yaml.md#script-entries-kind-script) para conocer las reglas del registro.

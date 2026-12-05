@@ -15,7 +15,7 @@ hero:
       link: /es_ES/guide/what-is-kernmon
     - theme: alt
       text: Ver en GitHub
-      link: https://github.com/your-org/KernMon
+      link: https://github.com/tiann/KernMon
 
 features:
   - title: Basado en el kernel

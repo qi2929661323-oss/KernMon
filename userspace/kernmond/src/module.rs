@@ -63,7 +63,7 @@ pub fn validate_module_id(module_id: &str) -> Result<()> {
 pub fn get_common_script_envs(module_id: Option<&str>) -> Vec<(&'static str, String)> {
     let mut envs = vec![
         ("ASH_STANDALONE", "1".to_string()),
-        ("KernMon", "true".to_string()),
+        ("KERNMON", "true".to_string()),
         ("KERNMON_KERNEL_VER_CODE", kernmoncalls::get_version().to_string()),
         ("KERNMON_VER_CODE", defs::VERSION_CODE.to_string()),
         ("KERNMON_VER", defs::VERSION_NAME.to_string()),

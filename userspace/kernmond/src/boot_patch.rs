@@ -487,7 +487,7 @@ pub struct BootPatchArgs {
     pub cmdline: Option<String>,
 
     #[command(flatten)]
-    config: KernmonConfigArgs,
+    config: KsuConfigArgs,
 
     /// Force enable adbd and disable adbd auth
     #[arg(long, default_value = "false")]
@@ -513,7 +513,7 @@ pub struct BootPatchArgs {
 /// KernMon module params, stored in ramdisk `/kernmon_config` (boot-patch) or the
 /// injected capsule (boot-patch-v2).
 #[derive(clap::Args, Debug, Default)]
-pub struct KernmonConfigArgs {
+pub struct KsuConfigArgs {
     /// Always allow shell to get root permission
     #[arg(long, default_value = "false")]
     allow_shell: bool,
@@ -545,7 +545,7 @@ pub struct KernmonConfigArgs {
 /// silently truncated there, so reject it on the host instead.
 const MAX_BLOCK_MODULES_LEN: usize = 255;
 
-impl KernmonConfigArgs {
+impl KsuConfigArgs {
     /// Validate options whose full value is only known after joining. Call
     /// before `apply` so the user gets an error instead of the kernel silently
     /// truncating an over-long list (which would leave some modules unblocked).
@@ -1161,7 +1161,7 @@ mod block_modules_tests {
 
     #[test]
     fn apply_writes_and_clears_block_modules() {
-        let args = KernmonConfigArgs {
+        let args = KsuConfigArgs {
             block_module: vec!["vr".to_owned(), "vklp".to_owned()],
             ..Default::default()
         };
@@ -1172,14 +1172,14 @@ mod block_modules_tests {
         assert!(config.contains(&"bundled=1".to_owned()));
 
         // Omitting the option removes a previously written entry.
-        let empty = KernmonConfigArgs::default();
+        let empty = KsuConfigArgs::default();
         empty.apply(&mut config);
         assert!(!config.iter().any(|v| v.starts_with("block_modules=")));
     }
 
     #[test]
     fn apply_replaces_existing_block_modules() {
-        let args = KernmonConfigArgs {
+        let args = KsuConfigArgs {
             block_module: vec!["vr".to_owned()],
             ..Default::default()
         };
@@ -1199,7 +1199,7 @@ mod block_modules_tests {
     fn apply_keeps_sibling_keys_with_shared_prefix() {
         // A key that merely starts with "block_modules" but is not the exact
         // "block_modules=" entry must not be dropped by retain().
-        let args = KernmonConfigArgs {
+        let args = KsuConfigArgs {
             block_module: vec!["vr".to_owned()],
             ..Default::default()
         };
@@ -1215,18 +1215,18 @@ mod block_modules_tests {
         // value budget must be rejected rather than silently truncated.
         let names: Vec<String> = (0..30).map(|i| format!("module_name_{i:03}")).collect();
         assert!(names.join(",").len() > MAX_BLOCK_MODULES_LEN);
-        let args = KernmonConfigArgs {
+        let args = KsuConfigArgs {
             block_module: names,
             ..Default::default()
         };
         assert!(args.validate().is_err());
 
         // A short list is accepted.
-        let ok = KernmonConfigArgs {
+        let ok = KsuConfigArgs {
             block_module: vec!["vr".to_owned(), "mkp".to_owned()],
             ..Default::default()
         };
         assert!(ok.validate().is_ok());
-        assert!(KernmonConfigArgs::default().validate().is_ok());
+        assert!(KsuConfigArgs::default().validate().is_ok());
     }
 }

@@ -80,7 +80,7 @@ SELinux-এর পুরো ধারণা ব্যাখ্যা করা �
 
 KernMon-এর Root Profile দিয়ে `su` চালানোর পরের root প্রসেসের SELinux context কাস্টমাইজ করা যায়। এই context-এর জন্য নির্দিষ্ট access control rule ঠিক করে দেওয়া যায়, ফলে root permission-এর ওপর সূক্ষ্ম (fine-grained) নিয়ন্ত্রণ পাওয়া যায়।
 
-সাধারণ ক্ষেত্রে কোনো অ্যাপ `su` চালালে প্রসেসটি **অবাধ অ্যাক্সেস** থাকা একটি SELinux domain-এ চলে যায়, যেমন `u:r:kernmon:s0`। Root Profile-এর মাধ্যমে এই domain-কে বদলে একটি কাস্টম domain করা যায়, যেমন `u:r:app1:s0`, এবং এই domain-এর জন্য একগুচ্ছ rule নির্ধারণ করা যায়:
+সাধারণ ক্ষেত্রে কোনো অ্যাপ `su` চালালে প্রসেসটি **অবাধ অ্যাক্সেস** থাকা একটি SELinux domain-এ চলে যায়, যেমন `u:r:ksu:s0`। Root Profile-এর মাধ্যমে এই domain-কে বদলে একটি কাস্টম domain করা যায়, যেমন `u:r:app1:s0`, এবং এই domain-এর জন্য একগুচ্ছ rule নির্ধারণ করা যায়:
 
 ```sh
 type app1
@@ -121,5 +121,5 @@ Root Profile-এর কনফিগারেশন ঠিকভাবে সে�
 2. "Umount modules by default" অপশন বন্ধ রাখুন, আর যেসব অ্যাপে মডিউল লোড হওয়া দরকার, সেগুলোর App Profile-এ আলাদাভাবে "Umount modules" অপশন চালু করে দিন ("blacklist"-এর মতো কাজ করে)।
 
 ::: info
-Kernel ভার্সন 5.10 বা তার পরের ডিভাইসে kernel বাড়তি কিছু করা ছাড়াই মডিউলগুলো আনমাউন্ট করে দেয়। তবে 5.10-এর নিচের kernel ভার্সনের ডিভাইসে এই অপশন নিছক একটি কনফিগারেশন সেটিং, এবং KernMon নিজে কোনো ব্যবস্থা নেয় না। 5.10-এর আগের kernel ভার্সনে "Umount modules" অপশন ব্যবহার করতে চাইলে `fs/namespace.c`-তে `path_umount` ফাংশনটি backport করতে হবে। এ বিষয়ে আরও তথ্য পাবেন [non-GKI ডিভাইসে ইন্টিগ্রেট করা](https://kernmon.example/guide/how-to-integrate-for-non-gki.html#how-to-backport-path_umount) পেজের শেষে। Zygiskernmon-র মতো কিছু মডিউলও মডিউল আনমাউন্ট করা প্রয়োজন কি না তা ঠিক করতে এই অপশন ব্যবহার করতে পারে।
+Kernel ভার্সন 5.10 বা তার পরের ডিভাইসে kernel বাড়তি কিছু করা ছাড়াই মডিউলগুলো আনমাউন্ট করে দেয়। তবে 5.10-এর নিচের kernel ভার্সনের ডিভাইসে এই অপশন নিছক একটি কনফিগারেশন সেটিং, এবং KernMon নিজে কোনো ব্যবস্থা নেয় না। 5.10-এর আগের kernel ভার্সনে "Umount modules" অপশন ব্যবহার করতে চাইলে `fs/namespace.c`-তে `path_umount` ফাংশনটি backport করতে হবে। এ বিষয়ে আরও তথ্য পাবেন [non-GKI ডিভাইসে ইন্টিগ্রেট করা](https://kernelsu.org/guide/how-to-integrate-for-non-gki.html#how-to-backport-path_umount) পেজের শেষে। Zygiskernmon-র মতো কিছু মডিউলও মডিউল আনমাউন্ট করা প্রয়োজন কি না তা ঠিক করতে এই অপশন ব্যবহার করতে পারে।
 :::

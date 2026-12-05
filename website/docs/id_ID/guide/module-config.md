@@ -69,7 +69,7 @@ Sistem konfigurasi memberlakukan batasan berikut:
 
 - **Saat boot**: Semua konfigurasi sementara dihapus selama tahap post-fs-data
 - **Saat uninstall modul**: Semua konfigurasi (persisten dan sementara) otomatis dihapus
-- Konfigurasi disimpan dalam format biner dengan magic number `0x4b53554d` ("KERNMON") dan validasi versi
+- Konfigurasi disimpan dalam format biner dengan magic number `0x4b53554d` ("KERNMONM") dan validasi versi
 
 ## Kasus Penggunaan
 

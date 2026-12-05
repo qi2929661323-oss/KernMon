@@ -43,7 +43,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.kernmon.manager.R
 import com.kernmon.manager.ui.UiMode
-import com.kernmon.manager.ui.component.KernmonIsValid
+import com.kernmon.manager.ui.component.KsuIsValid
 import com.kernmon.manager.ui.component.dialog.rememberLoadingDialog
 import com.kernmon.manager.ui.component.miuix.SendLogDialog
 import com.kernmon.manager.ui.component.uninstalldialog.UninstallDialog
@@ -126,7 +126,7 @@ fun SettingPagerMiuix(
                             checked = uiState.checkUpdate,
                             onCheckedChange = actions.onSetCheckUpdate
                         )
-                        KernmonIsValid {
+                        KsuIsValid {
                             SwitchPreference(
                                 title = stringResource(id = R.string.settings_module_check_update),
                                 summary = stringResource(id = R.string.settings_check_update_summary),
@@ -179,7 +179,7 @@ fun SettingPagerMiuix(
                         )
                     }
 
-                    KernmonIsValid {
+                    KsuIsValid {
                         Card(
                             modifier = Modifier
                                 .padding(top = 12.dp)
@@ -202,7 +202,7 @@ fun SettingPagerMiuix(
                         }
                     }
 
-                    KernmonIsValid {
+                    KsuIsValid {
                         Card(
                             modifier = Modifier
                                 .padding(top = 12.dp)

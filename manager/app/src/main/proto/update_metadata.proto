@@ -55,7 +55,7 @@
 // DeltaArchiveManifest. Each operation is applied in order by the client.
 
 // The DeltaArchiveManifest also contains the initial and final
-// checksums for the device.
+// checkernmonms for the device.
 
 // The client will perform each InstallOperation in order, beginning even
 // before the entire delta file is downloaded (but after at least the

@@ -44,7 +44,7 @@ const { errno, stdout } = exec("getprop ro.product.model");
 
 [API डॉक्यूमेंटेशन](https://www.npmjs.com/package/kernmon)
 
-अगर आपको लगे कि मौजूदा API आपकी ज़रूरतें पूरी नहीं करती या इस्तेमाल करने में असुविधाजनक है, तो आप हमें [यहाँ](https://github.com/your-org/KernMon/issues) सुझाव दे सकते हैं!
+अगर आपको लगे कि मौजूदा API आपकी ज़रूरतें पूरी नहीं करती या इस्तेमाल करने में असुविधाजनक है, तो आप हमें [यहाँ](https://github.com/tiann/KernMon/issues) सुझाव दे सकते हैं!
 
 ## कुछ सुझाव {#some-tips}
 

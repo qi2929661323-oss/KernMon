@@ -5,7 +5,7 @@ O KernMon fornece um mecanismo de módulo que consegue modificar o diretório do
 O mecanismo de módulos do KernMon é quase o mesmo do Magisk. Se você já está familiarizado com o desenvolvimento de módulos Magisk, o desenvolvimento de módulos KernMon é muito semelhante. Você pode pular a introdução dos módulos abaixo e só precisa ler [Diferenças com Magisk](difference-with-magisk.md).
 
 ::: warning METAMODULE NECESSÁRIO APENAS PARA MODIFICAÇÃO DE ARQUIVOS DO SISTEMA
-KernMon usa uma arquitetura [metamodule](metamodule.md) para montar o diretório `system`. **Somente se seu módulo precisar modificar arquivos `/system`** (via diretório `system`), você precisa instalar um metamodule (como [meta-overlayfs](https://github.com/your-org/KernMon/releases)). Outros recursos de módulos como scripts, regras sepolicy e system.prop funcionam sem um metamodule.
+KernMon usa uma arquitetura [metamodule](metamodule.md) para montar o diretório `system`. **Somente se seu módulo precisar modificar arquivos `/system`** (via diretório `system`), você precisa instalar um metamodule (como [meta-overlayfs](https://github.com/tiann/KernMon/releases)). Outros recursos de módulos como scripts, regras sepolicy e system.prop funcionam sem um metamodule.
 :::
 
 ## WebUI
@@ -139,7 +139,7 @@ Por favor, leia a seção [Scripts de inicialização](#scripts-de-inicializacao
 Em todos os scripts do seu módulo, use `MODDIR=${0%/*}` para obter o caminho do diretório base do seu módulo, **NÃO** codifique o caminho do seu módulo nos scripts.
 
 ::: tip DIFERENÇAS COM MAGISK
-Você pode usar a variável de ambiente `KernMon` para determinar se um script está sendo executado no KernMon ou Magisk. Se estiver executando no KernMon, esse valor será definido como `true`.
+Você pode usar a variável de ambiente `KERNMON` para determinar se um script está sendo executado no KernMon ou Magisk. Se estiver executando no KernMon, esse valor será definido como `true`.
 :::
 
 ### Diretório `system`
@@ -240,7 +240,7 @@ service myservice /data/adb/modules/mymodule/bin/myservice
     user root
     group root
     disabled
-    seclabel u:r:kernmon:s0
+    seclabel u:r:ksu:s0
 
 on property:sys.boot_completed=1
     start myservice
@@ -291,7 +291,7 @@ O script `customize.sh` é executado no shell BusyBox `ash` do KernMon com o Mod
 
 #### Variáveis
 
-- `KernMon` (bool): uma variável para marcar que o script está sendo executado no ambiente KernMon, e o valor desta variável sempre será `true`. Você pode usá-lo para distinguir entre KernMon e Magisk.
+- `KERNMON` (bool): uma variável para marcar que o script está sendo executado no ambiente KernMon, e o valor desta variável sempre será `true`. Você pode usá-lo para distinguir entre KernMon e Magisk.
 - `KERNMON_VER` (string): a string da versão do KernMon atualmente instalado (ex.: `v0.4.0`).
 - `KERNMON_VER_CODE` (int): o código da versão do KernMon atualmente instalado no espaço do usuário (ex.: `10672`).
 - `KERNMON_KERNEL_VER_CODE` (int): o código da versão do KernMon atualmente instalado no espaço do kernel (ex.: `10672`).
@@ -414,7 +414,7 @@ load_all_props_action
 *executar scripts de módulo service.sh
 *definir adereços para resetprop sem a opção -p
   **(Zygisk) hook zygote (iniciar o zygiskd)
-  **(Zygisk) montar zygisk_kernmon/module.prop
+  **(Zygisk) montar zygiskernmon/module.prop
 iniciar apps do sistema (início automático)
 ...
 inicialização completa (transmitir evento ACTION_BOOT_COMPLETED)

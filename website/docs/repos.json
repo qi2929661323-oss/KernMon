@@ -44,8 +44,8 @@
     {
         "maintainer": "th1nhhdk",
         "maintainer_link": "https://github.com/th1nhhdk",
-        "kernel_name": "android_kernel_sony_sm8250-kernmon",
-        "kernel_link": "https://github.com/th1nhhdk/android_kernel_sony_sm8250-kernmon",
+        "kernel_name": "android_kernel_sony_sm8250-kernelsu",
+        "kernel_link": "https://github.com/th1nhhdk/android_kernel_sony_sm8250-kernelsu",
         "devices": "Sony Xperia 1 II | Sony Xperia 5 II"
     },
     {
@@ -59,7 +59,7 @@
         "maintainer": "Hadad",
         "maintainer_link": "https://xdaforums.com/m/hadad.8351572/",
         "kernel_name": "android_kernel_xiaomi_onc",
-        "kernel_link": "https://github.com/hadadarjt/android_kernel_xiaomi_onc/tree/los21-KernMon/local-non-gerrit-review",
+        "kernel_link": "https://github.com/hadadarjt/android_kernel_xiaomi_onc/tree/los21-KERNMON/local-non-gerrit-review",
         "devices": "Redmi 7: onclite | Redmi Y3: onc"
     },
     {
@@ -94,7 +94,7 @@
         "maintainer": "zlm324",
         "maintainer_link": "https://github.com/zlm324",
         "kernel_name": "android_kernel_xiaomi_msm8998",
-        "kernel_link": "https://github.com/zlm324/android_kernel_xiaomi_msm8998_kernmon",
+        "kernel_link": "https://github.com/zlm324/android_kernel_xiaomi_msm8998_kernelsu",
         "devices": "MI 6 (sagit) and MIX 2 (chiron) for LineageOS"
     },
     {
@@ -163,8 +163,8 @@
     {
         "maintainer": "cibimo",
         "maintainer_link": "https://github.com/cibimo",
-        "kernel_name": "kernel_xiaomi_raphael_kernmon",
-        "kernel_link": "https://github.com/cibimo/kernel_xiaomi_raphael_kernmon",
+        "kernel_name": "kernel_xiaomi_raphael_kernelsu",
+        "kernel_link": "https://github.com/cibimo/kernel_xiaomi_raphael_kernelsu",
         "devices": "Xiaomi Redmi K20 Pro / Mi 9T Pro (raphael)"
     },
     {
@@ -268,8 +268,8 @@
     {
         "maintainer": "reocat",
         "maintainer_link": "https://github.com/reocat",
-        "kernel_name": "android_kernel_nokia_sdm660_kernmon",
-        "kernel_link": "https://github.com/reocat/android_kernel_nokia_sdm660_kernmon",
+        "kernel_name": "android_kernel_nokia_sdm660_kernelsu",
+        "kernel_link": "https://github.com/reocat/android_kernel_nokia_sdm660_kernelsu",
         "devices": "Nokia 6.1 (2018)"
     },
     {
@@ -311,14 +311,14 @@
         "maintainer": "TheNoFace",
         "maintainer_link": "https://github.com/TheNoFace",
         "kernel_name": "kernel_oneplus_msm8998",
-        "kernel_link": "https://github.com/TheNoFace/kernel_oneplus_msm8998/tree/pe-13-kernmon",
+        "kernel_link": "https://github.com/TheNoFace/kernel_oneplus_msm8998/tree/pe-13-kernelsu",
         "devices": "OnePlus 5/5T (cheeseburger/dumpling)"
     },
     {
         "maintainer": "Nipin NA (Joker-V2)",
         "maintainer_link": "https://github.com/Joker-V2",
         "kernel_name": "Xcalibur kernel (violet)",
-        "kernel_link": "https://github.com/Joker-V2/kernel_xiaomi_violet/tree/kernmon",
+        "kernel_link": "https://github.com/Joker-V2/kernel_xiaomi_violet/tree/kernelsu",
         "devices": "Xiaomi Redmi Note 7 Pro (violet)"
     },
     {
@@ -333,27 +333,27 @@
         "maintainer_link": "https://github.com/rushiranpise",
         "kernel_name": "android_kernel_samsung_exynos9610_mint",
         "kernel_link": "https://github.com/rushiranpise/android_kernel_samsung_exynos9610_mint",
-        "devices": "Kernel 4.14.194 exynos9610 Non-GKI Device, Added KernMon using manual method"
+        "devices": "Kernel 4.14.194 exynos9610 Non-GKI Device, Added KernelSu using manual method"
     },
     {
         "maintainer": "CN-Scars",
         "maintainer_link": "https://github.com/CN-Scars",
-        "kernel_name": "pixel_experience_kernel_xiaomi_sm8250_kernmon",
-        "kernel_link": "https://github.com/CN-Scars/pixel_experience_kernel_xiaomi_sm8250_kernmon",
+        "kernel_name": "pixel_experience_kernel_xiaomi_sm8250_kernelSU",
+        "kernel_link": "https://github.com/CN-Scars/pixel_experience_kernel_xiaomi_sm8250_kernelSU",
         "devices": "Pixel Experience Kernel 4.19.282 for Xiaomi Redmi K40S / Xiaomi Poco F4 (munch)"
     },
     {
         "maintainer": "exer",
         "maintainer_link": "https://github.com/ekkusa",
         "kernel_name": "Miyo Toku",
-        "kernel_link": "https://github.com/Miiyo/android_kernel_sony_sdm845/tree/KernMon/Toku",
+        "kernel_link": "https://github.com/Miiyo/android_kernel_sony_sdm845/tree/KERNMON/Toku",
         "devices": "Sony Tama (akari, apollo, aurora, akatsuki) (Linux 4.9)"
     },
     {
         "maintainer": "likkai",
         "maintainer_link": "https://github.com/likkai",
         "kernel_name": "Quicksilver Kernel",
-        "kernel_link": "https://github.com/likkai/kernmon_kernel_xiaomi_lisa",
+        "kernel_link": "https://github.com/likkai/kernelsu_kernel_xiaomi_lisa",
         "devices": "Xiaomi 11 Lite 5G NE (lisa)"
     },
     {
@@ -429,15 +429,15 @@
     {
         "maintainer": "zlm324",
         "maintainer_link": "https://github.com/zlm324",
-        "kernel_name": "android_kernel_xiaomi_msm8998_kernmon",
-        "kernel_link": "https://github.com/zlm324/android_kernel_xiaomi_msm8998_kernmon",
-        "devices": "a lineage kernel forked from LineageOS official repository, version 4.4.302, added kernmon."
+        "kernel_name": "android_kernel_xiaomi_msm8998_kernelsu",
+        "kernel_link": "https://github.com/zlm324/android_kernel_xiaomi_msm8998_kernelsu",
+        "devices": "a lineage kernel forked from LineageOS official repository, version 4.4.302, added kernelsu."
     },
     {
         "maintainer": "zlm324",
         "maintainer_link": "https://github.com/zlm324",
-        "kernel_name": "android_kernel_xiaomi_msm8953_kernmon",
-        "kernel_link": "https://github.com/zlm324/android_kernel_xiaomi_msm8953_kernmon",
+        "kernel_name": "android_kernel_xiaomi_msm8953_kernelsu",
+        "kernel_link": "https://github.com/zlm324/android_kernel_xiaomi_msm8953_kernelsu",
         "devices": "Xiaomi 5X (tiffany)"
     },
     {
@@ -458,7 +458,7 @@
         "maintainer": "starmoe",
         "maintainer_link": "https://github.com/bro-xun",
         "kernel_name": "android_kernel_oneplus_msm8998",
-        "kernel_link": "https://github.com/Bro-Xun/kernel_op5t_kernmon",
+        "kernel_link": "https://github.com/Bro-Xun/kernel_op5t_kernelsu",
         "devices": "Oneplus 5/5T, kernel version 4.4.302"
     },
     {
@@ -471,8 +471,8 @@
     {
         "maintainer": "Vaz15k",
         "maintainer_link": "https://github.com/Vaz15k",
-        "kernel_name": "kernmon-A70q",
-        "kernel_link": "https://github.com/Vaz15k/kernmon-A70q",
+        "kernel_name": "kernelSU-A70q",
+        "kernel_link": "https://github.com/Vaz15k/kernelSU-A70q",
         "devices": "Samsung Galaxy A70 ( A705MN / A705FN )"
     },
     {
@@ -486,7 +486,7 @@
         "maintainer": "wulan17",
         "maintainer_link": "https://github.com/wulan17",
         "kernel_name": "android_kernel_xiaomi_mt6765",
-        "kernel_link": "https://github.com/Mayuri-Chan/android_kernel_xiaomi_mt6765/tree/10-kernmon",
+        "kernel_link": "https://github.com/Mayuri-Chan/android_kernel_xiaomi_mt6765/tree/10-kernelsu",
         "devices": "Redmi 6/6A (cereus/cactus)"
     },
     {
@@ -556,7 +556,7 @@
         "maintainer": "picasso09",
         "maintainer_link": "https://github.com/picasso09",
         "kernel_name": "KernMon-RM6765R",
-        "kernel_link": "https://github.com/picasso09/RMX2189R/tree/c05-kernmon",
+        "kernel_link": "https://github.com/picasso09/RMX2189R/tree/c05-kernelsu",
         "devices": "Realme C11 12 15 (RM6765)"
     },
     {
@@ -576,13 +576,13 @@
     {
         "maintainer": "iceBear67",
         "maintainer_link": "https://github.com/iceBear67",
-        "kernel_name": "android_kernel_exynos9810_kernmon",
-        "kernel_link": "https://github.com/iceBear67/android_kernel_exynos9810_kernmon",
+        "kernel_name": "android_kernel_exynos9810_kernelsu",
+        "kernel_link": "https://github.com/iceBear67/android_kernel_exynos9810_kernelsu",
         "devices": "Galaxy Note 9(N960N/F)"
     },
     {
         "maintainer": "BlackMesa123",
-        "maintainer_link": "https://xdaforums.com/t/kernel-a546b-e-kernmon-v0-7-5-for-galaxy-a54-5g.4607539/",
+        "maintainer_link": "https://xdaforums.com/t/kernel-a546b-e-kernelsu-v0-7-5-for-galaxy-a54-5g.4607539/",
         "kernel_name": "android_kernel_samsung_s5e8835",
         "kernel_link": "https://github.com/BlackMesa123/android_kernel_samsung_s5e8835",
         "devices": "Samsung Galaxy A54 5G (a54x)"

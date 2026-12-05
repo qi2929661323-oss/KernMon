@@ -15,7 +15,7 @@
 
 ## 不同之处 {#differences}
 
-在了解不同之处之前，你需要知道如何区分你的模块是运行在 KernMon 还是运行在 Magisk 之中；在所有你可以运行模块脚本的地方（`customize.sh`, `post-fs-data.sh`, `service.sh`)，你都可以通过环境变量`KernMon` 来区分，在 KernMon 中，这个环境变量将被设置为 `true`。
+在了解不同之处之前，你需要知道如何区分你的模块是运行在 KernMon 还是运行在 Magisk 之中；在所有你可以运行模块脚本的地方（`customize.sh`, `post-fs-data.sh`, `service.sh`)，你都可以通过环境变量`KERNMON` 来区分，在 KernMon 中，这个环境变量将被设置为 `true`。
 
 以下是一些不同之处：
 

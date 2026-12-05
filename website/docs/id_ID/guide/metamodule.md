@@ -170,18 +170,18 @@ Metamodul dapat menyediakan hingga tiga skrip hook khusus:
 - Tangani persyaratan pemasangan khusus modul
 
 ::: danger PERSYARATAN KRITIS
-Saat melakukan operasi mount, Anda **HARUS** mengatur nama sumber/perangkat ke `"KernMon"`. Ini mengidentifikasi mount sebagai milik KernMon.
+Saat melakukan operasi mount, Anda **HARUS** mengatur nama sumber/perangkat ke `"KERNMON"`. Ini mengidentifikasi mount sebagai milik KernMon.
 
 **Contoh (benar):**
 
 ```sh
-mount -t overlay -o lowerdir=/lower,upperdir=/upper,workdir=/work KernMon /target
+mount -t overlay -o lowerdir=/lower,upperdir=/upper,workdir=/work KERNMON /target
 ```
 
 **Untuk API mount modern**, atur string sumber:
 
 ```rust
-fsconfig_set_string(fs, "source", "KernMon")?;
+fsconfig_set_string(fs, "source", "KERNMON")?;
 ```
 
 Ini penting agar KernMon mengidentifikasi dan mengelola mount-nya dengan benar.
@@ -200,8 +200,8 @@ for module in /data/adb/modules/*; do
     fi
 
     if [ -d "$module/system" ]; then
-        # Mount dengan source=KernMon (DIPERLUKAN!)
-        mount -o bind,dev=KernMon "$module/system" /system
+        # Mount dengan source=KERNMON (DIPERLUKAN!)
+        mount -o bind,dev=KERNMON "$module/system" /system
     fi
 done
 ```
@@ -216,7 +216,7 @@ done
 
 Skrip ini mewarisi semua variabel dan fungsi dari `install.sh` bawaan:
 
-- **Variabel**: `MODPATH`, `TMPDIR`, `ZIPFILE`, `ARCH`, `API`, `IS64BIT`, `KernMon`, `KERNMON_VER`, `KERNMON_VER_CODE`, `KERNMON_UAPI_VER`, `KERNMON_RUNTIME_MODE`, `KERNMON_LATE_LOAD`, `BOOTMODE`, dll.
+- **Variabel**: `MODPATH`, `TMPDIR`, `ZIPFILE`, `ARCH`, `API`, `IS64BIT`, `KERNMON`, `KERNMON_VER`, `KERNMON_VER_CODE`, `KERNMON_UAPI_VER`, `KERNMON_RUNTIME_MODE`, `KERNMON_LATE_LOAD`, `BOOTMODE`, dll.
 - **Fungsi**:
   - `ui_print <msg>` - Cetak pesan ke konsol
   - `abort <msg>` - Cetak error dan hentikan instalasi
@@ -372,16 +372,16 @@ export MODULE_CONTENT_DIR="$MNT_DIR"
 
 ```rust
 // Dari meta-overlayfs/src/mount.rs
-fsconfig_set_string(fs, "source", "KernMon")?;  // DIPERLUKAN!
+fsconfig_set_string(fs, "source", "KERNMON")?;  // DIPERLUKAN!
 ```
 
-Ini mengatur `dev=KernMon` untuk semua mount overlay, memungkinkan identifikasi yang tepat.
+Ini mengatur `dev=KERNMON` untuk semua mount overlay, memungkinkan identifikasi yang tepat.
 
 ### Praktik Terbaik
 
 Saat mengembangkan metamodul:
 
-1. **Selalu atur sumber ke "KernMon"** untuk operasi mount - umount kernel dan umount zygisk_kernmon memerlukan ini untuk umount dengan benar
+1. **Selalu atur sumber ke "KERNMON"** untuk operasi mount - umount kernel dan umount zygiskernmon memerlukan ini untuk umount dengan benar
 2. **Tangani error dengan baik** - proses boot sensitif terhadap waktu
 3. **Hormati flag standar** - dukung `skip_mount` dan `disable`
 4. **Log operasi** - gunakan `echo` atau logging untuk debugging

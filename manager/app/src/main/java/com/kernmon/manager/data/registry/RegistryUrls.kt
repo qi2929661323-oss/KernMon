@@ -6,7 +6,7 @@ import java.net.URLDecoder
 object RegistryUrls {
 
     /** Site root of KernMon Modules. All API paths are resolved against it. */
-    const val DEFAULT_BASE_URL = "https://modules.kernmon.org/"
+    const val DEFAULT_BASE_URL = "https://modules.kernelsu.org/"
 
     const val INDEX_PATH = "api/v1/index.json"
 

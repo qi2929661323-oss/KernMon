@@ -4,9 +4,9 @@ import android.webkit.JavascriptInterface
 import java.io.OutputStream
 import java.util.concurrent.ConcurrentHashMap
 
-const val TAG = "KernmonIO"
+const val TAG = "KsuIO"
 
-object KernmonIO {
+object KsuIO {
     private const val KERNMON_IO_VERSION = 1
     private const val MAX_OPEN_STREAMS = 50
 

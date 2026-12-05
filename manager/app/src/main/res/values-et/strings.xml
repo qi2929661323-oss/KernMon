@@ -16,7 +16,7 @@
     <string name="safe_mode">Turvarežiim</string>
     <string name="reboot_to_apply">Muudatuste rakendamiseks taaskäivita</string>
     <string name="home_learn_kernmon">Õpi KernMond</string>
-    <string name="home_learn_kernmon_url">https://kernmon.org/guide/what-is-kernmon.html</string>
+    <string name="home_learn_kernmon_url">https://kernelsu.org/guide/what-is-kernmon.html</string>
     <string name="profile_default">Vaikimisi</string>
     <string name="profile_namespace">Haagi nimeruum</string>
     <string name="profile_umount_modules">Lahtihaagitud moodulid</string>

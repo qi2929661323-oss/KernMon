@@ -15,7 +15,7 @@ hero:
       link: /id_ID/guide/what-is-kernmon
     - theme: alt
       text: Lihat di GitHub
-      link: https://github.com/your-org/KernMon
+      link: https://github.com/tiann/KernMon
 
 features:
   - title: Kernel-based

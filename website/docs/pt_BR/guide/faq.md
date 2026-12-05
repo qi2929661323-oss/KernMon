@@ -4,7 +4,7 @@
 
 O KernMon suporta dispositivos rodando Android com bootloader desbloqueado. No entanto, o suporte oficial é apenas para kernels Linux GKI 5.10+ (na prática isso significa que seu dispositivo precisa ter Android 12 de fábrica para ser compatível).
 
-Você pode verificar facilmente o suporte para o seu dispositivo através do gerenciador do KernMon, que está disponível [aqui](https://github.com/your-org/KernMon/releases). 
+Você pode verificar facilmente o suporte para o seu dispositivo através do gerenciador do KernMon, que está disponível [aqui](https://github.com/tiann/KernMon/releases). 
 
 Se o app mostrar `Não instalado`, significa que seu dispositivo é oficialmente suportado pelo KernMon.
 

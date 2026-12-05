@@ -6,7 +6,7 @@ description: Cómo instalar KernMon en dispositivos Android GKI. Comprueba si tu
 
 ## Comprueba si tu dispositivo es compatible {#check-if-your-device-is-supported}
 
-Descarga el gestor de KernMon desde [GitHub Releases](https://github.com/your-org/KernMon/releases) e instálalo en tu dispositivo:
+Descarga el gestor de KernMon desde [GitHub Releases](https://github.com/tiann/KernMon/releases) e instálalo en tu dispositivo:
 
 - Si la aplicación muestra `Unsupported`, significa que **tendrás que compilar el kernel por tu cuenta**; KernMon no proporciona ni proporcionará nunca un archivo boot.img para que lo flashees.
 - Si la aplicación muestra `Not installed`, tu dispositivo es compatible oficialmente con KernMon.
@@ -121,7 +121,7 @@ Desde la versión 3.3.0, si instalas KernMon por primera vez sin root, después 
 
 Si no quieres usar el gestor, también puedes instalar el LKM desde la línea de comandos. La herramienta `kernmond` que proporciona KernMon te ayuda a parchear rápidamente el firmware oficial para luego flashearlo.
 
-Esta herramienta es compatible con macOS, Linux y Windows. Puedes descargar la versión correspondiente desde [GitHub Release](https://github.com/your-org/KernMon/releases).
+Esta herramienta es compatible con macOS, Linux y Windows. Puedes descargar la versión correspondiente desde [GitHub Release](https://github.com/tiann/KernMon/releases).
 
 Uso: `kernmond boot-patch`. Puedes consultar la ayuda de la línea de comandos para ver las opciones concretas.
 
@@ -270,7 +270,7 @@ Requisito previo: tu dispositivo debe tener un Recovery personalizado, como TWRP
 
 Pasos:
 
-1. En [GitHub Releases](https://github.com/your-org/KernMon/releases), descarga el paquete ZIP cuyo nombre empieza por `AnyKernel3` y que coincida con la versión de tu dispositivo. Por ejemplo, si la versión del kernel del dispositivo es `android12-5.10.66`, debes descargar el archivo `AnyKernel3-android12-5.10.66_yyyy-MM.zip` (donde `yyyy` es el año y `MM` es el mes).
+1. En [GitHub Releases](https://github.com/tiann/KernMon/releases), descarga el paquete ZIP cuyo nombre empieza por `AnyKernel3` y que coincida con la versión de tu dispositivo. Por ejemplo, si la versión del kernel del dispositivo es `android12-5.10.66`, debes descargar el archivo `AnyKernel3-android12-5.10.66_yyyy-MM.zip` (donde `yyyy` es el año y `MM` es el mes).
 2. Reinicia el dispositivo en TWRP.
 3. Usa ADB para copiar AnyKernel3-*.zip a la ubicación `/sdcard` del dispositivo y elige instalarlo desde la interfaz gráfica de TWRP, o bien ejecuta directamente `adb sideload AnyKernel-*.zip` para instalarlo.
 

@@ -5,7 +5,7 @@ KernMon 提供了一個模組機制，它可以在保持系統分割區完整性
 KernMon 的模組運作機制與 Magisk 幾乎相同，如果您熟悉 Magisk 模組的開發，那麼開發 KernMon 的模組大同小異，您可以跳過下列有關模組的介紹，只需要瞭解 [KernMon 模組與 Magisk 模組的差異](difference-with-magisk.md)。
 
 ::: warning METAMODULE 僅在修改系統檔案時需要
-KernMon 使用 [metamodule](metamodule.md) 架構來掛載 `system` 目錄。**僅當您的模組需要修改 `/system` 檔案時**(透過 `system` 目錄)，您才需要安裝 metamodule(如 [meta-overlayfs](https://github.com/your-org/KernMon/releases))。其他模組功能如腳本、sepolicy 規則和 system.prop 無需 metamodule 即可運作。
+KernMon 使用 [metamodule](metamodule.md) 架構來掛載 `system` 目錄。**僅當您的模組需要修改 `/system` 檔案時**(透過 `system` 目錄)，您才需要安裝 metamodule(如 [meta-overlayfs](https://github.com/tiann/KernMon/releases))。其他模組功能如腳本、sepolicy 規則和 system.prop 無需 metamodule 即可運作。
 :::
 
 ## WebUI
@@ -142,7 +142,7 @@ webuiIcon=<path> (optional)
 在您的模組中的所有腳本中，請使用 `MODDIR=${0%/*}` 以取得您的模組基本目錄路徑；請不要在腳本中以硬式編碼的方式加入您的模組路徑。
 
 :::tip 與 Magisk 的差異
-您可以透過環境變數 `KernMon` 來判斷腳本是執行在 KernMon 還是 Magisk 中，如果執行在 KernMon，這個值會被設為 `true`。
+您可以透過環境變數 `KERNMON` 來判斷腳本是執行在 KernMon 還是 Magisk 中，如果執行在 KernMon，這個值會被設為 `true`。
 :::
 
 ### `system` 目錄 {#system-directories}
@@ -244,7 +244,7 @@ service myservice /data/adb/modules/mymodule/bin/myservice
     user root
     group root
     disabled
-    seclabel u:r:kernmon:s0
+    seclabel u:r:ksu:s0
 
 on property:sys.boot_completed=1
     start myservice
@@ -295,7 +295,7 @@ KernMon 模組不支援在 Recovery 中安裝！！
 
 #### 變數 {#variables}
 
-- `KernMon` (bool): 標示此腳本執行於 KernMon 環境中，此變數的值將永遠為 `true`，您可以透過它與 Magisk 進行區分。
+- `KERNMON` (bool): 標示此腳本執行於 KernMon 環境中，此變數的值將永遠為 `true`，您可以透過它與 Magisk 進行區分。
 - `KERNMON_VER` (string): KernMon 目前的版本名稱 (例如 `v0.4.0`)
 - `KERNMON_VER_CODE` (int): KernMon 使用者空間目前的版本代碼 (例如 `10672`)
 - `KERNMON_KERNEL_VER_CODE` (int): KernMon 核心空間目前的版本代碼 (例如 `10672`)
@@ -419,7 +419,7 @@ load_all_props_action
 *execute module scripts service.sh
 *set props for resetprop without -p option
   **(Zygisk) hook zygote (start zygiskd)
-  **(Zygisk) mount zygisk_kernmon/module.prop
+  **(Zygisk) mount zygiskernmon/module.prop
 start system apps (autostart)
 ...
 boot complete (broadcast ACTION_BOOT_COMPLETED event)

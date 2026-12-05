@@ -73,7 +73,7 @@ El sistema de configuración aplica los siguientes límites:
 
 - **En el arranque**: todas las configuraciones temporales se borran durante la etapa post-fs-data
 - **Al desinstalar el módulo**: todas las configuraciones (tanto persistentes como temporales) se eliminan automáticamente
-- Las configuraciones se almacenan en formato binario con el número mágico `0x4b53554d` ("KERNMON") y validación de versión
+- Las configuraciones se almacenan en formato binario con el número mágico `0x4b53554d` ("KERNMONM") y validación de versión
 
 ## Casos de uso {#use-cases}
 

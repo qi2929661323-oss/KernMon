@@ -15,7 +15,7 @@ Embora os módulos do KernMon e do Magisk tenham muitas semelhanças, existem in
 
 ## Diferenças
 
-Antes de entender as diferenças, é importante saber como identificar se o seu módulo está sendo executado no KernMon ou no Magisk. Você pode usar a variável de ambiente `KernMon` para diferenciá-lo em todos os locais onde você pode executar os scripts do módulo (`customize.sh`, `post-fs-data.sh`, `service.sh`). No KernMon, essa variável de ambiente será definida como `true`.
+Antes de entender as diferenças, é importante saber como identificar se o seu módulo está sendo executado no KernMon ou no Magisk. Você pode usar a variável de ambiente `KERNMON` para diferenciá-lo em todos os locais onde você pode executar os scripts do módulo (`customize.sh`, `post-fs-data.sh`, `service.sh`). No KernMon, essa variável de ambiente será definida como `true`.
 
 Aqui estão algumas diferenças:
 

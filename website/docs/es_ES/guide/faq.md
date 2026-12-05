@@ -8,7 +8,7 @@ description: Respuestas a preguntas frecuentes sobre KernMon acerca de la compat
 
 KernMon es compatible con dispositivos Android que tengan el bootloader desbloqueado. Sin embargo, el soporte oficial solo cubre los kernels Linux GKI 5.10+ (en la práctica, esto significa que el dispositivo debe haber salido de fábrica con Android 12 para ser compatible).
 
-Se puede comprobar fácilmente la compatibilidad del dispositivo mediante el gestor de KernMon, disponible [aquí](https://github.com/your-org/KernMon/releases).
+Se puede comprobar fácilmente la compatibilidad del dispositivo mediante el gestor de KernMon, disponible [aquí](https://github.com/tiann/KernMon/releases).
 
 Si la aplicación muestra `Not installed`, significa que el dispositivo es compatible oficialmente con KernMon.
 

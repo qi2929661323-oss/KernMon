@@ -5,7 +5,7 @@ KernMon menyediakan mekanisme modul yang mencapai efek memodifikasi direktori si
 Mekanisme modul KernMon hampir sama dengan Magisk. Jika Anda terbiasa dengan pengembangan modul Magisk, mengembangkan modul KernMon sangat mirip. Anda dapat melewati pengenalan modul di bawah ini dan hanya perlu membaca [difference-with-magisk](difference-with-magisk.md).
 
 ::: warning METAMODULE HANYA DIPERLUKAN UNTUK MODIFIKASI FILE SISTEM
-KernMon menggunakan arsitektur [metamodule](metamodule.md) untuk me-mount direktori `system`. **Hanya jika modul Anda perlu memodifikasi file `/system`** (melalui direktori `system`) Anda perlu menginstal metamodule (seperti [meta-overlayfs](https://github.com/your-org/KernMon/releases)). Fitur modul lainnya seperti skrip, aturan sepolicy, dan system.prop bekerja tanpa metamodule.
+KernMon menggunakan arsitektur [metamodule](metamodule.md) untuk me-mount direktori `system`. **Hanya jika modul Anda perlu memodifikasi file `/system`** (melalui direktori `system`) Anda perlu menginstal metamodule (seperti [meta-overlayfs](https://github.com/tiann/KernMon/releases)). Fitur modul lainnya seperti skrip, aturan sepolicy, dan system.prop bekerja tanpa metamodule.
 :::
 
 ## WebUI
@@ -137,7 +137,7 @@ Harap baca bagian [Boot Scripts](#boot-scripts) untuk memahami perbedaan antara 
 Di semua skrip modul Anda, harap gunakan `MODDIR=${0%/*}` untuk mendapatkan jalur direktori dasar modul Anda; lakukan **TIDAK** hardcode jalur modul Anda dalam skrip.
 
 ::: perbedaan tip dengan Magisk
-Anda dapat menggunakan variabel lingkungan KernMon untuk menentukan apakah skrip berjalan di KernMon atau Magisk. Jika berjalan di KernMon, nilai ini akan disetel ke true.
+Anda dapat menggunakan variabel lingkungan KERNMON untuk menentukan apakah skrip berjalan di KernMon atau Magisk. Jika berjalan di KernMon, nilai ini akan disetel ke true.
 :::
 
 ### `system` directory
@@ -241,7 +241,7 @@ service myservice /data/adb/modules/mymodule/bin/myservice
     user root
     group root
     disabled
-    seclabel u:r:kernmon:s0
+    seclabel u:r:ksu:s0
 
 on property:sys.boot_completed=1
     start myservice
@@ -292,7 +292,7 @@ Skrip `customize.sh` berjalan di shell BusyBox `ash` KernMon dengan "Mode Mandir
 
 #### Variable
 
-- `KernMon` (bool): variabel untuk menandai bahwa skrip berjalan di lingkungan KernMon, dan nilai variabel ini akan selalu benar. Anda dapat menggunakannya untuk membedakan antara KernMon dan Magisk.
+- `KERNMON` (bool): variabel untuk menandai bahwa skrip berjalan di lingkungan KernMon, dan nilai variabel ini akan selalu benar. Anda dapat menggunakannya untuk membedakan antara KernMon dan Magisk.
 - `KERNMON_VER` (string): string versi dari KernMon yang diinstal saat ini (mis. `v0.4.0`)
 - `KERNMON_VER_CODE` (int): kode versi KernMon yang terpasang saat ini di ruang pengguna (mis. `10672`)
 - `KERNMON_KERNEL_VER_CODE` (int): kode versi KernMon yang terpasang saat ini di ruang kernel (mis. `10672`)

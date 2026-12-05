@@ -15,7 +15,7 @@ hero:
       link: /zh_TW/guide/what-is-kernmon
     - theme: alt
       text: 在 GitHub 中檢視
-      link: https://github.com/your-org/KernMon
+      link: https://github.com/tiann/KernMon
 
 features:
   - title: 以核心為基礎

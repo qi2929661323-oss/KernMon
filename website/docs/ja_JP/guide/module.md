@@ -5,7 +5,7 @@ KernMon はシステムパーティションの整合性を維持しながら、
 KernMon のモジュール機構は、Magisk とほぼ同じです。Magisk のモジュール開発に慣れている方であれば、KernMon のモジュール開発も簡単でしょう。その場合は以下のモジュールの紹介は読み飛ばして、[Magisk との違い](difference-with-magisk.md)の内容だけ読めばOKです。
 
 ::: warning METAMODULE はシステムファイル変更時のみ必要
-KernMon は [metamodule](metamodule.md) アーキテクチャを使用して `system` ディレクトリをマウントします。**モジュールが `/system` ファイルを変更する必要がある場合のみ**（`system` ディレクトリ経由で）、metamodule ([meta-overlayfs](https://github.com/your-org/KernMon/releases)など) をインストールする必要があります。スクリプト、sepolicy ルール、system.propなどの他のモジュール機能は metamodule なしで動作します。
+KernMon は [metamodule](metamodule.md) アーキテクチャを使用して `system` ディレクトリをマウントします。**モジュールが `/system` ファイルを変更する必要がある場合のみ**（`system` ディレクトリ経由で）、metamodule ([meta-overlayfs](https://github.com/tiann/KernMon/releases)など) をインストールする必要があります。スクリプト、sepolicy ルール、system.propなどの他のモジュール機能は metamodule なしで動作します。
 :::
 
 ## WebUI
@@ -134,7 +134,7 @@ webuiIcon=<path> (optional)
 モジュールのすべてのスクリプトでは、`MODDIR=${0%/*}`を使えばモジュールのベースディレクトリのパスを取得できます。スクリプト内でモジュールのパスをハードコードしないでください。
 
 ::: tip Magisk との違い
-環境変数 `KernMon` を使用すると、スクリプトが KernMon と Magisk どちらで実行されているかを判断できます。KernMon で実行されている場合、この値は `true` に設定されます。
+環境変数 `KERNMON` を使用すると、スクリプトが KernMon と Magisk どちらで実行されているかを判断できます。KernMon で実行されている場合、この値は `true` に設定されます。
 :::
 
 ### `system` ディレクトリ
@@ -234,7 +234,7 @@ service myservice /data/adb/modules/mymodule/bin/myservice
     user root
     group root
     disabled
-    seclabel u:r:kernmon:s0
+    seclabel u:r:ksu:s0
 
 on property:sys.boot_completed=1
     start myservice
@@ -285,7 +285,7 @@ KernMon モジュールは、カスタムリカバリーからのインストー
 
 #### 変数
 
-- `KernMon` (bool): スクリプトが KernMon 環境で実行されていることを示すための変数で、この変数の値は常に true になります。KernMon と Magisk を区別するために使用できます。
+- `KERNMON` (bool): スクリプトが KernMon 環境で実行されていることを示すための変数で、この変数の値は常に true になります。KernMon と Magisk を区別するために使用できます。
 - `KERNMON_VER` (string): 現在インストールされている KernMon のバージョン文字列 (例: `v0.4.0`)
 - `KERNMON_VER_CODE` (int): ユーザー空間に現在インストールされているKernMonのバージョンコード (例: `10672`)
 - `KERNMON_KERNEL_VER_CODE` (int): 現在インストールされている KernMon のカーネル空間でのバージョンコード（例：`10672`）

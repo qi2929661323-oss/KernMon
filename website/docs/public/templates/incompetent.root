@@ -1,7 +1,7 @@
 {
     "id":"incompetent.root",
     "name":"Incompetent root",
-    "author":"kernmon.org",
+    "author":"kernelsu.org",
     "description":"A incompetent root user without any capability.",
     "uid":0,
     "gid":0,

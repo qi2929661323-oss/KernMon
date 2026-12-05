@@ -21,9 +21,9 @@ const llmsTxtTemplate = `# {title}
 ## Official links
 
 - Website: ${SITE_URL}
-- Source code: https://github.com/your-org/KernMon
-- Downloads (manager APK, LKM and GKI images): https://github.com/your-org/KernMon/releases
-- Telegram: https://t.me/your_channel
+- Source code: https://github.com/tiann/KernMon
+- Downloads (manager APK, LKM and GKI images): https://github.com/tiann/KernMon/releases
+- Telegram: https://t.me/KernMon
 
 ## Table of Contents
 
@@ -64,7 +64,7 @@ export default defineConfig( {
         }],
     ],
     sitemap: {
-        hostname: 'https://kernmon.example'
+        hostname: 'https://kernelsu.org'
     },
     buildEnd: async (config: SiteConfig) => {
         const templateDir = resolve(config.outDir, 'templates');

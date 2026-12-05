@@ -73,7 +73,7 @@ The configuration system enforces the following limits:
 
 - **On boot**: All temporary configurations are cleared during the post-fs-data stage
 - **On module uninstall**: All configurations (both persist and temp) are removed automatically
-- Configurations are stored in a binary format with magic number `0x4b53554d` ("KERNMON") and version validation
+- Configurations are stored in a binary format with magic number `0x4b53554d` ("KERNMONM") and version validation
 
 ## Use Cases
 

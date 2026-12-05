@@ -1,10 +1,10 @@
-// IKernmonInterface.aidl
+// IKsuInterface.aidl
 package com.kernmon.manager;
 
 import android.content.pm.PackageInfo;
 import rikka.parcelablelist.ParcelableListSlice;
 
-interface IKernmonInterface {
+interface IKsuInterface {
     ParcelableListSlice<PackageInfo> getPackages(int flags);
 
     int[] getUserIds();

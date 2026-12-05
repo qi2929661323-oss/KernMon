@@ -33,7 +33,7 @@ oneshot=true
 
 ワンショットスクリプトを実行する方法は 2 つあります：
 
-- **モジュールストアから**：[KernMon Modules](https://modules.kernmon.org) レジストリで `kind: script` が指定されたエントリには「Script」バッジが表示され、**インストール**の代わりに **Run** ボタンが表示されます。ダウンロードしたファイルはレジストリのサイズと SHA-256 で検証され、`module.prop` には登録済みの `id` が含まれている必要があります。
+- **モジュールストアから**：[KernMon Modules](https://modules.kernelsu.org) レジストリで `kind: script` が指定されたエントリには「Script」バッジが表示され、**インストール**の代わりに **Run** ボタンが表示されます。ダウンロードしたファイルはレジストリのサイズと SHA-256 で検証され、`module.prop` には登録済みの `id` が含まれている必要があります。
 - **ローカルの ZIP から**：ストレージから ZIP を 1 つ選択した場合（または他のアプリから開いた場合）、その `module.prop` に `oneshot=true` があれば、インストーラーの代わりに実行ページが開きます。このページでは **Install as module anyway** も選択できます。
 
 実行前に、マネージャーは `module.prop` が有効な `id` とともに `oneshot` を宣言していること、および ZIP のルートに `action.sh` が存在することを確認してから ZIP を展開します。絶対パス、`..`、シンボリックリンク、特殊ファイルは拒否され、展開される内容は 64 MiB および 4096 エントリまでに制限されます。
@@ -51,7 +51,7 @@ cd <dir> && <env> /data/adb/kernmon/bin/busybox sh ./action.sh </dev/null
 | 変数 | 値 |
 | --- | --- |
 | `ASH_STANDALONE` | `1` |
-| `KernMon` | `true` |
+| `KERNMON` | `true` |
 | `KERNMON_VER`, `KERNMON_VER_CODE`, `KERNMON_KERNEL_VER_CODE` | KernMon のバージョン（モジュールと同じ） |
 | `KERNMON_LATE_LOAD` | [late-load モード](module.md#late-load-mode)の場合のみ `1` |
 | `KERNMON_MODULE` | スクリプト ID |
@@ -148,4 +148,4 @@ MODE=${KERNMON_PARAM_MODE:-a}
 
 ## 公開
 
-ワンショットスクリプトを [KernMon Modules](https://modules.kernmon.org) で公開するには、`module.yaml` で `kind: script` を設定します。レジストリのルールについては [Script entries](https://github.com/KernMon-Modules/tools/blob/main/docs/developers/module-yaml.md#script-entries-kind-script) を参照してください。
+ワンショットスクリプトを [KernMon Modules](https://modules.kernelsu.org) で公開するには、`module.yaml` で `kind: script` を設定します。レジストリのルールについては [Script entries](https://github.com/KernMon-Modules/tools/blob/main/docs/developers/module-yaml.md#script-entries-kind-script) を参照してください。

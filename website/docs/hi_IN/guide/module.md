@@ -9,7 +9,7 @@ KernMon एक मॉड्यूल मैकेनिज़्म देता
 KernMon का मॉड्यूल मैकेनिज़्म लगभग Magisk जैसा ही है। अगर आप Magisk मॉड्यूल डेवलपमेंट से परिचित हैं, तो KernMon मॉड्यूल डेवलप करना काफ़ी मिलता-जुलता है। आप नीचे दिया गया मॉड्यूल का परिचय छोड़कर सीधे [Magisk से अंतर](difference-with-magisk.md) पढ़ सकते हैं।
 
 ::: warning METAMODULE सिर्फ़ सिस्टम फ़ाइलों में बदलाव के लिए ज़रूरी है
-KernMon `system` डायरेक्टरी को माउंट करने के लिए [metamodule](metamodule.md) आर्किटेक्चर इस्तेमाल करता है। **सिर्फ़ तब, जब आपके मॉड्यूल को `/system` की फ़ाइलों में बदलाव करना हो** (`system` डायरेक्टरी के ज़रिए), आपको कोई metamodule (जैसे [meta-overlayfs](https://github.com/your-org/KernMon/releases)) इंस्टॉल करना होगा। मॉड्यूल के बाक़ी फ़ीचर, जैसे स्क्रिप्ट, sepolicy नियम और system.prop, metamodule के बिना भी काम करते हैं।
+KernMon `system` डायरेक्टरी को माउंट करने के लिए [metamodule](metamodule.md) आर्किटेक्चर इस्तेमाल करता है। **सिर्फ़ तब, जब आपके मॉड्यूल को `/system` की फ़ाइलों में बदलाव करना हो** (`system` डायरेक्टरी के ज़रिए), आपको कोई metamodule (जैसे [meta-overlayfs](https://github.com/tiann/KernMon/releases)) इंस्टॉल करना होगा। मॉड्यूल के बाक़ी फ़ीचर, जैसे स्क्रिप्ट, sepolicy नियम और system.prop, metamodule के बिना भी काम करते हैं।
 :::
 
 ## WebUI {#webui}
@@ -144,7 +144,7 @@ webuiIcon=<path> (optional)
 अपने मॉड्यूल की सभी स्क्रिप्ट में, मॉड्यूल की base डायरेक्टरी का path पाने के लिए `MODDIR=${0%/*}` इस्तेमाल करें; स्क्रिप्ट में अपने मॉड्यूल का path hardcode **न** करें।
 
 ::: tip MAGISK से अंतर
-कोई स्क्रिप्ट KernMon में चल रही है या Magisk में, यह पता करने के लिए आप environment variable `KernMon` इस्तेमाल कर सकते हैं। KernMon में चलने पर इसकी वैल्यू `true` सेट होगी।
+कोई स्क्रिप्ट KernMon में चल रही है या Magisk में, यह पता करने के लिए आप environment variable `KERNMON` इस्तेमाल कर सकते हैं। KernMon में चलने पर इसकी वैल्यू `true` सेट होगी।
 :::
 
 ### `system` डायरेक्टरी {#system-directory}
@@ -249,7 +249,7 @@ service myservice /data/adb/modules/mymodule/bin/myservice
     user root
     group root
     disabled
-    seclabel u:r:kernmon:s0
+    seclabel u:r:ksu:s0
 
 on property:sys.boot_completed=1
     start myservice
@@ -307,7 +307,7 @@ exec -t 10000  bin/fixup --flag
 write    /proc/sys/kernel/printk_devkmsg on
 ```
 
-`exec` से शुरू किए गए प्रोग्राम root के रूप में, पूरी capabilities के साथ और बिना किसी SELinux पाबंदी के चलते हैं। उनकी working directory मॉड्यूल की preinit डायरेक्टरी होती है, stdin `/dev/null` होता है, और stdout/stderr को लाइन-दर-लाइन `kernmon_preinit[<MODID>]:` prefix के साथ kernel log में भेजा जाता है। Environment में सिर्फ़ `KernMon=true`, `KERNMON_PREINIT=1`, `MODID`, `PREINIT_DIR` और `PATH=/system/bin:/vendor/bin` होते हैं।
+`exec` से शुरू किए गए प्रोग्राम root के रूप में, पूरी capabilities के साथ और बिना किसी SELinux पाबंदी के चलते हैं। उनकी working directory मॉड्यूल की preinit डायरेक्टरी होती है, stdin `/dev/null` होता है, और stdout/stderr को लाइन-दर-लाइन `kernmon_preinit[<MODID>]:` prefix के साथ kernel log में भेजा जाता है। Environment में सिर्फ़ `KERNMON=true`, `KERNMON_PREINIT=1`, `MODID`, `PREINIT_DIR` और `PATH=/system/bin:/vendor/bin` होते हैं।
 
 ::: warning सीमाएँ
 - कोई shell नहीं होता: सिर्फ़ **statically linked** प्रोग्राम काम करते हैं, `/apex` अभी माउंट नहीं हुआ होता।
@@ -374,7 +374,7 @@ KernMon मॉड्यूल को custom Recovery में इंस्ट�
 
 #### Variables {#variables}
 
-- `KernMon` (bool): यह बताने वाला variable कि स्क्रिप्ट KernMon environment में चल रही है; इस variable की वैल्यू हमेशा true होगी। आप इसका इस्तेमाल KernMon और Magisk में फ़र्क़ करने के लिए कर सकते हैं।
+- `KERNMON` (bool): यह बताने वाला variable कि स्क्रिप्ट KernMon environment में चल रही है; इस variable की वैल्यू हमेशा true होगी। आप इसका इस्तेमाल KernMon और Magisk में फ़र्क़ करने के लिए कर सकते हैं।
 - `KERNMON_VER` (string): फ़िलहाल इंस्टॉल KernMon की वर्शन string (जैसे `v0.4.0`)।
 - `KERNMON_VER_CODE` (int): फ़िलहाल इंस्टॉल KernMon का userspace में वर्शन कोड (जैसे `10672`)।
 - `KERNMON_KERNEL_VER_CODE` (int): फ़िलहाल इंस्टॉल KernMon का kernel space में वर्शन कोड (जैसे `10672`)।
@@ -538,7 +538,7 @@ load_all_props_action
 *execute module scripts service.sh
 *set props for resetprop without -p option
   **(Zygisk) hook zygote (start zygiskd)
-  **(Zygisk) mount zygisk_kernmon/module.prop
+  **(Zygisk) mount zygiskernmon/module.prop
 start system apps (autostart)
 ...
 boot complete (broadcast ACTION_BOOT_COMPLETED event)

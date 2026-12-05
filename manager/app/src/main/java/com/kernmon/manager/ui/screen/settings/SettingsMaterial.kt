@@ -50,7 +50,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.kernmon.manager.R
 import com.kernmon.manager.ui.UiMode
-import com.kernmon.manager.ui.component.KernmonIsValid
+import com.kernmon.manager.ui.component.KsuIsValid
 import com.kernmon.manager.ui.component.material.ExpressiveScaffold
 import com.kernmon.manager.ui.component.material.SegmentedColumn
 import com.kernmon.manager.ui.component.material.SegmentedDropdownItem
@@ -94,7 +94,7 @@ fun SettingPagerMaterial(
                 .nestedScroll(scrollBehavior.nestedScrollConnection)
                 .verticalScroll(rememberScrollState())
         ) {
-            KernmonIsValid {
+            KsuIsValid {
                 SegmentedColumn(
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 13.dp),
                     content = listOf(
@@ -151,7 +151,7 @@ fun SettingPagerMaterial(
             )
 
             val profileTemplate = stringResource(id = R.string.settings_profile_template)
-            KernmonIsValid {
+            KsuIsValid {
                 SegmentedColumn(
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 13.dp),
                     content = listOf {
@@ -171,7 +171,7 @@ fun SettingPagerMaterial(
                 )
             }
 
-            KernmonIsValid {
+            KsuIsValid {
                 val suCompatModeItems = listOf(
                     stringResource(id = R.string.settings_mode_enable_by_default),
                     stringResource(id = R.string.settings_mode_disable_until_reboot),

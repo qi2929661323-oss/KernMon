@@ -19,7 +19,7 @@ Although KernMon and Magisk modules have many similarities, there are inevitably
 
 ## Differences
 
-Before understanding the differences, it's important to know how to identify whether your module is running in KernMon or Magisk. You can use the environment variable `KernMon` to differentiate it in all places where you can run module scripts (`customize.sh`, `post-fs-data.sh`, `service.sh`). In KernMon, this environment variable will be set to `true`.
+Before understanding the differences, it's important to know how to identify whether your module is running in KernMon or Magisk. You can use the environment variable `KERNMON` to differentiate it in all places where you can run module scripts (`customize.sh`, `post-fs-data.sh`, `service.sh`). In KernMon, this environment variable will be set to `true`.
 
 Here are some differences:
 

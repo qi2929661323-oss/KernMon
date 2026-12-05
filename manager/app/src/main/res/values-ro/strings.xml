@@ -42,7 +42,7 @@
     <string name="reboot_to_apply">Repornește pentru ca modificările să intre în vigoare</string>
     <string name="module_magisk_conflict">Modulele sunt dezactivate deoarece sunt în conflict cu cele ale Magisk-ului!</string>
     <string name="home_learn_kernmon">Află mai multe despre KernMon</string>
-    <string name="home_learn_kernmon_url">https://kernmon.org/guide/what-is-kernmon.html</string>
+    <string name="home_learn_kernmon_url">https://kernelsu.org/guide/what-is-kernmon.html</string>
     <string name="home_click_to_learn_kernmon">Află cum să instalezi KernMon și să utilizezi module</string>
     <string name="home_support_title">Suport</string>
     <string name="home_support_content">KernMon este, și va fi întotdeauna, gratuit și cu codul sursă deschis. Cu toate acestea, ne poți arăta că îți pasă făcând o donație.</string>

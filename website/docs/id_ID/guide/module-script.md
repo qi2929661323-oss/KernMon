@@ -33,7 +33,7 @@ Jangan sertakan file khusus modul seperti `post-fs-data.sh`, `service.sh`, `syst
 
 Ada dua cara untuk menjalankan skrip sekali jalan:
 
-- **Dari toko modul**: entri registri [KernMon Modules](https://modules.kernmon.org) dengan `kind: script` menampilkan lencana "Script" dan tombol **Run** alih-alih **Pasang**. Unduhan diperiksa terhadap ukuran dan SHA-256 dari registri, dan `module.prop` harus memuat `id` yang terdaftar.
+- **Dari toko modul**: entri registri [KernMon Modules](https://modules.kernelsu.org) dengan `kind: script` menampilkan lencana "Script" dan tombol **Run** alih-alih **Pasang**. Unduhan diperiksa terhadap ukuran dan SHA-256 dari registri, dan `module.prop` harus memuat `id` yang terdaftar.
 - **Dari ZIP lokal**: jika Anda memilih satu ZIP dari penyimpanan (atau membukanya dari aplikasi lain) dan `module.prop`-nya memiliki `oneshot=true`, halaman eksekusi akan terbuka alih-alih penginstal. Halaman ini juga menawarkan **Install as module anyway**.
 
 Sebelum menjalankan, manager memeriksa bahwa `module.prop` mendeklarasikan `oneshot` dengan `id` yang valid dan bahwa `action.sh` ada di root ZIP, lalu mengekstrak ZIP. Path absolut, `..`, symlink, dan file khusus ditolak, dan isi yang diekstrak dibatasi hingga 64 MiB dan 4096 entri.
@@ -51,7 +51,7 @@ Output ditampilkan seperti output Action dan dapat disimpan. Direktori hasil eks
 | Variabel | Nilai |
 | --- | --- |
 | `ASH_STANDALONE` | `1` |
-| `KernMon` | `true` |
+| `KERNMON` | `true` |
 | `KERNMON_VER`, `KERNMON_VER_CODE`, `KERNMON_KERNEL_VER_CODE` | Versi KernMon, sama seperti untuk modul |
 | `KERNMON_LATE_LOAD` | `1` hanya dalam [mode late-load](module.md#late-load-mode) |
 | `KERNMON_MODULE` | ID skrip |
@@ -148,4 +148,4 @@ MODE=${KERNMON_PARAM_MODE:-a}
 
 ## Publikasi
 
-Untuk memublikasikan skrip sekali jalan di [KernMon Modules](https://modules.kernmon.org), atur `kind: script` di `module.yaml`. Lihat [Script entries](https://github.com/KernMon-Modules/tools/blob/main/docs/developers/module-yaml.md#script-entries-kind-script) untuk aturan registri.
+Untuk memublikasikan skrip sekali jalan di [KernMon Modules](https://modules.kernelsu.org), atur `kind: script` di `module.yaml`. Lihat [Script entries](https://github.com/KernMon-Modules/tools/blob/main/docs/developers/module-yaml.md#script-entries-kind-script) untuk aturan registri.

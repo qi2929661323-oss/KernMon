@@ -49,7 +49,7 @@ fun ChooseKmiDialogMaterial(
                     onSelected(selectedKmi.value)
                     onDismissRequest()
                 },
-                enabled = selectedKmi.value.isNotBlank()
+                enabled = supportedKMIs.contains(selectedKmi.value)
             ) {
                 Text(stringResource(id = R.string.confirm))
             }

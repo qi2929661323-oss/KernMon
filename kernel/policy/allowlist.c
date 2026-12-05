@@ -26,7 +26,7 @@
 #include "infra/su_mount_ns.h"
 #include "feature/shell_su_adb_only.h"
 
-#define FILE_MAGIC 0x7f4b5355 // ' KernMon', u32
+#define FILE_MAGIC 0x7f4b5355 // ' KERNMON', u32
 #define FILE_FORMAT_VERSION 4 // u32
 
 #define KERNMON_APP_PROFILE_PRESERVE_UID 9999 // NOBODY_UID

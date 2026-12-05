@@ -33,7 +33,7 @@ oneshot=true
 
 Запустить одноразовый скрипт можно двумя способами:
 
-- **Из магазина модулей**: записи реестра [KernMon Modules](https://modules.kernmon.org) с `kind: script` отображаются со значком «Script» и кнопкой **Run** вместо **Установка**. Загруженный файл проверяется по размеру и SHA-256 из реестра, а `module.prop` должен содержать зарегистрированный `id`.
+- **Из магазина модулей**: записи реестра [KernMon Modules](https://modules.kernelsu.org) с `kind: script` отображаются со значком «Script» и кнопкой **Run** вместо **Установка**. Загруженный файл проверяется по размеру и SHA-256 из реестра, а `module.prop` должен содержать зарегистрированный `id`.
 - **Из локального ZIP**: если вы выбираете один ZIP-файл из хранилища (или открываете его из другого приложения) и его `module.prop` содержит `oneshot=true`, вместо установщика открывается страница запуска. На этой странице также доступна кнопка **Install as module anyway**.
 
 Перед запуском менеджер проверяет, что `module.prop` объявляет `oneshot` с корректным `id` и что `action.sh` находится в корне ZIP, после чего распаковывает архив. Абсолютные пути, `..`, символические ссылки и специальные файлы отклоняются, а распакованное содержимое ограничено 64 МиБ и 4096 записями.
@@ -51,7 +51,7 @@ cd <dir> && <env> /data/adb/kernmon/bin/busybox sh ./action.sh </dev/null
 | Переменная | Значение |
 | --- | --- |
 | `ASH_STANDALONE` | `1` |
-| `KernMon` | `true` |
+| `KERNMON` | `true` |
 | `KERNMON_VER`, `KERNMON_VER_CODE`, `KERNMON_KERNEL_VER_CODE` | версии KernMon, как и для модулей |
 | `KERNMON_LATE_LOAD` | `1` только в [режиме late-load](module.md#late-load-mode) |
 | `KERNMON_MODULE` | ID скрипта |
@@ -148,4 +148,4 @@ MODE=${KERNMON_PARAM_MODE:-a}
 
 ## Публикация
 
-Чтобы опубликовать одноразовый скрипт в [KernMon Modules](https://modules.kernmon.org), укажите `kind: script` в `module.yaml`. Правила реестра см. в разделе [Script entries](https://github.com/KernMon-Modules/tools/blob/main/docs/developers/module-yaml.md#script-entries-kind-script).
+Чтобы опубликовать одноразовый скрипт в [KernMon Modules](https://modules.kernelsu.org), укажите `kind: script` в `module.yaml`. Правила реестра см. в разделе [Script entries](https://github.com/KernMon-Modules/tools/blob/main/docs/developers/module-yaml.md#script-entries-kind-script).

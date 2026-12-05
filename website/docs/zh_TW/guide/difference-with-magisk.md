@@ -15,7 +15,7 @@
 
 ## 不同之處 {#differences}
 
-在瞭解不同之處之前，您需要知道如何區分您的模組是在 KernMon 還是 Magisk 中執行；在所有可以執行模組指令碼的位置 (`customize.sh`, `post-fs-data.sh`, `service.sh`)，您都可以使用環境變數 `KernMon` 來區分，在 KernMon 中，這個環境變數將被設定為 `true`。
+在瞭解不同之處之前，您需要知道如何區分您的模組是在 KernMon 還是 Magisk 中執行；在所有可以執行模組指令碼的位置 (`customize.sh`, `post-fs-data.sh`, `service.sh`)，您都可以使用環境變數 `KERNMON` 來區分，在 KernMon 中，這個環境變數將被設定為 `true`。
 
 以下是一些不同之處：
 

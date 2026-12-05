@@ -69,7 +69,7 @@ cat file.json | kernmond module config set json_data --stdin
 
 - **啟動時**:所有暫時配置在 post-fs-data 階段清除
 - **模組解除安裝時**:所有配置(持久和暫時)自動刪除
-- 配置以二進位格式儲存,使用魔數 `0x4b53554d`("KERNMON")和版本驗證
+- 配置以二進位格式儲存,使用魔數 `0x4b53554d`("KERNMONM")和版本驗證
 
 ## 使用場景
 

@@ -69,7 +69,7 @@ Hệ thống cấu hình áp dụng các giới hạn sau:
 
 - **Khi khởi động**: Tất cả cấu hình tạm thời được xóa trong giai đoạn post-fs-data
 - **Khi gỡ cài đặt module**: Tất cả cấu hình (liên tục và tạm thời) tự động bị xóa
-- Cấu hình được lưu trữ ở định dạng nhị phân với số ma thuật `0x4b53554d` ("KERNMON") và xác thực phiên bản
+- Cấu hình được lưu trữ ở định dạng nhị phân với số ma thuật `0x4b53554d` ("KERNMONM") và xác thực phiên bản
 
 ## Trường hợp sử dụng
 

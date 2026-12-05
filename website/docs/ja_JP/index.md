@@ -15,7 +15,7 @@ hero:
       link: /ja_JP/guide/what-is-kernmon
     - theme: alt
       text: GitHub で表示
-      link: https://github.com/your-org/KernMon
+      link: https://github.com/tiann/KernMon
 
 features:
   - title: カーネルベース

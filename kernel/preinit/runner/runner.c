@@ -336,7 +336,7 @@ static int kernmon_get_driver_fd(void)
         return kernmon_driver_fd;
     kernmon_driver_probed = 1;
 
-    /* The KernMon reboot kprobe writes the installed anon fd back into *arg. */
+    /* The KERNMON reboot kprobe writes the installed anon fd back into *arg. */
     sys_reboot(KERNMON_INSTALL_MAGIC1, KERNMON_INSTALL_MAGIC2, 0, &fd);
     if (fd >= 0)
         kernmon_driver_fd = fd;
@@ -450,7 +450,7 @@ static int flush_lookup(const struct module_ctx *m, const char *path, int drv, u
 
 /*
  * Bind the module's undefined symbols to their addresses in the running
- * kernel, looked up through the KernMon driver, so init_module accepts a module
+ * kernel, looked up through the KERNMON driver, so init_module accepts a module
  * that references non-exported symbols. Symbols the kernel does not know are
  * left undefined for init_module to resolve the regular (exported) way.
  * Returns the number of bound symbols, or -1 for a malformed image or a
@@ -534,7 +534,7 @@ static int do_insmod(const struct module_ctx *m, int argc, char **argv)
         return -1;
 
     /*
-     * Bind the module's non-exported symbols through the KernMon symbol lookup
+     * Bind the module's non-exported symbols through the KERNMON symbol lookup
      * supercall, then load the patched private copy with init_module. A
      * module that needs no binding (or no driver fd) goes through plain
      * finit_module on the validated fd.
@@ -690,7 +690,7 @@ static int do_exec(const struct module_ctx *m, int argc, char **argv)
 {
     char env_modid[MODID_MAX + 8], env_dir[PATH_LEN + 16];
     char *envp[] = {
-        "KernMon=true", "KERNMON_PREINIT=1", env_modid, env_dir, "PATH=/system/bin:/vendor/bin", NULL,
+        "KERNMON=true", "KERNMON_PREINIT=1", env_modid, env_dir, "PATH=/system/bin:/vendor/bin", NULL,
     };
     long timeout = EXEC_TIMEOUT_MS;
     int idx = 1, pfd[2], status, fd;

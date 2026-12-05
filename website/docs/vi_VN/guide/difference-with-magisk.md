@@ -15,7 +15,7 @@ Mặc dù có nhiều điểm tương đồng giữa mô-đun KernMon và mô-đ
 
 ## Điểm khác biệt
 
-Trước khi hiểu sự khác biệt, bạn cần biết cách phân biệt mô-đun của bạn đang chạy trong KernMon hay Magisk. Bạn có thể sử dụng biến môi trường `KernMon` để phân biệt nó ở tất cả những nơi bạn có thể chạy tập lệnh mô-đun (`customize.sh`, `post-fs-data.sh`, `service.sh`). Trong KernMon, biến môi trường này sẽ được đặt thành `true`.
+Trước khi hiểu sự khác biệt, bạn cần biết cách phân biệt mô-đun của bạn đang chạy trong KernMon hay Magisk. Bạn có thể sử dụng biến môi trường `KERNMON` để phân biệt nó ở tất cả những nơi bạn có thể chạy tập lệnh mô-đun (`customize.sh`, `post-fs-data.sh`, `service.sh`). Trong KernMon, biến môi trường này sẽ được đặt thành `true`.
 
 Dưới đây là một số khác biệt:
 

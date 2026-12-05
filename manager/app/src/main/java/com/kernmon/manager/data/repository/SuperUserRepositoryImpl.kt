@@ -15,14 +15,14 @@ import com.topjohnwu.superuser.ipc.RootService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import com.kernmon.manager.IKernmonInterface
+import com.kernmon.manager.IKsuInterface
 import com.kernmon.manager.Natives
 import com.kernmon.manager.data.model.AppInfo
 import com.kernmon.manager.data.model.WEBVIEW_ZYGOTE_PROFILE_KEY
 import com.kernmon.manager.data.model.WEBVIEW_ZYGOTE_UID
 import com.kernmon.manager.kernmonApp
-import com.kernmon.manager.ui.KernmonService
-import com.kernmon.manager.ui.util.KernmonCli
+import com.kernmon.manager.ui.KsuService
+import com.kernmon.manager.ui.util.KsuCli
 import kotlin.coroutines.resume
 
 class SuperUserRepositoryImpl : SuperUserRepository {
@@ -33,34 +33,34 @@ class SuperUserRepositoryImpl : SuperUserRepository {
 
     override suspend fun getAppList(): Result<Pair<List<AppInfo>, List<Int>>> = withContext(Dispatchers.IO) {
         runCatching {
-            if (!KernmonCli.SHELL.isRoot) {
+            if (!KsuCli.SHELL.isRoot) {
                 return@withContext Result.failure(
                     IllegalStateException("Root access is required")
                 )
             }
 
-            val result = connectKernmonService {
-                Log.w(TAG, "KernmonService disconnected")
+            val result = connectKsuService {
+                Log.w(TAG, "KsuService disconnected")
             }
 
             var currentBinder = result.first
             var currentConnection = result.second
 
             try {
-                suspend fun reconnect(): IKernmonInterface {
+                suspend fun reconnect(): IKsuInterface {
                     withContext(Dispatchers.Main) {
                         RootService.unbind(currentConnection)
                     }
-                    val retry = connectKernmonService { Log.w(TAG, "KernmonService disconnected") }
+                    val retry = connectKsuService { Log.w(TAG, "KsuService disconnected") }
                     currentBinder = retry.first
                     currentConnection = retry.second
-                    return IKernmonInterface.Stub.asInterface(currentBinder)
+                    return IKsuInterface.Stub.asInterface(currentBinder)
                 }
 
                 val pm = kernmonApp.packageManager
                 val start = SystemClock.elapsedRealtime()
 
-                var iface = IKernmonInterface.Stub.asInterface(currentBinder)
+                var iface = IKsuInterface.Stub.asInterface(currentBinder)
                 val idsArray = try {
                     iface.userIds
                 } catch (_: Exception) {
@@ -127,7 +127,7 @@ class SuperUserRepositoryImpl : SuperUserRepository {
         }
     }
 
-    private suspend inline fun connectKernmonService(
+    private suspend inline fun connectKsuService(
         crossinline onDisconnect: () -> Unit = {}
     ): Pair<IBinder, ServiceConnection> = withContext(Dispatchers.Main) {
         suspendCancellableCoroutine { cont ->
@@ -153,14 +153,14 @@ class SuperUserRepositoryImpl : SuperUserRepository {
                 }
             }
 
-            val intent = Intent(kernmonApp, KernmonService::class.java)
+            val intent = Intent(kernmonApp, KsuService::class.java)
 
             val task = RootService.bindOrTask(
                 intent,
                 Shell.EXECUTOR,
                 connection,
             )
-            val shell = KernmonCli.SHELL
+            val shell = KsuCli.SHELL
             task?.let { shell.execTask(it) }
         }
     }

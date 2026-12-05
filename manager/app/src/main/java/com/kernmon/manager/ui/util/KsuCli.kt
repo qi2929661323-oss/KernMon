@@ -39,9 +39,9 @@ import java.util.zip.ZipFile
  * @author weishu
  * @date 2023/1/1.
  */
-private const val TAG = "KernmonCli"
+private const val TAG = "KsuCli"
 
-private fun getKernmonDaemonPath(): String {
+private fun getKsuDaemonPath(): String {
     return kernmonApp.applicationInfo.nativeLibraryDir + File.separator + "libkernmond.so"
 }
 
@@ -53,14 +53,14 @@ data class FlashResult(val code: Int, val err: String, val showReboot: Boolean) 
     constructor(result: Shell.Result) : this(result, result.isSuccess)
 }
 
-object KernmonCli {
+object KsuCli {
     val SHELL: Shell = createRootShell()
     val GLOBAL_MNT_SHELL: Shell = createRootShell(true)
 }
 
 fun getRootShell(globalMnt: Boolean = false): Shell {
-    return if (globalMnt) KernmonCli.GLOBAL_MNT_SHELL else {
-        KernmonCli.SHELL
+    return if (globalMnt) KsuCli.GLOBAL_MNT_SHELL else {
+        KsuCli.SHELL
     }
 }
 
@@ -88,9 +88,9 @@ fun createRootShell(globalMnt: Boolean = false): Shell {
     val builder = Shell.Builder.create()
     return try {
         if (globalMnt) {
-            builder.build(getKernmonDaemonPath(), "debug", "su", "-g")
+            builder.build(getKsuDaemonPath(), "debug", "su", "-g")
         } else {
-            builder.build(getKernmonDaemonPath(), "debug", "su")
+            builder.build(getKsuDaemonPath(), "debug", "su")
         }
     } catch (e: Throwable) {
         Log.w(TAG, "kernmon failed: ", e)
@@ -107,20 +107,20 @@ fun createRootShell(globalMnt: Boolean = false): Shell {
     }
 }
 
-fun execKernmond(args: String, newShell: Boolean = false, globalMnt: Boolean = false): Boolean {
+fun execKsud(args: String, newShell: Boolean = false, globalMnt: Boolean = false): Boolean {
     return if (newShell) {
         withNewRootShell(globalMnt = globalMnt) {
-            ShellUtils.fastCmdResult(this, "${getKernmonDaemonPath()} $args")
+            ShellUtils.fastCmdResult(this, "${getKsuDaemonPath()} $args")
         }
     } else {
-        ShellUtils.fastCmdResult(getRootShell(globalMnt), "${getKernmonDaemonPath()} $args")
+        ShellUtils.fastCmdResult(getRootShell(globalMnt), "${getKsuDaemonPath()} $args")
     }
 }
 
 suspend fun getFeatureStatus(feature: String): String = withContext(Dispatchers.IO) {
     val shell = getRootShell()
     val out = shell.newJob()
-        .add("${getKernmonDaemonPath()} feature check $feature").to(ArrayList<String>(), null).exec().out
+        .add("${getKsuDaemonPath()} feature check $feature").to(ArrayList<String>(), null).exec().out
     out.firstOrNull()?.trim().orEmpty()
 }
 
@@ -132,7 +132,7 @@ suspend fun getFeatureValue(feature: String): Long? = readFeatureValue(feature)
 private suspend fun readFeatureValue(args: String): Long? = withContext(Dispatchers.IO) {
     val shell = getRootShell()
     val out = shell.newJob()
-        .add("${getKernmonDaemonPath()} feature get $args").to(ArrayList<String>(), null).exec().out
+        .add("${getKsuDaemonPath()} feature get $args").to(ArrayList<String>(), null).exec().out
     val valueLine = out.firstOrNull { it.trim().startsWith("Value:") } ?: return@withContext null
     valueLine.substringAfter("Value:").trim().toLongOrNull()
 }
@@ -140,7 +140,7 @@ private suspend fun readFeatureValue(args: String): Long? = withContext(Dispatch
 fun install() {
     val start = SystemClock.elapsedRealtime()
     val libadbroot = File(kernmonApp.applicationInfo.nativeLibraryDir, "libadbroot.so").absolutePath
-    val result = execKernmond("install --libadbroot $libadbroot --data-path ${kernmonApp.applicationInfo.deviceProtectedDataDir}", true)
+    val result = execKsud("install --libadbroot $libadbroot --data-path ${kernmonApp.applicationInfo.deviceProtectedDataDir}", true)
     Log.w(TAG, "install result: $result, cost: ${SystemClock.elapsedRealtime() - start}ms")
 }
 
@@ -148,7 +148,7 @@ fun listModules(): String {
     val shell = getRootShell()
 
     val out = shell.newJob()
-        .add("${getKernmonDaemonPath()} module list").to(ArrayList(), null).exec().out
+        .add("${getKsuDaemonPath()} module list").to(ArrayList(), null).exec().out
     return out.joinToString("\n").ifBlank { "[]" }
 }
 
@@ -170,21 +170,21 @@ fun toggleModule(id: String, enable: Boolean): Boolean {
     } else {
         "module disable $id"
     }
-    val result = execKernmond(cmd, true)
+    val result = execKsud(cmd, true)
     Log.i(TAG, "$cmd result: $result")
     return result
 }
 
 fun undoUninstallModule(id: String): Boolean {
     val cmd = "module undo-uninstall $id"
-    val result = execKernmond(cmd, true)
+    val result = execKsud(cmd, true)
     Log.i(TAG, "undo uninstall module $id result: $result")
     return result
 }
 
 fun uninstallModule(id: String): Boolean {
     val cmd = "module uninstall $id"
-    val result = execKernmond(cmd, true)
+    val result = execKsud(cmd, true)
     Log.i(TAG, "uninstall module $id result: $result")
     return result
 }
@@ -241,7 +241,7 @@ fun flashModule(
             return FlashResult(1, message, false)
         }
         val cmd = "module install ${file.absolutePath}"
-        val result = flashWithIO("${getKernmonDaemonPath()} $cmd", onStdout, onStderr)
+        val result = flashWithIO("${getKsuDaemonPath()} $cmd", onStdout, onStderr)
         Log.i("KernMon", "install module $uri result: $result")
         return FlashResult(result, result.isSuccess && moduleNeedsReboot(file))
     } finally {
@@ -287,7 +287,7 @@ fun runModuleAction(
     }
 
     val result = withNewRootShell(true) {
-        newJob().add("${getKernmonDaemonPath()} module action '$moduleId'")
+        newJob().add("${getKsuDaemonPath()} module action '$moduleId'")
             .to(stdoutCallback, stderrCallback).exec()
     }
 
@@ -330,14 +330,14 @@ fun removeAsRoot(path: String): Boolean {
 fun restoreBoot(
     onStdout: (String) -> Unit, onStderr: (String) -> Unit
 ): FlashResult {
-    val result = flashWithIO("${getKernmonDaemonPath()} boot-restore -f", onStdout, onStderr)
+    val result = flashWithIO("${getKsuDaemonPath()} boot-restore -f", onStdout, onStderr)
     return FlashResult(result)
 }
 
 fun uninstallPermanently(
     onStdout: (String) -> Unit, onStderr: (String) -> Unit
 ): FlashResult {
-    val result = flashWithIO("${getKernmonDaemonPath()} uninstall --package-name ${BuildConfig.APPLICATION_ID}", onStdout, onStderr)
+    val result = flashWithIO("${getKsuDaemonPath()} uninstall --package-name ${BuildConfig.APPLICATION_ID}", onStdout, onStderr)
     return FlashResult(result)
 }
 
@@ -427,7 +427,7 @@ fun installBoot(
         cmd += " --partition $part"
     }
 
-    val result = flashWithIO("${getKernmonDaemonPath()} $cmd", onStdout, onStderr)
+    val result = flashWithIO("${getKsuDaemonPath()} $cmd", onStdout, onStderr)
     Log.i("KernMon", "install boot result: ${result.isSuccess}")
 
     bootFile?.delete()
@@ -503,7 +503,7 @@ fun downloadBoot(
         return FlashResult(-1, "Failed to determine KMI from the package", false)
     }
 
-    var cmd = "${getKernmonDaemonPath()} boot-patch -b ${bootFile.absolutePath}"
+    var cmd = "${getKsuDaemonPath()} boot-patch -b ${bootFile.absolutePath}"
     cmd += bootPatchFlags(allowShell, enableAdb, forceBackup)
 
     val lkmFile = writeLkmFile(lkm)
@@ -570,7 +570,7 @@ private fun readMagic(channel: DataSourceChannel): String {
 
 fun reboot(reason: String = "") {
     if (reason == "soft_reboot") {
-        execKernmond("soft-reboot", true, true)
+        execKsud("soft-reboot", true, true)
         return
     }
     val shell = getRootShell()
@@ -586,58 +586,30 @@ fun rootAvailable(): Boolean {
     return shell.isRoot
 }
 
-/**
- * 当前设备 KMI：优先问 kernmond；daemon 没就位时从运行内核 release 串解析。
- * release 形如 5.10.236-android12-9-00003-gabcdef-ab12345678 -> android12-5.10
- */
 suspend fun getCurrentKmi(): String = withContext(Dispatchers.IO) {
-    val fromDaemon = runCatching {
-        val shell = getRootShell()
-        val cmd = "boot-info current-kmi"
-        ShellUtils.fastCmd(shell, "${getKernmonDaemonPath()} $cmd").trim()
-    }.getOrDefault("")
-    if (fromDaemon.matches(Regex("android\\d+-\\d+\\.\\d+"))) fromDaemon
-    else parseKmiFromRelease(Os.uname().release)
+    val shell = getRootShell()
+    val cmd = "boot-info current-kmi"
+    ShellUtils.fastCmd(shell, "${getKsuDaemonPath()} $cmd")
 }
-
-fun parseKmiFromRelease(release: String): String {
-    val m = Regex("""(\d+\.\d+)\.\d+.*?(android\d+)""").find(release)
-    return if (m != null) "${m.groupValues[2]}-${m.groupValues[1]}" else ""
-}
-
-/** kernmond 不可用时代的兜底 KMI 列表 */
-val FALLBACK_KMIS: List<String> = listOf(
-    "android12-5.10",
-    "android13-5.10",
-    "android13-5.15",
-    "android14-5.15",
-    "android14-6.1",
-    "android15-6.1",
-    "android15-6.6",
-    "android16-6.12",
-)
 
 suspend fun getSupportedKmis(): List<String> = withContext(Dispatchers.IO) {
-    val fromDaemon = runCatching {
-        val shell = getRootShell()
-        val cmd = "boot-info supported-kmis"
-        val out = shell.newJob().add("${getKernmonDaemonPath()} $cmd").to(ArrayList(), null).exec().out
-        out.filter { it.isNotBlank() }.map { it.trim() }
-    }.getOrDefault(emptyList())
-    if (fromDaemon.isNotEmpty()) fromDaemon else FALLBACK_KMIS
+    val shell = getRootShell()
+    val cmd = "boot-info supported-kmis"
+    val out = shell.newJob().add("${getKsuDaemonPath()} $cmd").to(ArrayList(), null).exec().out
+    out.filter { it.isNotBlank() }.map { it.trim() }
 }
 
 suspend fun isAbDevice(): Boolean = withContext(Dispatchers.IO) {
     val shell = getRootShell()
     val cmd = "boot-info is-ab-device"
-    ShellUtils.fastCmd(shell, "${getKernmonDaemonPath()} $cmd").trim().toBoolean()
+    ShellUtils.fastCmd(shell, "${getKsuDaemonPath()} $cmd").trim().toBoolean()
 }
 
 suspend fun getDefaultPartition(): String = withContext(Dispatchers.IO) {
     val shell = getRootShell()
     if (shell.isRoot) {
         val cmd = "boot-info default-partition"
-        ShellUtils.fastCmd(shell, "${getKernmonDaemonPath()} $cmd").trim()
+        ShellUtils.fastCmd(shell, "${getKsuDaemonPath()} $cmd").trim()
     } else {
         if (!Os.uname().release.contains("android12-")) "init_boot" else "boot"
     }
@@ -650,13 +622,13 @@ suspend fun getSlotSuffix(ota: Boolean): String = withContext(Dispatchers.IO) {
     } else {
         "boot-info slot-suffix"
     }
-    ShellUtils.fastCmd(shell, "${getKernmonDaemonPath()} $cmd").trim()
+    ShellUtils.fastCmd(shell, "${getKsuDaemonPath()} $cmd").trim()
 }
 
 suspend fun getAvailablePartitions(): List<String> = withContext(Dispatchers.IO) {
     val shell = getRootShell()
     val cmd = "boot-info available-partitions"
-    val out = shell.newJob().add("${getKernmonDaemonPath()} $cmd").to(ArrayList(), null).exec().out
+    val out = shell.newJob().add("${getKsuDaemonPath()} $cmd").to(ArrayList(), null).exec().out
     out.filter { it.isNotBlank() }.map { it.trim() }
 }
 
@@ -673,7 +645,7 @@ fun isSepolicyValid(rules: String?): Boolean {
     }
     val shell = getRootShell()
     val result =
-        shell.newJob().add("${getKernmonDaemonPath()} sepolicy check ${rules.shellQuote()}").to(ArrayList(), null)
+        shell.newJob().add("${getKsuDaemonPath()} sepolicy check ${rules.shellQuote()}").to(ArrayList(), null)
             .exec()
     return result.isSuccess
 }
@@ -681,7 +653,7 @@ fun isSepolicyValid(rules: String?): Boolean {
 fun getSepolicy(pkg: String): String {
     val shell = getRootShell()
     val result =
-        shell.newJob().add("${getKernmonDaemonPath()} profile get-sepolicy ${pkg.shellQuote()}").to(ArrayList(), null)
+        shell.newJob().add("${getKsuDaemonPath()} profile get-sepolicy ${pkg.shellQuote()}").to(ArrayList(), null)
             .exec()
     Log.i(TAG, "code: ${result.code}, out: ${result.out}, err: ${result.err}")
     return result.out.joinToString("\n")
@@ -689,7 +661,7 @@ fun getSepolicy(pkg: String): String {
 
 fun setSepolicy(pkg: String, rules: String): Boolean {
     val shell = getRootShell()
-    val result = shell.newJob().add("${getKernmonDaemonPath()} profile set-sepolicy ${pkg.shellQuote()} ${rules.shellQuote()}")
+    val result = shell.newJob().add("${getKsuDaemonPath()} profile set-sepolicy ${pkg.shellQuote()} ${rules.shellQuote()}")
         .to(ArrayList(), null).exec()
     Log.i(TAG, "set sepolicy result: ${result.code}")
     return result.isSuccess
@@ -697,26 +669,26 @@ fun setSepolicy(pkg: String, rules: String): Boolean {
 
 fun listAppProfileTemplates(): List<String> {
     val shell = getRootShell()
-    return shell.newJob().add("${getKernmonDaemonPath()} profile list-templates").to(ArrayList(), null)
+    return shell.newJob().add("${getKsuDaemonPath()} profile list-templates").to(ArrayList(), null)
         .exec().out
 }
 
 fun getAppProfileTemplate(id: String): String {
     val shell = getRootShell()
-    return shell.newJob().add("${getKernmonDaemonPath()} profile get-template ${id.shellQuote()}")
+    return shell.newJob().add("${getKsuDaemonPath()} profile get-template ${id.shellQuote()}")
         .to(ArrayList(), null).exec().out.joinToString("\n")
 }
 
 fun setAppProfileTemplate(id: String, template: String): Boolean {
     val shell = getRootShell()
-    val cmd = """${getKernmonDaemonPath()} profile set-template ${id.shellQuote()} ${template.shellQuote()}"""
+    val cmd = """${getKsuDaemonPath()} profile set-template ${id.shellQuote()} ${template.shellQuote()}"""
     return shell.newJob().add(cmd)
         .to(ArrayList(), null).exec().isSuccess
 }
 
 fun deleteAppProfileTemplate(id: String): Boolean {
     val shell = getRootShell()
-    return shell.newJob().add("${getKernmonDaemonPath()} profile delete-template ${id.shellQuote()}")
+    return shell.newJob().add("${getKsuDaemonPath()} profile delete-template ${id.shellQuote()}")
         .to(ArrayList(), null).exec().isSuccess
 }
 

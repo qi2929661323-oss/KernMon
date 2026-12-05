@@ -9,7 +9,7 @@ KernMon একটি মডিউল ব্যবস্থা দেয়, য�
 KernMon-এর মডিউল ব্যবস্থা Magisk-এর প্রায় হুবহু একই রকম। আপনি Magisk মডিউল তৈরির সাথে পরিচিত হলে KernMon মডিউল তৈরিও আপনার কাছে খুবই কাছাকাছি মনে হবে। সে ক্ষেত্রে নিচের মডিউল পরিচিতি বাদ দিয়ে শুধু [Magisk-এর সাথে পার্থক্য](difference-with-magisk.md) পড়লেই চলবে।
 
 ::: warning METAMODULE শুধু সিস্টেম ফাইল পরিবর্তনের জন্য দরকার
-`system` ডিরেক্টরি মাউন্ট করার জন্য KernMon একটি [metamodule](metamodule.md) আর্কিটেকচার ব্যবহার করে। **শুধু যদি আপনার মডিউলকে `/system`-এর ফাইল পরিবর্তন করতে হয়** (`system` ডিরেক্টরির মাধ্যমে), তবেই একটি metamodule (যেমন [meta-overlayfs](https://github.com/your-org/KernMon/releases)) ইনস্টল করা দরকার। মডিউলের অন্যান্য ফিচার, যেমন script, sepolicy rule এবং system.prop, metamodule ছাড়াই কাজ করে।
+`system` ডিরেক্টরি মাউন্ট করার জন্য KernMon একটি [metamodule](metamodule.md) আর্কিটেকচার ব্যবহার করে। **শুধু যদি আপনার মডিউলকে `/system`-এর ফাইল পরিবর্তন করতে হয়** (`system` ডিরেক্টরির মাধ্যমে), তবেই একটি metamodule (যেমন [meta-overlayfs](https://github.com/tiann/KernMon/releases)) ইনস্টল করা দরকার। মডিউলের অন্যান্য ফিচার, যেমন script, sepolicy rule এবং system.prop, metamodule ছাড়াই কাজ করে।
 :::
 
 ## WebUI {#webui}
@@ -141,7 +141,7 @@ webuiIcon=<path> (optional)
 আপনার মডিউলের সব script-এ মডিউলের base ডিরেক্টরির path পেতে `MODDIR=${0%/*}` ব্যবহার করুন; script-এ মডিউলের path hardcode **করবেন না**।
 
 ::: tip MAGISK-এর সাথে পার্থক্য
-কোনো script KernMon-তে চলছে নাকি Magisk-এ, তা বোঝার জন্য `KernMon` environment variable ব্যবহার করতে পারেন। KernMon-তে চললে এর মান `true` সেট করা থাকবে।
+কোনো script KernMon-তে চলছে নাকি Magisk-এ, তা বোঝার জন্য `KERNMON` environment variable ব্যবহার করতে পারেন। KernMon-তে চললে এর মান `true` সেট করা থাকবে।
 :::
 
 ### `system` ডিরেক্টরি {#system-directory}
@@ -246,7 +246,7 @@ service myservice /data/adb/modules/mymodule/bin/myservice
     user root
     group root
     disabled
-    seclabel u:r:kernmon:s0
+    seclabel u:r:ksu:s0
 
 on property:sys.boot_completed=1
     start myservice
@@ -304,7 +304,7 @@ exec -t 10000  bin/fixup --flag
 write    /proc/sys/kernel/printk_devkmsg on
 ```
 
-`exec` দিয়ে চালু করা program-গুলো root হিসেবে, পূর্ণ capabilities নিয়ে এবং SELinux-এর কোনো বিধিনিষেধ ছাড়াই চলে। সেগুলোর working directory হলো মডিউলের preinit ডিরেক্টরি, stdin হলো `/dev/null`, আর stdout/stderr লাইন ধরে ধরে `kernmon_preinit[<MODID>]:` prefix সহ kernel log-এ পাঠানো হয়। Environment-এ থাকে শুধু `KernMon=true`, `KERNMON_PREINIT=1`, `MODID`, `PREINIT_DIR` এবং `PATH=/system/bin:/vendor/bin`।
+`exec` দিয়ে চালু করা program-গুলো root হিসেবে, পূর্ণ capabilities নিয়ে এবং SELinux-এর কোনো বিধিনিষেধ ছাড়াই চলে। সেগুলোর working directory হলো মডিউলের preinit ডিরেক্টরি, stdin হলো `/dev/null`, আর stdout/stderr লাইন ধরে ধরে `kernmon_preinit[<MODID>]:` prefix সহ kernel log-এ পাঠানো হয়। Environment-এ থাকে শুধু `KERNMON=true`, `KERNMON_PREINIT=1`, `MODID`, `PREINIT_DIR` এবং `PATH=/system/bin:/vendor/bin`।
 
 ::: warning সীমাবদ্ধতা
 - কোনো shell নেই: শুধু **statically linked** program কাজ করে, `/apex` তখনো মাউন্ট হয়নি।
@@ -371,7 +371,7 @@ KernMon মডিউল custom Recovery-তে ইনস্টল করার �
 
 #### Variable {#variables}
 
-- `KernMon` (bool): script-টি KernMon environment-এ চলছে তা বোঝানোর variable; এর মান সব সময় true হবে। KernMon ও Magisk-কে আলাদা করে চিনতে এটি ব্যবহার করতে পারেন।
+- `KERNMON` (bool): script-টি KernMon environment-এ চলছে তা বোঝানোর variable; এর মান সব সময় true হবে। KernMon ও Magisk-কে আলাদা করে চিনতে এটি ব্যবহার করতে পারেন।
 - `KERNMON_VER` (string): বর্তমানে ইনস্টল থাকা KernMon-এর version string (যেমন `v0.4.0`)।
 - `KERNMON_VER_CODE` (int): userspace-এ বর্তমানে ইনস্টল থাকা KernMon-এর version code (যেমন `10672`)।
 - `KERNMON_KERNEL_VER_CODE` (int): kernel space-এ বর্তমানে ইনস্টল থাকা KernMon-এর version code (যেমন `10672`)।
@@ -535,7 +535,7 @@ load_all_props_action
 *মডিউল script service.sh চালানো
 *-p অপশন ছাড়া resetprop-এর prop সেট করা
   **(Zygisk) hook zygote (start zygiskd)
-  **(Zygisk) mount zygisk_kernmon/module.prop
+  **(Zygisk) mount zygiskernmon/module.prop
 system অ্যাপ চালু (autostart)
 ...
 boot সম্পূর্ণ (ACTION_BOOT_COMPLETED event broadcast)

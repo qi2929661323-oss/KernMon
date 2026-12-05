@@ -170,18 +170,18 @@ my_metamodule/
 - モジュール固有のマウント要件を処理する
 
 ::: danger 重要な要件
-マウント操作を実行する際、ソース/デバイス名を `"KernMon"` に**設定する必要があります**。これにより、マウントが KernMon に属していることが識別されます。
+マウント操作を実行する際、ソース/デバイス名を `"KERNMON"` に**設定する必要があります**。これにより、マウントが KernMon に属していることが識別されます。
 
 **例(正しい):**
 
 ```sh
-mount -t overlay -o lowerdir=/lower,upperdir=/upper,workdir=/work KernMon /target
+mount -t overlay -o lowerdir=/lower,upperdir=/upper,workdir=/work KERNMON /target
 ```
 
 **最新のマウント API の場合**、ソース文字列を設定します:
 
 ```rust
-fsconfig_set_string(fs, "source", "KernMon")?;
+fsconfig_set_string(fs, "source", "KERNMON")?;
 ```
 
 これは、KernMon がマウントを適切に識別して管理するために不可欠です。
@@ -200,8 +200,8 @@ for module in /data/adb/modules/*; do
     fi
 
     if [ -d "$module/system" ]; then
-        # source=KernMon でマウント(必須!)
-        mount -o bind,dev=KernMon "$module/system" /system
+        # source=KERNMON でマウント(必須!)
+        mount -o bind,dev=KERNMON "$module/system" /system
     fi
 done
 ```
@@ -216,7 +216,7 @@ done
 
 このスクリプトは、組み込みの `install.sh` からすべての変数と関数を継承します:
 
-- **変数**: `MODPATH`、`TMPDIR`、`ZIPFILE`、`ARCH`、`API`、`IS64BIT`、`KernMon`、`KERNMON_VER`、`KERNMON_VER_CODE`、`KERNMON_UAPI_VER`、`KERNMON_RUNTIME_MODE`、`KERNMON_LATE_LOAD`、`BOOTMODE` など
+- **変数**: `MODPATH`、`TMPDIR`、`ZIPFILE`、`ARCH`、`API`、`IS64BIT`、`KERNMON`、`KERNMON_VER`、`KERNMON_VER_CODE`、`KERNMON_UAPI_VER`、`KERNMON_RUNTIME_MODE`、`KERNMON_LATE_LOAD`、`BOOTMODE` など
 - **関数**:
   - `ui_print <msg>` - コンソールにメッセージを出力
   - `abort <msg>` - エラーを出力してインストールを終了
@@ -372,16 +372,16 @@ export MODULE_CONTENT_DIR="$MNT_DIR"
 
 ```rust
 // meta-overlayfs/src/mount.rs から
-fsconfig_set_string(fs, "source", "KernMon")?;  // 必須!
+fsconfig_set_string(fs, "source", "KERNMON")?;  // 必須!
 ```
 
-これにより、すべてのオーバーレイマウントに対して `dev=KernMon` が設定され、適切な識別が可能になります。
+これにより、すべてのオーバーレイマウントに対して `dev=KERNMON` が設定され、適切な識別が可能になります。
 
 ### ベストプラクティス
 
 メタモジュールを開発する際:
 
-1. **マウント操作には常にソースを "KernMon" に設定する** - カーネルアンマウントと zygisk_kernmon アンマウントが正しくアンマウントするためにこれが必要です
+1. **マウント操作には常にソースを "KERNMON" に設定する** - カーネルアンマウントと zygiskernmon アンマウントが正しくアンマウントするためにこれが必要です
 2. **エラーを適切に処理する** - 起動プロセスは時間に敏感です
 3. **標準フラグを尊重する** - `skip_mount` と `disable` をサポートします
 4. **操作をログに記録する** - デバッグには `echo` またはロギングを使用します

@@ -170,18 +170,18 @@ Metamodule có thể cung cấp tối đa ba script hook đặc biệt:
 - Xử lý các yêu cầu mount cụ thể của module
 
 ::: danger YÊU CẦU QUAN TRỌNG
-Khi thực hiện các thao tác mount, bạn **PHẢI** đặt tên nguồn/thiết bị thành `"KernMon"`. Điều này xác định các mount thuộc về KernMon.
+Khi thực hiện các thao tác mount, bạn **PHẢI** đặt tên nguồn/thiết bị thành `"KERNMON"`. Điều này xác định các mount thuộc về KernMon.
 
 **Ví dụ (đúng):**
 
 ```sh
-mount -t overlay -o lowerdir=/lower,upperdir=/upper,workdir=/work KernMon /target
+mount -t overlay -o lowerdir=/lower,upperdir=/upper,workdir=/work KERNMON /target
 ```
 
 **Đối với API mount hiện đại**, đặt chuỗi nguồn:
 
 ```rust
-fsconfig_set_string(fs, "source", "KernMon")?;
+fsconfig_set_string(fs, "source", "KERNMON")?;
 ```
 
 Điều này rất cần thiết để KernMon xác định và quản lý các mount của nó đúng cách.
@@ -200,8 +200,8 @@ for module in /data/adb/modules/*; do
     fi
 
     if [ -d "$module/system" ]; then
-        # Mount với source=KernMon (BẮT BUỘC!)
-        mount -o bind,dev=KernMon "$module/system" /system
+        # Mount với source=KERNMON (BẮT BUỘC!)
+        mount -o bind,dev=KERNMON "$module/system" /system
     fi
 done
 ```
@@ -216,7 +216,7 @@ done
 
 Script này kế thừa tất cả các biến và hàm từ `install.sh` tích hợp:
 
-- **Biến**: `MODPATH`, `TMPDIR`, `ZIPFILE`, `ARCH`, `API`, `IS64BIT`, `KernMon`, `KERNMON_VER`, `KERNMON_VER_CODE`, `KERNMON_UAPI_VER`, `KERNMON_RUNTIME_MODE`, `KERNMON_LATE_LOAD`, `BOOTMODE`, v.v.
+- **Biến**: `MODPATH`, `TMPDIR`, `ZIPFILE`, `ARCH`, `API`, `IS64BIT`, `KERNMON`, `KERNMON_VER`, `KERNMON_VER_CODE`, `KERNMON_UAPI_VER`, `KERNMON_RUNTIME_MODE`, `KERNMON_LATE_LOAD`, `BOOTMODE`, v.v.
 - **Hàm**:
   - `ui_print <msg>` - In thông báo ra console
   - `abort <msg>` - In lỗi và kết thúc cài đặt
@@ -372,16 +372,16 @@ export MODULE_CONTENT_DIR="$MNT_DIR"
 
 ```rust
 // Từ meta-overlayfs/src/mount.rs
-fsconfig_set_string(fs, "source", "KernMon")?;  // BẮT BUỘC!
+fsconfig_set_string(fs, "source", "KERNMON")?;  // BẮT BUỘC!
 ```
 
-Điều này đặt `dev=KernMon` cho tất cả các overlay mount, cho phép xác định đúng.
+Điều này đặt `dev=KERNMON` cho tất cả các overlay mount, cho phép xác định đúng.
 
 ### Thực hành Tốt nhất
 
 Khi phát triển metamodule:
 
-1. **Luôn đặt source thành "KernMon"** cho các thao tác mount - kernel umount và zygisk_kernmon umount cần điều này để umount đúng cách
+1. **Luôn đặt source thành "KERNMON"** cho các thao tác mount - kernel umount và zygiskernmon umount cần điều này để umount đúng cách
 2. **Xử lý lỗi một cách khéo léo** - các quy trình khởi động nhạy cảm về thời gian
 3. **Tôn trọng các cờ tiêu chuẩn** - hỗ trợ `skip_mount` và `disable`
 4. **Log các thao tác** - sử dụng `echo` hoặc logging để debug

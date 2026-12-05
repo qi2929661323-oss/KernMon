@@ -7,7 +7,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.util.Log;
 
-import com.kernmon.manager.ui.util.KernmonCliKt;
+import com.kernmon.manager.ui.util.KsuCliKt;
 
 public class BootCompletedReceiver extends BroadcastReceiver {
 
@@ -22,7 +22,7 @@ public class BootCompletedReceiver extends BroadcastReceiver {
                 && !"com.kernmon.manager.magica.LAUNCH".equals(action)) {
             return;
         }
-        if (KernmonCliKt.rootAvailable()) return;
+        if (KsuCliKt.rootAvailable()) return;
         try {
             context.startService(new Intent(context, MagicaService.class));
             Log.i(TAG, "MagicaService started from boot action: " + action);

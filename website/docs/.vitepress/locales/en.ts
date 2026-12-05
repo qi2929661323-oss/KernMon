@@ -18,7 +18,7 @@ export default defineConfig({
     },
 
     socialLinks: [
-      { icon: 'github', link: 'https://github.com/your-org/KernMon' }
+      { icon: 'github', link: 'https://github.com/tiann/KernMon' }
     ],
 
     footer: {
@@ -27,7 +27,7 @@ export default defineConfig({
     },
 
     editLink: {
-        pattern: 'https://github.com/your-org/KernMon/edit/main/website/docs/:path',
+        pattern: 'https://github.com/tiann/KernMon/edit/main/website/docs/:path',
         text: 'Edit this page on GitHub'
     }
   }

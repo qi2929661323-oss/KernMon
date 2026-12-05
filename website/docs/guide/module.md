@@ -9,7 +9,7 @@ KernMon provides a module mechanism that achieves the effect of modifying the sy
 The module mechanism of KernMon is almost the same as that of Magisk. If you're familiar with Magisk module development, developing KernMon modules is very similar. You can skip the introduction of modules below and just read [Difference with Magisk](difference-with-magisk.md).
 
 ::: warning METAMODULE ONLY NEEDED FOR SYSTEM FILE MODIFICATION
-KernMon uses a [metamodule](metamodule.md) architecture for mounting the `system` directory. **Only if your module needs to modify `/system` files** (via the `system` directory) do you need to install a metamodule (such as [meta-overlayfs](https://github.com/your-org/KernMon/releases)). Other module features like scripts, sepolicy rules, and system.prop work without a metamodule.
+KernMon uses a [metamodule](metamodule.md) architecture for mounting the `system` directory. **Only if your module needs to modify `/system` files** (via the `system` directory) do you need to install a metamodule (such as [meta-overlayfs](https://github.com/tiann/KernMon/releases)). Other module features like scripts, sepolicy rules, and system.prop work without a metamodule.
 :::
 
 ## WebUI
@@ -144,7 +144,7 @@ Please read the [Boot scripts](#boot-scripts) section to understand the differen
 In all scripts of your module, please use `MODDIR=${0%/*}` to get your module's base directory path; do **NOT** hardcode your module path in scripts.
 
 ::: tip DIFFERENCE WITH MAGISK
-You can use the environment variable `KernMon` to determine if a script is running in KernMon or Magisk. If running in KernMon, this value will be set to `true`.
+You can use the environment variable `KERNMON` to determine if a script is running in KernMon or Magisk. If running in KernMon, this value will be set to `true`.
 :::
 
 ### `system` directory
@@ -249,7 +249,7 @@ service myservice /data/adb/modules/mymodule/bin/myservice
     user root
     group root
     disabled
-    seclabel u:r:kernmon:s0
+    seclabel u:r:ksu:s0
 
 on property:sys.boot_completed=1
     start myservice
@@ -307,7 +307,7 @@ exec -t 10000  bin/fixup --flag
 write    /proc/sys/kernel/printk_devkmsg on
 ```
 
-Programs started by `exec` run as root with full capabilities and no SELinux restriction. Their working directory is the module's preinit directory, stdin is `/dev/null` and stdout/stderr are forwarded to the kernel log line by line with a `kernmon_preinit[<MODID>]:` prefix. The environment contains only `KernMon=true`, `KERNMON_PREINIT=1`, `MODID`, `PREINIT_DIR` and `PATH=/system/bin:/vendor/bin`.
+Programs started by `exec` run as root with full capabilities and no SELinux restriction. Their working directory is the module's preinit directory, stdin is `/dev/null` and stdout/stderr are forwarded to the kernel log line by line with a `kernmon_preinit[<MODID>]:` prefix. The environment contains only `KERNMON=true`, `KERNMON_PREINIT=1`, `MODID`, `PREINIT_DIR` and `PATH=/system/bin:/vendor/bin`.
 
 ::: warning LIMITATIONS
 - There is no shell: only **statically linked** programs work, `/apex` is not mounted yet.
@@ -374,7 +374,7 @@ The `customize.sh` script runs in KernMon's BusyBox `ash` shell with Standalone 
 
 #### Variables
 
-- `KernMon` (bool): a variable to mark that the script is running in the KernMon environment, and the value of this variable will always be true. You can use it to distinguish between KernMon and Magisk.
+- `KERNMON` (bool): a variable to mark that the script is running in the KernMon environment, and the value of this variable will always be true. You can use it to distinguish between KernMon and Magisk.
 - `KERNMON_VER` (string): the version string of currently installed KernMon (e.g. `v0.4.0`).
 - `KERNMON_VER_CODE` (int): the version code of currently installed KernMon in userspace (e.g. `10672`).
 - `KERNMON_KERNEL_VER_CODE` (int): the version code of currently installed KernMon in kernel space (e.g. `10672`).
@@ -538,7 +538,7 @@ load_all_props_action
 *execute module scripts service.sh
 *set props for resetprop without -p option
   **(Zygisk) hook zygote (start zygiskd)
-  **(Zygisk) mount zygisk_kernmon/module.prop
+  **(Zygisk) mount zygiskernmon/module.prop
 start system apps (autostart)
 ...
 boot complete (broadcast ACTION_BOOT_COMPLETED event)

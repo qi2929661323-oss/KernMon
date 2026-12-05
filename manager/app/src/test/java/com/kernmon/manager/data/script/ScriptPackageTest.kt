@@ -62,7 +62,7 @@ class ScriptPackageTest {
     }
 
     @Test
-    fun oneshotFlagMatchesKernmondBooleanRule() {
+    fun oneshotFlagMatchesKsudBooleanRule() {
         assertTrue(ScriptPackage.isOneshot("true"))
         assertTrue(ScriptPackage.isOneshot(" TRUE "))
         assertTrue(ScriptPackage.isOneshot("True"))

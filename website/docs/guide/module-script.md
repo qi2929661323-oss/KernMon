@@ -37,7 +37,7 @@ Do not ship module-only files such as `post-fs-data.sh`, `service.sh`, `system.p
 
 There are two ways to run a one-shot script:
 
-- **From the module store**: entries of the [KernMon Modules](https://modules.kernmon.org) registry with `kind: script` show a "Script" badge and a **Run** button instead of **Install**. The download is checked against the registry's size and SHA-256, and `module.prop` must carry the registered `id`.
+- **From the module store**: entries of the [KernMon Modules](https://modules.kernelsu.org) registry with `kind: script` show a "Script" badge and a **Run** button instead of **Install**. The download is checked against the registry's size and SHA-256, and `module.prop` must carry the registered `id`.
 - **From a local ZIP**: if you pick a single ZIP from storage (or open one from another app) and its `module.prop` has `oneshot=true`, the run page opens instead of the installer. The page also offers **Install as module anyway**.
 
 Before running, the manager checks that `module.prop` declares `oneshot` with a valid `id` and that `action.sh` exists at the ZIP root, then extracts the ZIP. Absolute paths, `..`, symlinks and special files are rejected, and the extracted contents are limited to 64 MiB and 4096 entries.
@@ -55,7 +55,7 @@ The output is shown like the Action output and can be saved. The extracted direc
 | Variable | Value |
 | --- | --- |
 | `ASH_STANDALONE` | `1` |
-| `KernMon` | `true` |
+| `KERNMON` | `true` |
 | `KERNMON_VER`, `KERNMON_VER_CODE`, `KERNMON_KERNEL_VER_CODE` | KernMon versions, as for modules |
 | `KERNMON_LATE_LOAD` | `1` in [late-load mode](module.md#late-load-mode) only |
 | `KERNMON_MODULE` | the script ID |
@@ -152,4 +152,4 @@ MODE=${KERNMON_PARAM_MODE:-a}
 
 ## Publishing
 
-To publish a one-shot script on [KernMon Modules](https://modules.kernmon.org), set `kind: script` in `module.yaml`. See [Script entries](https://github.com/KernMon-Modules/tools/blob/main/docs/developers/module-yaml.md#script-entries-kind-script) for the registry rules.
+To publish a one-shot script on [KernMon Modules](https://modules.kernelsu.org), set `kind: script` in `module.yaml`. See [Script entries](https://github.com/KernMon-Modules/tools/blob/main/docs/developers/module-yaml.md#script-entries-kind-script) for the registry rules.

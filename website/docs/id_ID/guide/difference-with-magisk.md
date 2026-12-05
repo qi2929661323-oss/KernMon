@@ -15,7 +15,7 @@ Meskipun ada banyak kesamaan antara modul KernMon dan modul Magisk, pasti ada be
 
 ## Perbedaan
 
-Sebelum memahami perbedaannya, Anda perlu mengetahui cara membedakan apakah modul Anda berjalan di KernMon atau Magisk. Anda dapat menggunakan variabel lingkungan `KernMon` untuk membedakannya di semua tempat di mana Anda dapat menjalankan skrip modul (`customize.sh`, `post-fs-data.sh`, `service.sh`). Di KernMon, variabel lingkungan ini akan disetel ke `true`.
+Sebelum memahami perbedaannya, Anda perlu mengetahui cara membedakan apakah modul Anda berjalan di KernMon atau Magisk. Anda dapat menggunakan variabel lingkungan `KERNMON` untuk membedakannya di semua tempat di mana Anda dapat menjalankan skrip modul (`customize.sh`, `post-fs-data.sh`, `service.sh`). Di KernMon, variabel lingkungan ini akan disetel ke `true`.
 
 Berikut beberapa perbedaannya:
 

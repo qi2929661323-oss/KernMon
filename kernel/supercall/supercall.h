@@ -18,9 +18,9 @@ struct kernmon_ioctl_cmd_map {
     bool allow_su_session;
 };
 
-// Install KernMon fd to current process
+// Install KERNMON fd to current process
 int kernmon_install_fd(void);
-// Install a KernMon fd that authorizes operations required while starting su.
+// Install a KERNMON fd that authorizes operations required while starting su.
 int kernmon_install_su_fd(void);
 bool kernmon_is_su_session_fd(const struct file *filp);
 

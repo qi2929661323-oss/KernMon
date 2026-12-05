@@ -9,3 +9,6 @@ __pycache__
 /dist
 /repack-config.json
 /userspace/kernmond/.lkm_image_bootstrap.o
+/kernel/预编译产物/
+/预编译产物/
+/工作区/

@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import com.kernmon.manager.Natives
 
 @Composable
-fun KernmonIsValid(
+fun KsuIsValid(
     content: @Composable () -> Unit
 ) {
     val isManager = Natives.isManager

@@ -6,7 +6,7 @@ description: Android GKI डिवाइस पर KernMon कैसे इं�
 
 ## जाँचें कि आपका डिवाइस सपोर्टेड है या नहीं {#check-if-your-device-is-supported}
 
-[GitHub Releases](https://github.com/your-org/KernMon/releases) से KernMon मैनेजर डाउनलोड करें और उसे अपने डिवाइस पर इंस्टॉल करें:
+[GitHub Releases](https://github.com/tiann/KernMon/releases) से KernMon मैनेजर डाउनलोड करें और उसे अपने डिवाइस पर इंस्टॉल करें:
 
 - अगर ऐप `Unsupported` दिखाता है, तो इसका मतलब है कि **आपको kernel ख़ुद compile करना होगा**; KernMon आपको फ़्लैश करने के लिए boot.img फ़ाइल नहीं देता और न कभी देगा।
 - अगर ऐप `Not installed` दिखाता है, तो आपका डिवाइस KernMon द्वारा आधिकारिक रूप से सपोर्टेड है।
@@ -121,7 +121,7 @@ LKM mode उस image को पैच करता है जिसमें ge
 
 अगर आप मैनेजर इस्तेमाल नहीं करना चाहते, तो LKM को कमांड लाइन से भी इंस्टॉल कर सकते हैं। KernMon का `kernmond` टूल आधिकारिक firmware को जल्दी से पैच करने और फिर फ़्लैश करने में आपकी मदद कर सकता है।
 
-यह टूल macOS, Linux और Windows सपोर्ट करता है। आप [GitHub Release](https://github.com/your-org/KernMon/releases) से अपने लिए सही वर्शन डाउनलोड कर सकते हैं।
+यह टूल macOS, Linux और Windows सपोर्ट करता है। आप [GitHub Release](https://github.com/tiann/KernMon/releases) से अपने लिए सही वर्शन डाउनलोड कर सकते हैं।
 
 इस्तेमाल: `kernmond boot-patch`; अलग-अलग विकल्पों के लिए आप कमांड लाइन की help देख सकते हैं।
 
@@ -270,7 +270,7 @@ Image पैच करने के लिए हमेशा `magiskboot` इ�
 
 चरण:
 
-1. [GitHub Releases](https://github.com/your-org/KernMon/releases) से `AnyKernel3` से शुरू होने वाला वह ZIP पैकेज डाउनलोड करें जो आपके डिवाइस के वर्शन से मेल खाता हो। उदाहरण के लिए, अगर डिवाइस का kernel वर्शन `android12-5.10.66` है, तो आपको `AnyKernel3-android12-5.10.66_yyyy-MM.zip` फ़ाइल डाउनलोड करनी चाहिए (जहाँ `yyyy` साल है और `MM` महीना)।
+1. [GitHub Releases](https://github.com/tiann/KernMon/releases) से `AnyKernel3` से शुरू होने वाला वह ZIP पैकेज डाउनलोड करें जो आपके डिवाइस के वर्शन से मेल खाता हो। उदाहरण के लिए, अगर डिवाइस का kernel वर्शन `android12-5.10.66` है, तो आपको `AnyKernel3-android12-5.10.66_yyyy-MM.zip` फ़ाइल डाउनलोड करनी चाहिए (जहाँ `yyyy` साल है और `MM` महीना)।
 2. डिवाइस को TWRP में रीबूट करें।
 3. ADB से AnyKernel3-*.zip को डिवाइस की `/sdcard` लोकेशन में रखें और TWRP GUI में उसे इंस्टॉल करना चुनें, या इंस्टॉल करने के लिए सीधे `adb sideload AnyKernel-*.zip` चलाएँ।
 

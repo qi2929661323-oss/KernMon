@@ -846,7 +846,7 @@ static int string_to_context_struct(struct policydb *pol, struct policydb *orig_
         live_valid = false;
     } else {
         ctx->type = typdatum->value;
-        // Type values stay stable when KernMon copies the live policy
+        // Type values stay stable when KERNMON copies the live policy
         type_is_original = kernmon_type_is_original(orig_pol, policy_generation, typdatum->value);
         if (type_is_original < 0) {
             orig_typdatum = symtab_search(&orig_pol->p_types, scontextp);

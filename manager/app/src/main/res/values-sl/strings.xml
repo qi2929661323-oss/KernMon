@@ -25,7 +25,7 @@
     <string name="module_author">Avtor</string>
     <string name="send_log">Prijavite dnevnik</string>
     <string name="home_learn_kernmon">Naučite se KernMon</string>
-    <string name="home_learn_kernmon_url">https://kernmon.org/guide/what-is-kernmon.html</string>
+    <string name="home_learn_kernmon_url">https://kernelsu.org/guide/what-is-kernmon.html</string>
     <string name="home_click_to_learn_kernmon">Naučite se, kako namestiti KernMon in uporabiti module</string>
     <string name="about_source_code">Glej odprto kodo na %1$s<br/>Pridružite se našem %2$s kanalu</string>
     <string name="profile_default">Privzeto</string>

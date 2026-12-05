@@ -9,7 +9,7 @@ KernMon ofrece un mecanismo de módulos que permite modificar el directorio del 
 El mecanismo de módulos de KernMon es casi idéntico al de Magisk. Si ya conoces el desarrollo de módulos para Magisk, desarrollar módulos para KernMon es muy parecido. Puedes saltarte la introducción a los módulos que sigue y leer únicamente [Diferencias con Magisk](difference-with-magisk.md).
 
 ::: warning EL METAMÓDULO SOLO ES NECESARIO PARA MODIFICAR ARCHIVOS DEL SISTEMA
-KernMon usa una arquitectura de [metamódulos](metamodule.md) para montar el directorio `system`. **Solo si tu módulo necesita modificar archivos de `/system`** (mediante el directorio `system`) tendrás que instalar un metamódulo (como [meta-overlayfs](https://github.com/your-org/KernMon/releases)). Las demás funciones de los módulos, como los scripts, las reglas de sepolicy y system.prop, funcionan sin un metamódulo.
+KernMon usa una arquitectura de [metamódulos](metamodule.md) para montar el directorio `system`. **Solo si tu módulo necesita modificar archivos de `/system`** (mediante el directorio `system`) tendrás que instalar un metamódulo (como [meta-overlayfs](https://github.com/tiann/KernMon/releases)). Las demás funciones de los módulos, como los scripts, las reglas de sepolicy y system.prop, funcionan sin un metamódulo.
 :::
 
 ## WebUI {#webui}
@@ -145,7 +145,7 @@ Lee la sección [Scripts de arranque](#boot-scripts) para entender la diferencia
 En todos los scripts de tu módulo, usa `MODDIR=${0%/*}` para obtener la ruta del directorio base de tu módulo; **NO** escribas la ruta de tu módulo de forma fija en los scripts.
 
 ::: tip DIFERENCIA CON MAGISK
-Puedes usar la variable de entorno `KernMon` para determinar si un script se está ejecutando en KernMon o en Magisk. Si se ejecuta en KernMon, su valor será `true`.
+Puedes usar la variable de entorno `KERNMON` para determinar si un script se está ejecutando en KernMon o en Magisk. Si se ejecuta en KernMon, su valor será `true`.
 :::
 
 ### Directorio `system` {#system-directory}
@@ -250,7 +250,7 @@ service myservice /data/adb/modules/mymodule/bin/myservice
     user root
     group root
     disabled
-    seclabel u:r:kernmon:s0
+    seclabel u:r:ksu:s0
 
 on property:sys.boot_completed=1
     start myservice
@@ -308,7 +308,7 @@ exec -t 10000  bin/fixup --flag
 write    /proc/sys/kernel/printk_devkmsg on
 ```
 
-Los programas iniciados por `exec` se ejecutan como root, con todas las capabilities y sin restricciones de SELinux. Su directorio de trabajo es el directorio preinit del módulo, stdin es `/dev/null` y stdout/stderr se reenvían al registro del kernel línea a línea con el prefijo `kernmon_preinit[<MODID>]:`. El entorno contiene únicamente `KernMon=true`, `KERNMON_PREINIT=1`, `MODID`, `PREINIT_DIR` y `PATH=/system/bin:/vendor/bin`.
+Los programas iniciados por `exec` se ejecutan como root, con todas las capabilities y sin restricciones de SELinux. Su directorio de trabajo es el directorio preinit del módulo, stdin es `/dev/null` y stdout/stderr se reenvían al registro del kernel línea a línea con el prefijo `kernmon_preinit[<MODID>]:`. El entorno contiene únicamente `KERNMON=true`, `KERNMON_PREINIT=1`, `MODID`, `PREINIT_DIR` y `PATH=/system/bin:/vendor/bin`.
 
 ::: warning LIMITACIONES
 - No hay shell: solo funcionan los programas **enlazados estáticamente**; `/apex` todavía no está montado.
@@ -375,7 +375,7 @@ El script `customize.sh` se ejecuta en el shell `ash` del BusyBox de KernMon con
 
 #### Variables {#variables}
 
-- `KernMon` (bool): una variable que indica que el script se está ejecutando en el entorno de KernMon; su valor siempre será true. Puedes usarla para distinguir entre KernMon y Magisk.
+- `KERNMON` (bool): una variable que indica que el script se está ejecutando en el entorno de KernMon; su valor siempre será true. Puedes usarla para distinguir entre KernMon y Magisk.
 - `KERNMON_VER` (string): la cadena de versión del KernMon instalado actualmente (p. ej., `v0.4.0`).
 - `KERNMON_VER_CODE` (int): el código de versión del KernMon instalado actualmente en el espacio de usuario (p. ej., `10672`).
 - `KERNMON_KERNEL_VER_CODE` (int): el código de versión del KernMon instalado actualmente en el espacio del kernel (p. ej., `10672`).
@@ -539,7 +539,7 @@ load_all_props_action
 *ejecuta los scripts service.sh de los módulos
 *establece las propiedades de resetprop sin la opción -p
   **(Zygisk) hook de zygote (inicia zygiskd)
-  **(Zygisk) monta zygisk_kernmon/module.prop
+  **(Zygisk) monta zygiskernmon/module.prop
 inicia las apps del sistema (inicio automático)
 ...
 arranque completado (difunde el evento ACTION_BOOT_COMPLETED)

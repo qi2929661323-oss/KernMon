@@ -26,7 +26,6 @@ use crate::{
     utils::{self, switch_mnt_ns},
 };
 
-// 预编译的 waitsys 二进制里写死了这个变量名，不能改
 const WAITSYS_FD_ENV: &str = "KSU_WAITSYS_FD";
 
 struct Waitsys {

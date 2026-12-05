@@ -69,7 +69,7 @@ O sistema de configuração impõe os seguintes limites:
 
 - **Na inicialização**: Todas as configurações temporárias são limpas durante o estágio post-fs-data
 - **Na desinstalação do módulo**: Todas as configurações (persistentes e temporárias) são automaticamente removidas
-- As configurações são armazenadas em formato binário com número mágico `0x4b53554d` ("KERNMON") e validação de versão
+- As configurações são armazenadas em formato binário com número mágico `0x4b53554d` ("KERNMONM") e validação de versão
 
 ## Casos de Uso
 

@@ -69,14 +69,14 @@ interface PackageInfoPerUid extends PackagesInfo {
     userId: number | null;
 }
 
-interface KernmonPm {
+interface KsuPm {
     readonly support: boolean;
     readonly version: number;
     listPackages(type: string): string[];
     getPackagesInfo(packages: string[]): Array<PackageInfoPerUid | PackageInfoError>;
 }
 
-declare const pm: KernmonPm;
+declare const pm: KsuPm;
 
 declare function exit();
 
@@ -168,7 +168,7 @@ interface RandomAccessFileInstance {
     close(id: string): boolean;
 }
 
-interface KernmonIO {
+interface KsuIO {
     readonly support: boolean;
     readonly version: number;
     File(path: string): FileInstance;
@@ -177,7 +177,7 @@ interface KernmonIO {
     RandomAccessFile(): RandomAccessFileInstance;
 }
 
-declare const io: KernmonIO;
+declare const io: KsuIO;
 
 export {
     exec,

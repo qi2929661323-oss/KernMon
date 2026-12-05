@@ -5,7 +5,7 @@ KernMon cung cấp một cơ chế mô-đun giúp đạt được hiệu quả s
 Cơ chế mô-đun của KernMon gần giống với Magisk. Nếu bạn đã quen với việc phát triển mô-đun Magisk thì việc phát triển các mô-đun KernMon cũng rất tương tự. Bạn có thể bỏ qua phần giới thiệu các mô-đun bên dưới và chỉ cần đọc [difference-with-magisk](difference-with-magisk.md).
 
 ::: warning METAMODULE CHỈ CẦN THIẾT ĐỂ SỬA ĐỔI TỆP HỆ THỐNG
-KernMon sử dụng kiến trúc [metamodule](metamodule.md) để mount thư mục `system`. **Chỉ khi module của bạn cần sửa đổi tệp `/system`** (thông qua thư mục `system`), bạn mới cần cài đặt metamodule (như [meta-overlayfs](https://github.com/your-org/KernMon/releases)). Các tính năng module khác như scripts, quy tắc sepolicy và system.prop hoạt động mà không cần metamodule.
+KernMon sử dụng kiến trúc [metamodule](metamodule.md) để mount thư mục `system`. **Chỉ khi module của bạn cần sửa đổi tệp `/system`** (thông qua thư mục `system`), bạn mới cần cài đặt metamodule (như [meta-overlayfs](https://github.com/tiann/KernMon/releases)). Các tính năng module khác như scripts, quy tắc sepolicy và system.prop hoạt động mà không cần metamodule.
 :::
 
 ## WebUI
@@ -139,7 +139,7 @@ Vui lòng đọc phần [Boot Scripts](#boot-scripts) để hiểu sự khác bi
 Trong tất cả các tập lệnh của mô-đun của bạn, vui lòng sử dụng `MODDIR=${0%/*}` để lấy đường dẫn thư mục cơ sở của mô-đun của bạn; **KHÔNG** mã hóa cứng đường dẫn mô-đun của bạn trong tập lệnh.
 
 ::: tip sự khác biệt với Magisk
-Bạn có thể sử dụng biến môi trường KernMon để xác định xem tập lệnh đang chạy trong KernMon hay Magisk. Nếu chạy trong KernMon, giá trị này sẽ được đặt thành true.
+Bạn có thể sử dụng biến môi trường KERNMON để xác định xem tập lệnh đang chạy trong KernMon hay Magisk. Nếu chạy trong KernMon, giá trị này sẽ được đặt thành true.
 :::
 
 ### thư mục `system`
@@ -243,7 +243,7 @@ service myservice /data/adb/modules/mymodule/bin/myservice
     user root
     group root
     disabled
-    seclabel u:r:kernmon:s0
+    seclabel u:r:ksu:s0
 
 on property:sys.boot_completed=1
     start myservice
@@ -294,7 +294,7 @@ Tập lệnh `customize.sh` chạy trong shell `ash` BusyBox của KernMon với
 
 #### Biến
 
-- `KernMon` (bool): biến để đánh dấu script đang chạy trong môi trường KernMon, và giá trị của biến này sẽ luôn đúng. Bạn có thể sử dụng nó để phân biệt giữa KernMon và Magisk.
+- `KERNMON` (bool): biến để đánh dấu script đang chạy trong môi trường KernMon, và giá trị của biến này sẽ luôn đúng. Bạn có thể sử dụng nó để phân biệt giữa KernMon và Magisk.
 - `KERNMON_VER` (chuỗi): chuỗi phiên bản của KernMon được cài đặt hiện tại (ví dụ: `v0.4.0`)
 - `KERNMON_VER_CODE` (int): mã phiên bản của KernMon được cài đặt hiện tại trong không gian người dùng (ví dụ: `10672`)
 - `KERNMON_KERNEL_VER_CODE` (int): mã phiên bản của KernMon được cài đặt hiện tại trong không gian kernel (ví dụ: `10672`)

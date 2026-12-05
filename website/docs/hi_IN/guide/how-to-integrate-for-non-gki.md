@@ -31,7 +31,7 @@ curl -LSs "https://raw.githubusercontent.com/tiann/KernMon/main/kernel/setup.sh"
 ```
 
 ::: info
-[KernMon 1.0 और उसके बाद के वर्शन अब non-GKI kernel को सपोर्ट नहीं करते](https://github.com/your-org/KernMon/issues/1705)। आख़िरी सपोर्टेड वर्शन `v0.9.5` है, इसलिए सही वर्शन इस्तेमाल करना न भूलें।
+[KernMon 1.0 और उसके बाद के वर्शन अब non-GKI kernel को सपोर्ट नहीं करते](https://github.com/tiann/KernMon/issues/1705)। आख़िरी सपोर्टेड वर्शन `v0.9.5` है, इसलिए सही वर्शन इस्तेमाल करना न भूलें।
 :::
 
 इसके बाद, जाँचें कि आपके kernel config में kprobe चालू है या नहीं। अगर नहीं है, तो उसमें ये config जोड़ें:

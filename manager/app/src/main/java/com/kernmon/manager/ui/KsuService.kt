@@ -7,7 +7,7 @@ import android.os.IBinder
 import android.os.UserManager
 import android.util.Log
 import com.topjohnwu.superuser.ipc.RootService
-import com.kernmon.manager.IKernmonInterface
+import com.kernmon.manager.IKsuInterface
 import rikka.parcelablelist.ParcelableListSlice
 
 /**
@@ -15,10 +15,10 @@ import rikka.parcelablelist.ParcelableListSlice
  * @date 2023/4/18.
  */
 
-class KernmonService : RootService() {
+class KsuService : RootService() {
 
     companion object {
-        private const val TAG = "KernmonService"
+        private const val TAG = "KsuService"
     }
 
     override fun onBind(intent: Intent): IBinder {
@@ -77,7 +77,7 @@ class KernmonService : RootService() {
         }
     }
 
-    private inner class Stub : IKernmonInterface.Stub() {
+    private inner class Stub : IKsuInterface.Stub() {
         override fun getPackages(flags: Int): ParcelableListSlice<PackageInfo> {
             val list = getInstalledPackagesAll(flags)
             Log.i(TAG, "getPackages: ${list.size}")

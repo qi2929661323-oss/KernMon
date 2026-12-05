@@ -8,7 +8,7 @@ import com.kernmon.manager.ui.webui.webUIApps
 import org.json.JSONArray
 import org.json.JSONObject
 
-object KernmonPm {
+object KsuPm {
     private const val KERNMON_PM_VERSION = 1
 
     @JavascriptInterface

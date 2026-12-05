@@ -42,7 +42,7 @@
     <string name="reboot_to_apply">Перезавантажте, щоб застосувати</string>
     <string name="module_magisk_conflict">Модулі недоступні через конфлікт з Magisk!</string>
     <string name="home_learn_kernmon">Дізнайтеся про KernMon</string>
-    <string name="home_learn_kernmon_url">https://kernmon.org/guide/what-is-kernmon.html</string>
+    <string name="home_learn_kernmon_url">https://kernelsu.org/guide/what-is-kernmon.html</string>
     <string name="home_click_to_learn_kernmon">Дізнайтеся, як інсталювати KernMon і використовувати модулі.</string>
     <string name="home_support_title">Підтримати нас</string>
     <string name="home_support_content">KernMon є і завжди буде безкоштовним програмним забезпеченням з відкритим вихідним кодом. Однак ви можете показати нам, що вам небайдужа наша допомога, зробивши пожертву.</string>

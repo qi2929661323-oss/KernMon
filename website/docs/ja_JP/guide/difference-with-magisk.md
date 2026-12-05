@@ -15,7 +15,7 @@ KernMon モジュールと Magisk モジュールには多くの共通点があ�
 
 ## 違うところ
 
-違いを理解する前に、モジュールが KernMon で動作しているか Magisk で動作しているかを区別する方法を知っておく必要があります。環境変数 `KernMon` を使うとモジュールスクリプトを実行できるすべての場所 (`customize.sh`, `post-fs-data.sh`, `service.sh`) で区別できます。KernMon では、この環境変数に `true` が設定されます。
+違いを理解する前に、モジュールが KernMon で動作しているか Magisk で動作しているかを区別する方法を知っておく必要があります。環境変数 `KERNMON` を使うとモジュールスクリプトを実行できるすべての場所 (`customize.sh`, `post-fs-data.sh`, `service.sh`) で区別できます。KernMon では、この環境変数に `true` が設定されます。
 
 以下は違いです：
 

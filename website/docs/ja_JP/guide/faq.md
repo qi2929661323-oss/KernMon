@@ -60,7 +60,7 @@ KernMon は現在カーネル4.14にバックポートされていますが、�
 今はまだありませんが（将来的にはあるかもしれません）、グローバルマウントの名前空間に手動で切り替える方法は、以下のようにたくさんあります：
 
 1. `nsenter -t 1 -m sh` でシェルをグローバル名前空間にします。
-2. `nsenter --mount=/proc/1/ns/mnt` を実行したいコマンドに追加すればグローバル名前空間で実行されます。 KernMon は [このような使い方](https://github.com/your-org/KernMon/blob/77056a710073d7a5f7ee38f9e77c9fd0b3256576/manager/app/src/main/java/com/kernmon/manager/ui/util/KernmonCli.kt#L115) もできます。
+2. `nsenter --mount=/proc/1/ns/mnt` を実行したいコマンドに追加すればグローバル名前空間で実行されます。 KernMon は [このような使い方](https://github.com/tiann/KernMon/blob/77056a710073d7a5f7ee38f9e77c9fd0b3256576/manager/app/src/main/java/com/kernmon/manager/ui/util/KsuCli.kt#L115) もできます。
 
 ## GKI 1.0 なのですが、使えますか？
 

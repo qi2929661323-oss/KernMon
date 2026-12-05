@@ -2,7 +2,7 @@
 
 # KernMon
 
-<img src="https://kernmon.org/logo.png" style="width: 96px;" alt="logo">
+<img src="https://kernelsu.org/logo.png" style="width: 96px;" alt="logo">
 
 פתרון לניהול root מבוסס על Kernel עבור מכשירי Android.
 
@@ -15,8 +15,8 @@
 ## תכונות
 
 1. ניהול root ו־`su` מבוססים על Kernel.
-2. מערכת מודולים מבוססת [metamodules](https://kernmon.org/guide/metamodule.html): תשתית מודולרית לשינויים systemless.
-3. [פרופיל אפליקציה](https://kernmon.org/guide/app-profile.html): נעילת גישת root בכלוב.
+2. מערכת מודולים מבוססת [metamodules](https://kernelsu.org/guide/metamodule.html): תשתית מודולרית לשינויים systemless.
+3. [פרופיל אפליקציה](https://kernelsu.org/guide/app-profile.html): נעילת גישת root בכלוב.
 
 ## מצב תאימות
 
@@ -31,9 +31,9 @@ KernMon תומך במכשירי Android GKI 2.0 (kernel 5.10+) באופן רשמ
 
 ## שימוש
 
-- [הוראות התקנה](https://kernmon.org/guide/installation.html)
-- [איך לבנות?](https://kernmon.org/guide/how-to-build.html)
-- [האתר רשמי](https://kernmon.org/)
+- [הוראות התקנה](https://kernelsu.org/guide/installation.html)
+- [איך לבנות?](https://kernelsu.org/guide/how-to-build.html)
+- [האתר רשמי](https://kernelsu.org/)
 
 ## תרגום
 

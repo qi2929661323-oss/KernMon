@@ -17,10 +17,10 @@
     "module",
     "webui"
   ],
-  "author": "KernMon",
+  "author": "weishu",
   "license": "Apache-2.0",
   "bugs": {
-    "url": "https://github.com/qi2929661323-oss/KernMon/issues"
+    "url": "https://github.com/tiann/KernMon/issues"
   },
   "homepage": "https://github.com/tiann/KernMon#readme"
 }

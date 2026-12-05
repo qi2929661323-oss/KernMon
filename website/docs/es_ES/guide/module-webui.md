@@ -44,7 +44,7 @@ También es posible mostrar la página en pantalla completa o mostrar un toast.
 
 [Documentación de la API](https://www.npmjs.com/package/kernmon)
 
-Si la API existente no cubre alguna necesidad o resulta incómoda de usar, las sugerencias son bienvenidas [aquí](https://github.com/your-org/KernMon/issues).
+Si la API existente no cubre alguna necesidad o resulta incómoda de usar, las sugerencias son bienvenidas [aquí](https://github.com/tiann/KernMon/issues).
 
 ## Algunos consejos {#some-tips}
 

@@ -176,18 +176,18 @@ Metamodule সর্বোচ্চ তিনটি বিশেষ hook script 
 - মডিউল-নির্দিষ্ট মাউন্টের প্রয়োজনগুলো সামলানো
 
 ::: danger অত্যাবশ্যক শর্ত
-Mount অপারেশন চালানোর সময় source/device name **অবশ্যই** `"KernMon"` সেট করতে হবে। এটি দিয়েই বোঝা যায় যে mount-গুলো KernMon-এর।
+Mount অপারেশন চালানোর সময় source/device name **অবশ্যই** `"KERNMON"` সেট করতে হবে। এটি দিয়েই বোঝা যায় যে mount-গুলো KernMon-এর।
 
 **উদাহরণ (সঠিক):**
 
 ```sh
-mount -t overlay -o lowerdir=/lower,upperdir=/upper,workdir=/work KernMon /target
+mount -t overlay -o lowerdir=/lower,upperdir=/upper,workdir=/work KERNMON /target
 ```
 
 **আধুনিক mount API-এর ক্ষেত্রে** source string সেট করুন:
 
 ```rust
-fsconfig_set_string(fs, "source", "KernMon")?;
+fsconfig_set_string(fs, "source", "KERNMON")?;
 ```
 
 KernMon যাতে তার mount-গুলো ঠিকভাবে শনাক্ত ও ম্যানেজ করতে পারে, সে জন্য এটি অপরিহার্য।
@@ -206,8 +206,8 @@ for module in /data/adb/modules/*; do
     fi
 
     if [ -d "$module/system" ]; then
-        # source=KernMon দিয়ে মাউন্ট করুন (আবশ্যক!)
-        mount -o bind,dev=KernMon "$module/system" /system
+        # source=KERNMON দিয়ে মাউন্ট করুন (আবশ্যক!)
+        mount -o bind,dev=KERNMON "$module/system" /system
     fi
 done
 ```
@@ -222,7 +222,7 @@ done
 
 এই script বিল্ট-ইন `install.sh`-এর সব ভেরিয়েবল ও ফাংশন পেয়ে যায়:
 
-- **ভেরিয়েবল**: `MODPATH`, `TMPDIR`, `ZIPFILE`, `ARCH`, `API`, `IS64BIT`, `KernMon`, `KERNMON_VER`, `KERNMON_VER_CODE`, `KERNMON_UAPI_VER`, `KERNMON_RUNTIME_MODE`, `KERNMON_LATE_LOAD`, `BOOTMODE` ইত্যাদি
+- **ভেরিয়েবল**: `MODPATH`, `TMPDIR`, `ZIPFILE`, `ARCH`, `API`, `IS64BIT`, `KERNMON`, `KERNMON_VER`, `KERNMON_VER_CODE`, `KERNMON_UAPI_VER`, `KERNMON_RUNTIME_MODE`, `KERNMON_LATE_LOAD`, `BOOTMODE` ইত্যাদি
 - **ফাংশন**:
   - `ui_print <msg>` - কনসোলে মেসেজ প্রিন্ট করে
   - `abort <msg>` - Error প্রিন্ট করে ইনস্টলেশন বন্ধ করে দেয়
@@ -380,16 +380,16 @@ export MODULE_CONTENT_DIR="$MNT_DIR"
 
 ```rust
 // From meta-overlayfs/src/mount.rs
-fsconfig_set_string(fs, "source", "KernMon")?;  // REQUIRED!
+fsconfig_set_string(fs, "source", "KERNMON")?;  // REQUIRED!
 ```
 
-এটি সব overlay mount-এর জন্য `dev=KernMon` সেট করে, ফলে সেগুলো ঠিকভাবে শনাক্ত করা যায়।
+এটি সব overlay mount-এর জন্য `dev=KERNMON` সেট করে, ফলে সেগুলো ঠিকভাবে শনাক্ত করা যায়।
 
 ### Best practice {#best-practices}
 
 Metamodule তৈরি করার সময়:
 
-1. Mount অপারেশনে **সবসময় source হিসেবে "KernMon" সেট করুন** - kernel umount এবং zygisk_kernmon umount-এর ঠিকভাবে আনমাউন্ট করতে এটি লাগে
+1. Mount অপারেশনে **সবসময় source হিসেবে "KERNMON" সেট করুন** - kernel umount এবং zygiskernmon umount-এর ঠিকভাবে আনমাউন্ট করতে এটি লাগে
 2. **Error সুন্দরভাবে সামলান** - boot প্রক্রিয়ায় সময় খুব গুরুত্বপূর্ণ
 3. **স্ট্যান্ডার্ড flag-গুলো মেনে চলুন** - `skip_mount` ও `disable` সাপোর্ট করুন
 4. **অপারেশনগুলো log করুন** - debug করার জন্য `echo` বা logging ব্যবহার করুন

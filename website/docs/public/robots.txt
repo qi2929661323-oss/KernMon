@@ -2,4 +2,4 @@ User-agent: *
 Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
 
-Sitemap: https://kernmon.org/sitemap.xml
+Sitemap: https://kernelsu.org/sitemap.xml

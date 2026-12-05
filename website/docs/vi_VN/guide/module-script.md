@@ -33,7 +33,7 @@ Không đưa vào các tệp chỉ dành cho module như `post-fs-data.sh`, `ser
 
 Có hai cách để chạy một script chạy một lần:
 
-- **Từ kho module**: các mục trong registry [KernMon Modules](https://modules.kernmon.org) có `kind: script` hiển thị huy hiệu "Script" và nút **Run** thay vì **Cài đặt**. Tệp tải xuống được kiểm tra theo kích thước và SHA-256 của registry, và `module.prop` phải mang `id` đã đăng ký.
+- **Từ kho module**: các mục trong registry [KernMon Modules](https://modules.kernelsu.org) có `kind: script` hiển thị huy hiệu "Script" và nút **Run** thay vì **Cài đặt**. Tệp tải xuống được kiểm tra theo kích thước và SHA-256 của registry, và `module.prop` phải mang `id` đã đăng ký.
 - **Từ tệp ZIP cục bộ**: nếu bạn chọn một tệp ZIP duy nhất từ bộ nhớ (hoặc mở nó từ một ứng dụng khác) và `module.prop` của nó có `oneshot=true`, trang chạy sẽ mở ra thay vì trình cài đặt. Trang này cũng cung cấp tùy chọn **Install as module anyway**.
 
 Trước khi chạy, trình quản lý kiểm tra rằng `module.prop` khai báo `oneshot` với một `id` hợp lệ và `action.sh` tồn tại ở thư mục gốc của ZIP, sau đó giải nén ZIP. Các đường dẫn tuyệt đối, `..`, liên kết tượng trưng và tệp đặc biệt bị từ chối, và nội dung giải nén bị giới hạn ở 64 MiB và 4096 mục.
@@ -51,7 +51,7 @@ cd <dir> && <env> /data/adb/kernmon/bin/busybox sh ./action.sh </dev/null
 | Biến | Giá trị |
 | --- | --- |
 | `ASH_STANDALONE` | `1` |
-| `KernMon` | `true` |
+| `KERNMON` | `true` |
 | `KERNMON_VER`, `KERNMON_VER_CODE`, `KERNMON_KERNEL_VER_CODE` | các phiên bản KernMon, giống như với module |
 | `KERNMON_LATE_LOAD` | `1` chỉ trong [chế độ late-load](module.md#late-load-mode) |
 | `KERNMON_MODULE` | ID của script |
@@ -148,4 +148,4 @@ MODE=${KERNMON_PARAM_MODE:-a}
 
 ## Xuất bản
 
-Để xuất bản một script chạy một lần trên [KernMon Modules](https://modules.kernmon.org), hãy đặt `kind: script` trong `module.yaml`. Xem [Script entries](https://github.com/KernMon-Modules/tools/blob/main/docs/developers/module-yaml.md#script-entries-kind-script) để biết các quy tắc của registry.
+Để xuất bản một script chạy một lần trên [KernMon Modules](https://modules.kernelsu.org), hãy đặt `kind: script` trong `module.yaml`. Xem [Script entries](https://github.com/KernMon-Modules/tools/blob/main/docs/developers/module-yaml.md#script-entries-kind-script) để biết các quy tắc của registry.

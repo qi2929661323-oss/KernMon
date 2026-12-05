@@ -10,7 +10,7 @@ KernMon es una solución root para dispositivos Android GKI. Funciona en modo ke
 
 La característica principal de KernMon es que está **basado en el kernel**. KernMon funciona en modo kernel, lo que le permite ofrecer una interfaz de kernel que nunca antes habíamos tenido. Por ejemplo, es posible añadir puntos de interrupción de hardware a cualquier proceso en modo kernel, acceder a la memoria física de cualquier proceso de forma invisible o interceptar cualquier llamada al sistema (syscall) dentro del espacio del kernel, entre otras funcionalidades.
 
-Además, KernMon ofrece un [sistema de metamódulos](metamodule.md), una arquitectura conectable para la gestión de módulos. A diferencia de las soluciones root tradicionales, que integran la lógica de montaje en su núcleo, KernMon la delega en los metamódulos. Esto permite instalar metamódulos como [meta-overlayfs](https://github.com/your-org/KernMon/tree/main/userspace/meta-overlayfs) para aplicar modificaciones systemless a la partición `/system` y a otras particiones.
+Además, KernMon ofrece un [sistema de metamódulos](metamodule.md), una arquitectura conectable para la gestión de módulos. A diferencia de las soluciones root tradicionales, que integran la lógica de montaje en su núcleo, KernMon la delega en los metamódulos. Esto permite instalar metamódulos como [meta-overlayfs](https://github.com/tiann/KernMon/tree/main/userspace/meta-overlayfs) para aplicar modificaciones systemless a la partición `/system` y a otras particiones.
 
 ## ¿Cómo usar KernMon? {#how-to-use-kernmon}
 
@@ -22,4 +22,4 @@ Consulta [Cómo compilar](how-to-build.md).
 
 ## Discusión {#discussion}
 
-- Telegram: [@KernMon](https://t.me/your_channel)
+- Telegram: [@KernMon](https://t.me/KernMon)

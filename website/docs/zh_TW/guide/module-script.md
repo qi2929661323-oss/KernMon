@@ -33,7 +33,7 @@ oneshot=true
 
 有兩種方式執行一次性腳本：
 
-- **從模組倉庫執行**：[KernMon Modules](https://modules.kernmon.org) 倉庫中 `kind: script` 的項目會顯示「腳本」標籤，並以 **執行** 按鈕取代 **安裝**。下載的檔案會依倉庫記錄的大小與 SHA-256 校驗，且 `module.prop` 中的 `id` 必須與登記的一致。
+- **從模組倉庫執行**：[KernMon Modules](https://modules.kernelsu.org) 倉庫中 `kind: script` 的項目會顯示「腳本」標籤，並以 **執行** 按鈕取代 **安裝**。下載的檔案會依倉庫記錄的大小與 SHA-256 校驗，且 `module.prop` 中的 `id` 必須與登記的一致。
 - **從本機 ZIP 執行**：從儲存空間選擇單個 ZIP（或從其他應用程式開啟 ZIP）時，如果它的 `module.prop` 含有 `oneshot=true`，將開啟執行頁面而不是安裝程式。頁面上還提供 **仍作為模組安裝**。
 
 執行前，管理器會檢查 `module.prop` 宣告了 `oneshot` 且 `id` 合法、ZIP 根目錄存在 `action.sh`，然後解壓縮 ZIP。絕對路徑、`..`、符號連結和特殊檔案都會被拒絕，解壓縮內容限制為 64 MiB、4096 個項目。
@@ -51,7 +51,7 @@ cd <dir> && <env> /data/adb/kernmon/bin/busybox sh ./action.sh </dev/null
 | 變數 | 值 |
 | --- | --- |
 | `ASH_STANDALONE` | `1` |
-| `KernMon` | `true` |
+| `KERNMON` | `true` |
 | `KERNMON_VER`、`KERNMON_VER_CODE`、`KERNMON_KERNEL_VER_CODE` | KernMon 版本，與模組相同 |
 | `KERNMON_LATE_LOAD` | 僅在 [late-load 模式](module.md#late-load-mode)下為 `1` |
 | `KERNMON_MODULE` | 腳本 ID |
@@ -148,4 +148,4 @@ MODE=${KERNMON_PARAM_MODE:-a}
 
 ## 發佈
 
-要在 [KernMon Modules](https://modules.kernmon.org) 上發佈一次性腳本，請在 `module.yaml` 中設定 `kind: script`。倉庫規則請參閱 [Script entries](https://github.com/KernMon-Modules/tools/blob/main/docs/developers/module-yaml.md#script-entries-kind-script)。
+要在 [KernMon Modules](https://modules.kernelsu.org) 上發佈一次性腳本，請在 `module.yaml` 中設定 `kind: script`。倉庫規則請參閱 [Script entries](https://github.com/KernMon-Modules/tools/blob/main/docs/developers/module-yaml.md#script-entries-kind-script)。

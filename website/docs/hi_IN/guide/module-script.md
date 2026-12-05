@@ -37,7 +37,7 @@ oneshot=true
 
 One-shot script चलाने के दो तरीके हैं:
 
-- **मॉड्यूल स्टोर से**: [KernMon Modules](https://modules.kernmon.org) रजिस्ट्री की जिन एंट्री में `kind: script` होता है, उन पर "Script" बैज दिखता है और **Install** की जगह **Run** बटन होता है। डाउनलोड की गई फ़ाइल को रजिस्ट्री में दर्ज साइज़ और SHA-256 से मिलाया जाता है, और `module.prop` में रजिस्टर की गई `id` होनी ज़रूरी है।
+- **मॉड्यूल स्टोर से**: [KernMon Modules](https://modules.kernelsu.org) रजिस्ट्री की जिन एंट्री में `kind: script` होता है, उन पर "Script" बैज दिखता है और **Install** की जगह **Run** बटन होता है। डाउनलोड की गई फ़ाइल को रजिस्ट्री में दर्ज साइज़ और SHA-256 से मिलाया जाता है, और `module.prop` में रजिस्टर की गई `id` होनी ज़रूरी है।
 - **लोकल ZIP से**: अगर आप स्टोरेज से कोई एक ZIP चुनते हैं (या किसी दूसरे ऐप से खोलते हैं) और उसकी `module.prop` में `oneshot=true` है, तो इंस्टॉलर की जगह रन पेज खुलता है। इस पेज पर **Install as module anyway** का विकल्प भी मिलता है।
 
 चलाने से पहले, मैनेजर जाँचता है कि `module.prop` में `oneshot` एक वैध `id` के साथ घोषित है और ZIP के root में `action.sh` मौजूद है; इसके बाद वह ZIP को एक्सट्रैक्ट करता है। Absolute पाथ, `..`, symlink और स्पेशल फ़ाइलें अस्वीकार कर दी जाती हैं, और एक्सट्रैक्ट किए गए कंटेंट की सीमा 64 MiB और 4096 एंट्री है।
@@ -55,7 +55,7 @@ cd <dir> && <env> /data/adb/kernmon/bin/busybox sh ./action.sh </dev/null
 | वेरिएबल | वैल्यू |
 | --- | --- |
 | `ASH_STANDALONE` | `1` |
-| `KernMon` | `true` |
+| `KERNMON` | `true` |
 | `KERNMON_VER`, `KERNMON_VER_CODE`, `KERNMON_KERNEL_VER_CODE` | KernMon के वर्शन, मॉड्यूल की तरह ही |
 | `KERNMON_LATE_LOAD` | `1`, सिर्फ़ [late-load mode](module.md#late-load-mode) में |
 | `KERNMON_MODULE` | स्क्रिप्ट की ID |
@@ -152,4 +152,4 @@ MODE=${KERNMON_PARAM_MODE:-a}
 
 ## पब्लिश करना {#publishing}
 
-One-shot script को [KernMon Modules](https://modules.kernmon.org) पर पब्लिश करने के लिए `module.yaml` में `kind: script` सेट करें। रजिस्ट्री के नियमों के लिए [Script entries](https://github.com/KernMon-Modules/tools/blob/main/docs/developers/module-yaml.md#script-entries-kind-script) देखें।
+One-shot script को [KernMon Modules](https://modules.kernelsu.org) पर पब्लिश करने के लिए `module.yaml` में `kind: script` सेट करें। रजिस्ट्री के नियमों के लिए [Script entries](https://github.com/KernMon-Modules/tools/blob/main/docs/developers/module-yaml.md#script-entries-kind-script) देखें।

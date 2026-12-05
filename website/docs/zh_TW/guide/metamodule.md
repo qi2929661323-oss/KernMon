@@ -170,18 +170,18 @@ my_metamodule/
 - 處理特定模組的掛載要求
 
 ::: danger 關鍵要求
-執行掛載操作時,**必須**將來源/裝置名稱設定為 `"KernMon"`。這將掛載標識為屬於 KernMon。
+執行掛載操作時,**必須**將來源/裝置名稱設定為 `"KERNMON"`。這將掛載標識為屬於 KernMon。
 
 **範例(正確):**
 
 ```sh
-mount -t overlay -o lowerdir=/lower,upperdir=/upper,workdir=/work KernMon /target
+mount -t overlay -o lowerdir=/lower,upperdir=/upper,workdir=/work KERNMON /target
 ```
 
 **對於現代掛載 API**,設定來源字串:
 
 ```rust
-fsconfig_set_string(fs, "source", "KernMon")?;
+fsconfig_set_string(fs, "source", "KERNMON")?;
 ```
 
 這對於 KernMon 正確識別和管理其掛載至關重要。
@@ -200,8 +200,8 @@ for module in /data/adb/modules/*; do
     fi
 
     if [ -d "$module/system" ]; then
-        # 使用 source=KernMon 掛載(必需!)
-        mount -o bind,dev=KernMon "$module/system" /system
+        # 使用 source=KERNMON 掛載(必需!)
+        mount -o bind,dev=KERNMON "$module/system" /system
     fi
 done
 ```
@@ -216,7 +216,7 @@ done
 
 此腳本繼承內建 `install.sh` 的所有變數和函式:
 
-- **變數**: `MODPATH`、`TMPDIR`、`ZIPFILE`、`ARCH`、`API`、`IS64BIT`、`KernMon`、`KERNMON_VER`、`KERNMON_VER_CODE`、`KERNMON_UAPI_VER`、`KERNMON_RUNTIME_MODE`、`KERNMON_LATE_LOAD`、`BOOTMODE` 等
+- **變數**: `MODPATH`、`TMPDIR`、`ZIPFILE`、`ARCH`、`API`、`IS64BIT`、`KERNMON`、`KERNMON_VER`、`KERNMON_VER_CODE`、`KERNMON_UAPI_VER`、`KERNMON_RUNTIME_MODE`、`KERNMON_LATE_LOAD`、`BOOTMODE` 等
 - **函式**:
   - `ui_print <msg>` - 向主控台列印訊息
   - `abort <msg>` - 列印錯誤並終止安裝
@@ -372,16 +372,16 @@ export MODULE_CONTENT_DIR="$MNT_DIR"
 
 ```rust
 // 來自 meta-overlayfs/src/mount.rs
-fsconfig_set_string(fs, "source", "KernMon")?;  // 必需!
+fsconfig_set_string(fs, "source", "KERNMON")?;  // 必需!
 ```
 
-這為所有 overlay 掛載設定 `dev=KernMon`,實現正確識別。
+這為所有 overlay 掛載設定 `dev=KERNMON`,實現正確識別。
 
 ### 最佳實踐
 
 開發元模組時:
 
-1. **始終將來源設定為"KernMon"**以進行掛載操作 - 核心卸載和 zygisk_kernmon 卸載需要此設定才能正確卸載
+1. **始終將來源設定為"KERNMON"**以進行掛載操作 - 核心卸載和 zygiskernmon 卸載需要此設定才能正確卸載
 2. **優雅地處理錯誤** - 啟動程序對時間敏感
 3. **尊重標準標誌** - 支援 `skip_mount` 和 `disable`
 4. **記錄操作** - 使用 `echo` 或日誌記錄進行除錯

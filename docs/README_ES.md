@@ -2,7 +2,7 @@
 
 # KernMon
 
-<img src="https://kernmon.org/logo.png" style="width: 96px;" alt="logo">
+<img src="https://kernelsu.org/logo.png" style="width: 96px;" alt="logo">
 
 Una solución root basada en el kernel para dispositivos Android.
 
@@ -15,7 +15,7 @@ Una solución root basada en el kernel para dispositivos Android.
 ## Características
 
 1. Binario `su` basado en el kernel y gestión de acceso root.
-2. Sistema de módulos basado en [metamodules](https://kernmon.org/guide/metamodule.html): Infraestructura conectable para modificaciones sin sistema.
+2. Sistema de módulos basado en [metamodules](https://kernelsu.org/guide/metamodule.html): Infraestructura conectable para modificaciones sin sistema.
 
 ## Estado de compatibilidad
 
@@ -30,9 +30,9 @@ Actualmente, se soportan las arquitecturas `arm64-v8a` y `x86_64`.
 
 ## Uso
 
-- [¿Cómo instalarlo?](https://kernmon.org/guide/installation.html)
-- [¿Cómo compilarlo?](https://kernmon.org/guide/how-to-build.html)
-- [Site oficial](https://kernmon.org/)
+- [¿Cómo instalarlo?](https://kernelsu.org/guide/installation.html)
+- [¿Cómo compilarlo?](https://kernelsu.org/guide/how-to-build.html)
+- [Site oficial](https://kernelsu.org/)
 
 ## Traducción
 

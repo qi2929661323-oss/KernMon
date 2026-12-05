@@ -135,13 +135,13 @@ class FileInterface(private val path: String) {
     @JavascriptInterface
     fun newInputStream(): String {
         return runCatching {
-            if (!KernmonIO.canOpenStream()) {
+            if (!KsuIO.canOpenStream()) {
                 Log.w(TAG, "newInputStream rejected: too many open streams")
                 return ""
             }
             val stream = ManagedInputStream(suFile.newInputStream())
             val id = java.util.UUID.randomUUID().toString()
-            KernmonIO.openInputStreams[id] = stream
+            KsuIO.openInputStreams[id] = stream
             id
         }.onFailure { Log.e(TAG, "newInputStream failed", it) }.getOrElse { "" }
     }
@@ -149,13 +149,13 @@ class FileInterface(private val path: String) {
     @JavascriptInterface
     fun newOutputStream(append: Boolean): String {
         return runCatching {
-            if (!KernmonIO.canOpenStream()) {
+            if (!KsuIO.canOpenStream()) {
                 Log.w(TAG, "newOutputStream rejected: too many open streams")
                 return ""
             }
             val stream = suFile.newOutputStream(append)
             val id = java.util.UUID.randomUUID().toString()
-            KernmonIO.openOutputStreams[id] = BufferedOutputStream(stream, ManagedInputStream.MAX_CHUNK_SIZE)
+            KsuIO.openOutputStreams[id] = BufferedOutputStream(stream, ManagedInputStream.MAX_CHUNK_SIZE)
             id
         }.onFailure { Log.e(TAG, "newOutputStream failed", it) }.getOrElse { "" }
     }

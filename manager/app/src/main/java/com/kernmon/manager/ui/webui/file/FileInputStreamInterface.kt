@@ -10,19 +10,19 @@ import java.io.InputStream
 class FileInputStreamInterface {
     @JavascriptInterface
     fun open(path: String): String = runCatching {
-        if (!KernmonIO.canOpenStream()) {
+        if (!KsuIO.canOpenStream()) {
             Log.w(TAG, "FileInputStream open rejected: too many open streams")
             return ""
         }
         val stream = ManagedInputStream(SuFileInputStream.open(path))
         val id = java.util.UUID.randomUUID().toString()
-        KernmonIO.openInputStreams[id] = stream
+        KsuIO.openInputStreams[id] = stream
         id
     }.onFailure { Log.e(TAG, "FileInputStream open failed", it) }.getOrElse { "" }
 
     @JavascriptInterface
     fun read(id: String): String = runCatching {
-        val stream = KernmonIO.openInputStreams[id] ?: return ""
+        val stream = KsuIO.openInputStreams[id] ?: return ""
         val bytesRead = stream.readInto()
         if (bytesRead > 0) {
             Base64.encodeToString(stream.buffer(), 0, bytesRead, Base64.NO_WRAP)
@@ -33,7 +33,7 @@ class FileInputStreamInterface {
 
     @JavascriptInterface
     fun read(id: String, maxBytes: Int): String = runCatching {
-        val stream = KernmonIO.openInputStreams[id] ?: return ""
+        val stream = KsuIO.openInputStreams[id] ?: return ""
         val bytesRead = stream.readInto(maxBytes)
         if (bytesRead > 0) {
             Base64.encodeToString(stream.buffer(), 0, bytesRead, Base64.NO_WRAP)
@@ -44,13 +44,13 @@ class FileInputStreamInterface {
 
     @JavascriptInterface
     fun available(id: String): Int = runCatching {
-        val stream = KernmonIO.openInputStreams[id] ?: return 0
+        val stream = KsuIO.openInputStreams[id] ?: return 0
         stream.available()
     }.getOrDefault(0)
 
     @JavascriptInterface
     fun close(id: String): Boolean {
-        val stream = KernmonIO.openInputStreams.remove(id) ?: return false
+        val stream = KsuIO.openInputStreams.remove(id) ?: return false
         return runCatching {
             stream.close()
             true
@@ -62,10 +62,10 @@ class FileInputStreamInterface {
 
     fun closeAll() {
         while (true) {
-            val entry = KernmonIO.openInputStreams.entries.firstOrNull() ?: break
+            val entry = KsuIO.openInputStreams.entries.firstOrNull() ?: break
             val id = entry.key
             val stream = entry.value
-            if (!KernmonIO.openInputStreams.remove(id, stream)) {
+            if (!KsuIO.openInputStreams.remove(id, stream)) {
                 continue
             }
             runCatching {

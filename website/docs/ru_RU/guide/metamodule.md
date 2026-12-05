@@ -170,18 +170,18 @@ my_metamodule/
 - Обрабатывать специфичные требования монтирования модулей
 
 ::: danger КРИТИЧЕСКОЕ ТРЕБОВАНИЕ
-При выполнении операций монтирования вы **ДОЛЖНЫ** установить имя источника/устройства в `"KernMon"`. Это идентифицирует монтирования как принадлежащие KernMon.
+При выполнении операций монтирования вы **ДОЛЖНЫ** установить имя источника/устройства в `"KERNMON"`. Это идентифицирует монтирования как принадлежащие KernMon.
 
 **Пример (правильный):**
 
 ```sh
-mount -t overlay -o lowerdir=/lower,upperdir=/upper,workdir=/work KernMon /target
+mount -t overlay -o lowerdir=/lower,upperdir=/upper,workdir=/work KERNMON /target
 ```
 
 **Для современных API монтирования** установите строку источника:
 
 ```rust
-fsconfig_set_string(fs, "source", "KernMon")?;
+fsconfig_set_string(fs, "source", "KERNMON")?;
 ```
 
 Это необходимо для правильной идентификации и управления монтированиями KernMon.
@@ -200,8 +200,8 @@ for module in /data/adb/modules/*; do
     fi
 
     if [ -d "$module/system" ]; then
-        # Монтирование с source=KernMon (ОБЯЗАТЕЛЬНО!)
-        mount -o bind,dev=KernMon "$module/system" /system
+        # Монтирование с source=KERNMON (ОБЯЗАТЕЛЬНО!)
+        mount -o bind,dev=KERNMON "$module/system" /system
     fi
 done
 ```
@@ -216,7 +216,7 @@ done
 
 Этот скрипт наследует все переменные и функции из встроенного `install.sh`:
 
-- **Переменные**: `MODPATH`, `TMPDIR`, `ZIPFILE`, `ARCH`, `API`, `IS64BIT`, `KernMon`, `KERNMON_VER`, `KERNMON_VER_CODE`, `KERNMON_UAPI_VER`, `KERNMON_RUNTIME_MODE`, `KERNMON_LATE_LOAD`, `BOOTMODE` и т. д.
+- **Переменные**: `MODPATH`, `TMPDIR`, `ZIPFILE`, `ARCH`, `API`, `IS64BIT`, `KERNMON`, `KERNMON_VER`, `KERNMON_VER_CODE`, `KERNMON_UAPI_VER`, `KERNMON_RUNTIME_MODE`, `KERNMON_LATE_LOAD`, `BOOTMODE` и т. д.
 - **Функции**:
   - `ui_print <msg>` - Вывести сообщение в консоль
   - `abort <msg>` - Вывести ошибку и завершить установку
@@ -372,16 +372,16 @@ export MODULE_CONTENT_DIR="$MNT_DIR"
 
 ```rust
 // Из meta-overlayfs/src/mount.rs
-fsconfig_set_string(fs, "source", "KernMon")?;  // ОБЯЗАТЕЛЬНО!
+fsconfig_set_string(fs, "source", "KERNMON")?;  // ОБЯЗАТЕЛЬНО!
 ```
 
-Это устанавливает `dev=KernMon` для всех overlay монтирований, обеспечивая правильную идентификацию.
+Это устанавливает `dev=KERNMON` для всех overlay монтирований, обеспечивая правильную идентификацию.
 
 ### Лучшие Практики
 
 При разработке метамодулей:
 
-1. **Всегда устанавливайте источник в "KernMon"** для операций монтирования - размонтированию ядра и zygisk_kernmon нужно это для правильного размонтирования
+1. **Всегда устанавливайте источник в "KERNMON"** для операций монтирования - размонтированию ядра и zygiskernmon нужно это для правильного размонтирования
 2. **Обрабатывайте ошибки корректно** - процессы загрузки чувствительны ко времени
 3. **Уважайте стандартные флаги** - поддерживайте `skip_mount` и `disable`
 4. **Логируйте операции** - используйте `echo` или логирование для отладки

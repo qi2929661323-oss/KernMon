@@ -16,7 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import com.kernmon.manager.R
-import com.kernmon.manager.ui.component.KernmonIsValid
+import com.kernmon.manager.ui.component.KsuIsValid
 
 @Composable
 fun RebootDropdownItems(onItemClick: (String) -> Unit) {
@@ -35,7 +35,7 @@ fun RebootDropdownItems(onItemClick: (String) -> Unit) {
 fun RebootListPopupMaterial() {
     var expanded by remember { mutableStateOf(false) }
 
-    KernmonIsValid {
+    KsuIsValid {
         val onReboot = rememberRebootAction()
 
         IconButton(onClick = { expanded = true }) {

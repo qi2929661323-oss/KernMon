@@ -80,9 +80,9 @@ private sealed interface PendingAction {
     data class OpenWebUI(val moduleId: String) : PendingAction
 }
 
-private sealed interface KernmonDeepLink {
-    data class Action(val moduleId: String) : KernmonDeepLink
-    data class WebUi(val moduleId: String) : KernmonDeepLink
+private sealed interface KsuDeepLink {
+    data class Action(val moduleId: String) : KsuDeepLink
+    data class WebUi(val moduleId: String) : KsuDeepLink
 }
 
 private fun buildInternalWebUiUri(moduleId: String): Uri {
@@ -130,13 +130,13 @@ private fun resolveIntent(intent: Intent): PendingAction? {
 
     // Check deep links
     return when (val deepLink = parseValidatedDeepLink(intent.data)) {
-        is KernmonDeepLink.Action -> PendingAction.ExecuteAction(deepLink.moduleId)
-        is KernmonDeepLink.WebUi -> PendingAction.OpenWebUI(deepLink.moduleId)
+        is KsuDeepLink.Action -> PendingAction.ExecuteAction(deepLink.moduleId)
+        is KsuDeepLink.WebUi -> PendingAction.OpenWebUI(deepLink.moduleId)
         null -> null
     }
 }
 
-private fun parseValidatedDeepLink(uri: Uri?): KernmonDeepLink? {
+private fun parseValidatedDeepLink(uri: Uri?): KsuDeepLink? {
     if (uri?.scheme != SCHEME_KERNMON) return null
 
     val moduleId = uri.getQueryParameter(PARAM_ID)?.takeIf { it.isNotBlank() } ?: return null
@@ -144,8 +144,8 @@ private fun parseValidatedDeepLink(uri: Uri?): KernmonDeepLink? {
     if (token != SettingsRepositoryImpl().intentToken) return null
 
     return when (uri.host) {
-        HOST_ACTION -> KernmonDeepLink.Action(moduleId)
-        HOST_WEBUI -> KernmonDeepLink.WebUi(moduleId)
+        HOST_ACTION -> KsuDeepLink.Action(moduleId)
+        HOST_WEBUI -> KsuDeepLink.WebUi(moduleId)
         else -> null
     }
 }

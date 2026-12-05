@@ -5,7 +5,7 @@ KernMon 提供了一个模块机制，它可以在保持系统分区完整性的
 KernMon 的模块运作机制与 Magisk 几乎是一样的，如果你熟悉 Magisk 模块的开发，那么开发 KernMon 的模块大同小异，你可以跳过下面有关模块的介绍，只需要了解 [KernMon 模块与 Magisk 模块的异同](difference-with-magisk.md)。
 
 ::: warning 仅修改系统文件需要 METAMODULE
-KernMon 使用 [metamodule](metamodule.md) 架构来挂载 `system` 目录。**只有当您的模块需要修改 `/system` 文件**（通过 `system` 目录）时，才需要安装 metamodule（例如 [meta-overlayfs](https://github.com/your-org/KernMon/releases)）。其他模块功能如脚本、sepolicy 规则和 system.prop 无需 metamodule 即可工作。
+KernMon 使用 [metamodule](metamodule.md) 架构来挂载 `system` 目录。**只有当您的模块需要修改 `/system` 文件**（通过 `system` 目录）时，才需要安装 metamodule（例如 [meta-overlayfs](https://github.com/tiann/KernMon/releases)）。其他模块功能如脚本、sepolicy 规则和 system.prop 无需 metamodule 即可工作。
 :::
 
 ## 模块界面
@@ -144,7 +144,7 @@ webuiIcon=<path> (optional)
 在您的模块的所有脚本中，请使用`MODDIR=${0%/*}`来获取您的模块的基本目录路径；请勿在脚本中硬编码您的模块路径。
 
 :::tip 与 Magisk 的差异
-你可以通过环境变量 `KernMon` 来判断脚本是运行在 KernMon 还是 Magisk 中，如果运行在 KernMon，这个值会被设置为 `true`。
+你可以通过环境变量 `KERNMON` 来判断脚本是运行在 KernMon 还是 Magisk 中，如果运行在 KernMon，这个值会被设置为 `true`。
 :::
 
 ### `system` 目录 {#system-directories}
@@ -248,7 +248,7 @@ service myservice /data/adb/modules/mymodule/bin/myservice
     user root
     group root
     disabled
-    seclabel u:r:kernmon:s0
+    seclabel u:r:ksu:s0
 
 on property:sys.boot_completed=1
     start myservice
@@ -306,7 +306,7 @@ exec -t 10000  bin/fixup --flag
 write    /proc/sys/kernel/printk_devkmsg on
 ```
 
-`exec` 启动的程序以 root 运行，拥有完整的 capabilities，不受 SELinux 约束。工作目录是模块的 preinit 目录，stdin 接 `/dev/null`，stdout/stderr 按行转发到内核日志，带 `kernmon_preinit[<MODID>]:` 前缀。环境变量只有 `KernMon=true`、`KERNMON_PREINIT=1`、`MODID`、`PREINIT_DIR` 和 `PATH=/system/bin:/vendor/bin`。
+`exec` 启动的程序以 root 运行，拥有完整的 capabilities，不受 SELinux 约束。工作目录是模块的 preinit 目录，stdin 接 `/dev/null`，stdout/stderr 按行转发到内核日志，带 `kernmon_preinit[<MODID>]:` 前缀。环境变量只有 `KERNMON=true`、`KERNMON_PREINIT=1`、`MODID`、`PREINIT_DIR` 和 `PATH=/system/bin:/vendor/bin`。
 
 ::: warning 限制
 - 没有 shell：只能使用**静态链接**的程序，因为 `/apex` 还没有挂载。
@@ -373,7 +373,7 @@ KernMon 模块不支持在 Recovery 中安装！！
 
 #### 变量 {#variables}
 
-- `KernMon` (bool): 标记此脚本运行在 KernMon 环境下，此变量的值将永远为 `true`，你可以通过它区分 Magisk。
+- `KERNMON` (bool): 标记此脚本运行在 KernMon 环境下，此变量的值将永远为 `true`，你可以通过它区分 Magisk。
 - `KERNMON_VER` (string): KernMon 当前的版本名字 (如： `v0.4.0`)
 - `KERNMON_VER_CODE` (int): KernMon 用户空间当前的版本号 (如. `10672`)
 - `KERNMON_KERNEL_VER_CODE` (int): KernMon 内核空间当前的版本号 (如. `10672`)
@@ -537,7 +537,7 @@ load_all_props_action
 *execute module scripts service.sh
 *set props for resetprop without -p option
   **(Zygisk) hook zygote (start zygiskd)
-  **(Zygisk) mount zygisk_kernmon/module.prop
+  **(Zygisk) mount zygiskernmon/module.prop
 start system apps (autostart)
 ...
 boot complete (broadcast ACTION_BOOT_COMPLETED event)

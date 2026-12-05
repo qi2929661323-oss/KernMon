@@ -1,9 +1,9 @@
 {
   "name": "KernMon_website",
   "version": "1.0.0",
-  "description": "KernMon official website: https://kernmon.example",
+  "description": "KernMon official website: https://kernelsu.org",
   "main": "index.js",
-  "repository": "https://kernmon.example",
+  "repository": "https://kernelsu.org",
   "author": "weishu",
   "license": "MIT",
   "devDependencies": {

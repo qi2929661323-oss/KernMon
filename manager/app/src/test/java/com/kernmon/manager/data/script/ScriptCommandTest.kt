@@ -36,7 +36,7 @@ class ScriptCommandTest {
         assertEquals(
             listOf(
                 "ASH_STANDALONE" to "1",
-                "KernMon" to "true",
+                "KERNMON" to "true",
                 "KERNMON_VER" to "v3.0.0-1-gabc",
                 "KERNMON_VER_CODE" to "31234",
                 "KERNMON_KERNEL_VER_CODE" to "32500",
@@ -81,7 +81,7 @@ class ScriptCommandTest {
         )
         val cmd = ScriptCommand.build(dir, env)
         assertEquals(
-            "cd '$dir' && ASH_STANDALONE='1' KernMon='true' KERNMON_VER='v3.0.0-1-gabc' KERNMON_VER_CODE='31234' " +
+            "cd '$dir' && ASH_STANDALONE='1' KERNMON='true' KERNMON_VER='v3.0.0-1-gabc' KERNMON_VER_CODE='31234' " +
                 "KERNMON_KERNEL_VER_CODE='32500' KERNMON_MODULE='my_script' KERNMON_ONESHOT='1' MODPATH='$dir' " +
                 "KERNMON_PARAM_FLAG='false' KERNMON_PARAM_MODE='b' KERNMON_PARAM_NAME=''\\''; rm -rf / #' KERNMON_PARAM_COUNT='0' " +
                 "PATH=\"\$PATH\":'/data/adb/kernmon/bin' '/data/adb/kernmon/bin/busybox' sh ./action.sh </dev/null",

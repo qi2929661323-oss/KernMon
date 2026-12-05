@@ -38,8 +38,8 @@ import com.kernmon.manager.ui.util.createRootShell
 import com.kernmon.manager.ui.util.listModules
 import com.kernmon.manager.ui.util.resolveDownloadMimeType
 import com.kernmon.manager.ui.util.withNewRootShell
-import com.kernmon.manager.ui.webui.file.KernmonIO
-import com.kernmon.manager.ui.webui.pm.KernmonPm
+import com.kernmon.manager.ui.webui.file.KsuIO
+import com.kernmon.manager.ui.webui.pm.KsuPm
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayInputStream
@@ -282,13 +282,13 @@ class WebViewInterface(private val state: WebUIState) {
     }
 
     @JavascriptInterface
-    fun io() = KernmonIO
+    fun io() = KsuIO
 
     @JavascriptInterface
-    fun pm() = KernmonPm
+    fun pm() = KsuPm
 
     fun destroy() {
-        KernmonIO.destroy()
+        KsuIO.destroy()
     }
 }
 

@@ -10,7 +10,7 @@ KernMon হলো Android GKI ডিভাইসের জন্য একটি
 
 KernMon-এর প্রধান বৈশিষ্ট্য হলো এটি **kernel-ভিত্তিক**। KernMon kernel mode-এ কাজ করে, তাই এটি এমন একটি kernel interface দিতে পারে যা আগে কখনো আমাদের হাতে ছিল না। যেমন, kernel mode-এ যেকোনো process-এ hardware breakpoint বসানো, যেকোনো process-এর physical memory অদৃশ্যভাবে access করা, kernel space-এর ভেতরে যেকোনো system call (syscall) intercept করা, এবং এ রকম আরও অনেক কিছু সম্ভব।
 
-এ ছাড়া KernMon একটি [metamodule ব্যবস্থা](metamodule.md) দেয়, যা মডিউল ব্যবস্থাপনার জন্য একটি pluggable আর্কিটেকচার। প্রচলিত root সমাধানগুলো মাউন্ট করার logic নিজেদের core-এর ভেতরেই গেঁথে রাখে, কিন্তু KernMon এই দায়িত্ব metamodule-এর হাতে ছেড়ে দেয়। ফলে আপনি [meta-overlayfs](https://github.com/your-org/KernMon/tree/main/userspace/meta-overlayfs)-এর মতো metamodule ইনস্টল করে `/system` পার্টিশন ও অন্যান্য পার্টিশনে systemless পরিবর্তন করতে পারেন।
+এ ছাড়া KernMon একটি [metamodule ব্যবস্থা](metamodule.md) দেয়, যা মডিউল ব্যবস্থাপনার জন্য একটি pluggable আর্কিটেকচার। প্রচলিত root সমাধানগুলো মাউন্ট করার logic নিজেদের core-এর ভেতরেই গেঁথে রাখে, কিন্তু KernMon এই দায়িত্ব metamodule-এর হাতে ছেড়ে দেয়। ফলে আপনি [meta-overlayfs](https://github.com/tiann/KernMon/tree/main/userspace/meta-overlayfs)-এর মতো metamodule ইনস্টল করে `/system` পার্টিশন ও অন্যান্য পার্টিশনে systemless পরিবর্তন করতে পারেন।
 
 ## KernMon কীভাবে ব্যবহার করবেন? {#how-to-use-kernmon}
 
@@ -22,4 +22,4 @@ KernMon-এর প্রধান বৈশিষ্ট্য হলো এট�
 
 ## আলোচনা {#discussion}
 
-- Telegram: [@KernMon](https://t.me/your_channel)
+- Telegram: [@KernMon](https://t.me/KernMon)

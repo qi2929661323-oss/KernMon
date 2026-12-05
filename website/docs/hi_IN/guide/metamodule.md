@@ -176,18 +176,18 @@ Metamodule अधिकतम तीन खास hook स्क्रिप्�
 - हर मॉड्यूल की अपनी खास माउंटिंग ज़रूरतों को संभालना
 
 ::: danger अनिवार्य शर्त
-माउंट ऑपरेशन करते समय आपको source/device का नाम `"KernMon"` सेट करना **ही होगा**। इसी से पहचाना जाता है कि माउंट KernMon के हैं।
+माउंट ऑपरेशन करते समय आपको source/device का नाम `"KERNMON"` सेट करना **ही होगा**। इसी से पहचाना जाता है कि माउंट KernMon के हैं।
 
 **उदाहरण (सही):**
 
 ```sh
-mount -t overlay -o lowerdir=/lower,upperdir=/upper,workdir=/work KernMon /target
+mount -t overlay -o lowerdir=/lower,upperdir=/upper,workdir=/work KERNMON /target
 ```
 
 **नए mount API के लिए**, source स्ट्रिंग सेट करें:
 
 ```rust
-fsconfig_set_string(fs, "source", "KernMon")?;
+fsconfig_set_string(fs, "source", "KERNMON")?;
 ```
 
 KernMon अपने माउंट को ठीक से पहचान और मैनेज कर सके, इसके लिए यह बेहद ज़रूरी है।
@@ -206,8 +206,8 @@ for module in /data/adb/modules/*; do
     fi
 
     if [ -d "$module/system" ]; then
-        # source=KernMon के साथ माउंट करें (ज़रूरी!)
-        mount -o bind,dev=KernMon "$module/system" /system
+        # source=KERNMON के साथ माउंट करें (ज़रूरी!)
+        mount -o bind,dev=KERNMON "$module/system" /system
     fi
 done
 ```
@@ -222,7 +222,7 @@ done
 
 इस स्क्रिप्ट को बिल्ट-इन `install.sh` के सभी वेरिएबल और फ़ंक्शन मिलते हैं:
 
-- **वेरिएबल**: `MODPATH`, `TMPDIR`, `ZIPFILE`, `ARCH`, `API`, `IS64BIT`, `KernMon`, `KERNMON_VER`, `KERNMON_VER_CODE`, `KERNMON_UAPI_VER`, `KERNMON_RUNTIME_MODE`, `KERNMON_LATE_LOAD`, `BOOTMODE` आदि।
+- **वेरिएबल**: `MODPATH`, `TMPDIR`, `ZIPFILE`, `ARCH`, `API`, `IS64BIT`, `KERNMON`, `KERNMON_VER`, `KERNMON_VER_CODE`, `KERNMON_UAPI_VER`, `KERNMON_RUNTIME_MODE`, `KERNMON_LATE_LOAD`, `BOOTMODE` आदि।
 - **फ़ंक्शन**:
   - `ui_print <msg>` - कंसोल पर संदेश प्रिंट करता है
   - `abort <msg>` - एरर प्रिंट करके इंस्टॉलेशन रोक देता है
@@ -380,16 +380,16 @@ export MODULE_CONTENT_DIR="$MNT_DIR"
 
 ```rust
 // meta-overlayfs/src/mount.rs से
-fsconfig_set_string(fs, "source", "KernMon")?;  // ज़रूरी!
+fsconfig_set_string(fs, "source", "KERNMON")?;  // ज़रूरी!
 ```
 
-यह सभी overlay माउंट के लिए `dev=KernMon` सेट करता है, जिससे उनकी सही पहचान हो पाती है।
+यह सभी overlay माउंट के लिए `dev=KERNMON` सेट करता है, जिससे उनकी सही पहचान हो पाती है।
 
 ### सबसे अच्छे तरीके {#best-practices}
 
 Metamodule बनाते समय:
 
-1. माउंट ऑपरेशन के लिए **source को हमेशा "KernMon" सेट करें** - kernel umount और zygisk_kernmon umount को सही ढंग से umount करने के लिए इसकी ज़रूरत होती है
+1. माउंट ऑपरेशन के लिए **source को हमेशा "KERNMON" सेट करें** - kernel umount और zygiskernmon umount को सही ढंग से umount करने के लिए इसकी ज़रूरत होती है
 2. **एरर को ठीक से संभालें** - बूट की प्रक्रियाओं में समय बहुत मायने रखता है
 3. **मानक फ़्लैग का ध्यान रखें** - `skip_mount` और `disable` को सपोर्ट करें
 4. **ऑपरेशन को लॉग करें** - डीबगिंग के लिए `echo` या लॉगिंग का इस्तेमाल करें

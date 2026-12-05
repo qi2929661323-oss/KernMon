@@ -87,7 +87,7 @@ pub struct BootPatchV2Args {
     pub force: bool,
 
     #[command(flatten)]
-    pub config: boot_patch::KernmonConfigArgs,
+    pub config: boot_patch::KsuConfigArgs,
 }
 
 #[derive(Clone, Debug)]

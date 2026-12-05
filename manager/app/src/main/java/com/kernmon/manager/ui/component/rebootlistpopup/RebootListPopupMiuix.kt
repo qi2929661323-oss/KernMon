@@ -7,7 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.kernmon.manager.R
-import com.kernmon.manager.ui.component.KernmonIsValid
+import com.kernmon.manager.ui.component.KsuIsValid
 import com.kernmon.manager.ui.component.ListPopupDefaults
 import com.kernmon.manager.ui.component.miuix.DropdownItem
 import top.yukonga.miuix.kmp.basic.Icon
@@ -25,7 +25,7 @@ fun RebootListPopupMiuix(
     alignment: PopupPositionProvider.Align = PopupPositionProvider.Align.TopEnd
 ) {
     val showTopPopup = remember { mutableStateOf(false) }
-    KernmonIsValid {
+    KsuIsValid {
         val onReboot = rememberRebootAction()
         IconButton(
             modifier = modifier,

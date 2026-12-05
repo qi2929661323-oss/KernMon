@@ -15,7 +15,7 @@ hero:
       link: /hi_IN/guide/what-is-kernmon
     - theme: alt
       text: GitHub पर देखें
-      link: https://github.com/your-org/KernMon
+      link: https://github.com/tiann/KernMon
 
 features:
   - title: Kernel-आधारित

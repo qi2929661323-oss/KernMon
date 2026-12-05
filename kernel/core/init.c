@@ -171,7 +171,7 @@ int __init kernmon_init(void)
         setup_kernmon_cred();
 
         // Grant current process (kernmond late-load) root
-        // with KernMon SELinux domain before enforcing SELinux, so it
+        // with KERNMON SELinux domain before enforcing SELinux, so it
         // can continue to access /data/app etc. after enforcement.
         escape_to_root_for_init();
 

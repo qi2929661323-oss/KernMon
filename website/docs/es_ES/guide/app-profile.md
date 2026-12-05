@@ -80,7 +80,7 @@ Explicar el concepto completo de SELinux es complejo y queda fuera del alcance d
 
 El Root Profile de KernMon permite personalizar el contexto de SELinux del proceso root tras ejecutar `su`. Se pueden establecer reglas de control de acceso específicas para este contexto, lo que permite un control detallado de los permisos root.
 
-En los escenarios habituales, cuando una aplicación ejecuta `su`, el proceso cambia a un dominio de SELinux con **acceso sin restricciones**, como `u:r:kernmon:s0`. Mediante el Root Profile, este dominio puede cambiarse por un dominio personalizado, como `u:r:app1:s0`, y se puede definir una serie de reglas para dicho dominio:
+En los escenarios habituales, cuando una aplicación ejecuta `su`, el proceso cambia a un dominio de SELinux con **acceso sin restricciones**, como `u:r:ksu:s0`. Mediante el Root Profile, este dominio puede cambiarse por un dominio personalizado, como `u:r:app1:s0`, y se puede definir una serie de reglas para dicho dominio:
 
 ```sh
 type app1
@@ -121,5 +121,5 @@ Además, la interfaz de ajustes del gestor de KernMon ofrece la opción "Desmont
 2. Desactivar la opción "Desmontar módulos por defecto" y activar individualmente la opción "Desmontar módulos" en el App Profile de las aplicaciones que requieran el desmontaje de módulos (funciona como una "lista negra").
 
 ::: info
-En los dispositivos con kernel 5.10 o superior, el kernel realiza el desmontaje de los módulos sin necesidad de ninguna acción adicional. Sin embargo, en los dispositivos con versiones del kernel inferiores a 5.10, esta opción es simplemente un ajuste de configuración y KernMon por sí mismo no realiza ninguna acción. Para usar la opción "Desmontar módulos" en versiones del kernel anteriores a 5.10, es necesario hacer el backport de la función `path_umount` en `fs/namespace.c`. Se puede obtener más información al final de la página [Integración en dispositivos no GKI](https://kernmon.example/guide/how-to-integrate-for-non-gki.html#how-to-backport-path_umount). Algunos módulos, como Zygiskernmon, también pueden usar esta opción para determinar si es necesario desmontar los módulos.
+En los dispositivos con kernel 5.10 o superior, el kernel realiza el desmontaje de los módulos sin necesidad de ninguna acción adicional. Sin embargo, en los dispositivos con versiones del kernel inferiores a 5.10, esta opción es simplemente un ajuste de configuración y KernMon por sí mismo no realiza ninguna acción. Para usar la opción "Desmontar módulos" en versiones del kernel anteriores a 5.10, es necesario hacer el backport de la función `path_umount` en `fs/namespace.c`. Se puede obtener más información al final de la página [Integración en dispositivos no GKI](https://kernelsu.org/guide/how-to-integrate-for-non-gki.html#how-to-backport-path_umount). Algunos módulos, como Zygiskernmon, también pueden usar esta opción para determinar si es necesario desmontar los módulos.
 :::

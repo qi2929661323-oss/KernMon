@@ -38,7 +38,7 @@ object ScriptCommand {
     ): List<Pair<String, String>> {
         val env = mutableListOf(
             "ASH_STANDALONE" to "1",
-            "KernMon" to "true",
+            "KERNMON" to "true",
             "KERNMON_VER" to host.kernmonVersion,
             "KERNMON_VER_CODE" to host.kernmonVersionCode.toString(),
             "KERNMON_KERNEL_VER_CODE" to host.kernelVersionCode.toString(),

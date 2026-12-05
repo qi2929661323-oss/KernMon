@@ -1,6 +1,6 @@
 import type { PageData } from 'vitepress'
 
-export const SITE_URL = 'https://kernmon.example'
+export const SITE_URL = 'https://kernelsu.org'
 
 // Describes the project for search engines and AI agents. SoftwareSourceCode is used
 // instead of SoftwareApplication, which Google flags as invalid without ratings.
@@ -11,11 +11,11 @@ const projectJsonLd = JSON.stringify({
     description: 'An open-source, kernel-based root solution for Android GKI devices.',
     url: `${SITE_URL}/`,
     image: `${SITE_URL}/logo.png`,
-    codeRepository: 'https://github.com/your-org/KernMon',
+    codeRepository: 'https://github.com/tiann/KernMon',
     license: ['https://www.gnu.org/licenses/gpl-2.0.html', 'https://www.gnu.org/licenses/gpl-3.0.html'],
     programmingLanguage: ['C', 'Rust', 'Kotlin'],
     runtimePlatform: 'Android',
-    sameAs: ['https://github.com/your-org/KernMon', 'https://t.me/your_channel'],
+    sameAs: ['https://github.com/tiann/KernMon', 'https://t.me/KernMon'],
 })
 
 export function transformPageData(pageData: PageData) {

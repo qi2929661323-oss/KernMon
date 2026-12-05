@@ -83,7 +83,7 @@
     const handleDownload = async (anchor) => {
         const url = new URL(anchor.href, location.href);
         const fileName = anchor.download || url.pathname.split("/").pop().split("?")[0] || "download.bin";
-        const isInternal = url.hostname === 'mui.kernmon.org';
+        const isInternal = url.hostname === 'mui.kernelsu.org';
 
         if (url.hostname === INTERNAL_BLOB_HOST) {
             return originalClick.call(anchor);

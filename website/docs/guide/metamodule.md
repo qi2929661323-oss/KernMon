@@ -176,18 +176,18 @@ Metamodules can provide up to three special hook scripts:
 - Handle module-specific mounting requirements
 
 ::: danger CRITICAL REQUIREMENT
-When performing mount operations, you **MUST** set the source/device name to `"KernMon"`. This identifies mounts as belonging to KernMon.
+When performing mount operations, you **MUST** set the source/device name to `"KERNMON"`. This identifies mounts as belonging to KernMon.
 
 **Example (correct):**
 
 ```sh
-mount -t overlay -o lowerdir=/lower,upperdir=/upper,workdir=/work KernMon /target
+mount -t overlay -o lowerdir=/lower,upperdir=/upper,workdir=/work KERNMON /target
 ```
 
 **For modern mount APIs**, set the source string:
 
 ```rust
-fsconfig_set_string(fs, "source", "KernMon")?;
+fsconfig_set_string(fs, "source", "KERNMON")?;
 ```
 
 This is essential for KernMon to identify and manage its mounts properly.
@@ -206,8 +206,8 @@ for module in /data/adb/modules/*; do
     fi
 
     if [ -d "$module/system" ]; then
-        # Mount with source=KernMon (REQUIRED!)
-        mount -o bind,dev=KernMon "$module/system" /system
+        # Mount with source=KERNMON (REQUIRED!)
+        mount -o bind,dev=KERNMON "$module/system" /system
     fi
 done
 ```
@@ -222,7 +222,7 @@ done
 
 This script inherits all variables and functions from the built-in `install.sh`:
 
-- **Variables**: `MODPATH`, `TMPDIR`, `ZIPFILE`, `ARCH`, `API`, `IS64BIT`, `KernMon`, `KERNMON_VER`, `KERNMON_VER_CODE`, `KERNMON_UAPI_VER`, `KERNMON_RUNTIME_MODE`, `KERNMON_LATE_LOAD`, `BOOTMODE`, etc.
+- **Variables**: `MODPATH`, `TMPDIR`, `ZIPFILE`, `ARCH`, `API`, `IS64BIT`, `KERNMON`, `KERNMON_VER`, `KERNMON_VER_CODE`, `KERNMON_UAPI_VER`, `KERNMON_RUNTIME_MODE`, `KERNMON_LATE_LOAD`, `BOOTMODE`, etc.
 - **Functions**:
   - `ui_print <msg>` - Print message to console
   - `abort <msg>` - Print error and terminate installation
@@ -380,16 +380,16 @@ export MODULE_CONTENT_DIR="$MNT_DIR"
 
 ```rust
 // From meta-overlayfs/src/mount.rs
-fsconfig_set_string(fs, "source", "KernMon")?;  // REQUIRED!
+fsconfig_set_string(fs, "source", "KERNMON")?;  // REQUIRED!
 ```
 
-This sets `dev=KernMon` for all overlay mounts, enabling proper identification.
+This sets `dev=KERNMON` for all overlay mounts, enabling proper identification.
 
 ### Best Practices
 
 When developing metamodules:
 
-1. **Always set source to "KernMon"** for mount operations - kernel umount and zygisk_kernmon umount need this to umount correctly
+1. **Always set source to "KERNMON"** for mount operations - kernel umount and zygiskernmon umount need this to umount correctly
 2. **Handle errors gracefully** - boot processes are time-sensitive
 3. **Respect standard flags** - support `skip_mount` and `disable`
 4. **Log operations** - use `echo` or logging for debugging

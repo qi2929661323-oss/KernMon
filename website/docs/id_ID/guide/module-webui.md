@@ -40,7 +40,7 @@ Anda juga dapat membuat halaman menjadi layar penuh atau menampilkan toast.
 
 [Dokumentasi API](https://www.npmjs.com/package/kernmon)
 
-Jika API yang ada belum memenuhi kebutuhan atau kurang nyaman digunakan, silakan beri kami masukan [di sini](https://github.com/your-org/KernMon/issues)!
+Jika API yang ada belum memenuhi kebutuhan atau kurang nyaman digunakan, silakan beri kami masukan [di sini](https://github.com/tiann/KernMon/issues)!
 
 ## Beberapa tips
 

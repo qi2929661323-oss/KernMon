@@ -27,7 +27,7 @@ curl -LSs "https://raw.githubusercontent.com/tiann/KernMon/main/kernel/setup.sh"
 ```
 
 :::info 公告
-[KernMon 1.0 及更新版本不再支援非 GKI 核心](https://github.com/your-org/KernMon/issues/1705)。最後一個支援的版本為 `v0.9.5`，請確保使用的版本正確。
+[KernMon 1.0 及更新版本不再支援非 GKI 核心](https://github.com/tiann/KernMon/issues/1705)。最後一個支援的版本為 `v0.9.5`，請確保使用的版本正確。
 :::
 
 然後，您需要檢查您的核心是否啟用 *kprobe*，如果未啟用，則需要新增以下設定：

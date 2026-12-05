@@ -32,7 +32,7 @@ import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
 
-private const val WEB_DOMAIN = "mui.kernmon.org"
+private const val WEB_DOMAIN = "mui.kernelsu.org"
 private const val KERNMON_SCHEME = "kernmon"
 private const val ICON_HOST = "icon"
 private const val INTERNAL_BLOB_DOWNLOAD_HOST = "blob-download.kernmon.internal"

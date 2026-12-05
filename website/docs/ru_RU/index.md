@@ -15,7 +15,7 @@ hero:
       link: /ru_RU/guide/what-is-kernmon
     - theme: alt
       text: Посмотр на GitHub
-      link: https://github.com/your-org/KernMon
+      link: https://github.com/tiann/KernMon
 
 features:
   - title: Основанный на ядре

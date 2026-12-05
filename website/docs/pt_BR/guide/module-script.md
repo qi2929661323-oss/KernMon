@@ -33,7 +33,7 @@ Não inclua arquivos exclusivos de módulos, como `post-fs-data.sh`, `service.sh
 
 Há duas formas de executar um script de execução única:
 
-- **Pela loja de módulos**: entradas do registro [KernMon Modules](https://modules.kernmon.org) com `kind: script` exibem um selo "Script" e um botão **Run** em vez de **Instalar**. O download é verificado em relação ao tamanho e ao SHA-256 do registro, e o `module.prop` deve conter o `id` registrado.
+- **Pela loja de módulos**: entradas do registro [KernMon Modules](https://modules.kernelsu.org) com `kind: script` exibem um selo "Script" e um botão **Run** em vez de **Instalar**. O download é verificado em relação ao tamanho e ao SHA-256 do registro, e o `module.prop` deve conter o `id` registrado.
 - **Por um ZIP local**: se você selecionar um único ZIP do armazenamento (ou abrir um a partir de outro app) e o `module.prop` dele tiver `oneshot=true`, a página de execução será aberta em vez do instalador. A página também oferece **Install as module anyway**.
 
 Antes de executar, o gerenciador verifica se o `module.prop` declara `oneshot` com um `id` válido e se o `action.sh` existe na raiz do ZIP, e então extrai o ZIP. Caminhos absolutos, `..`, links simbólicos e arquivos especiais são rejeitados, e o conteúdo extraído é limitado a 64 MiB e 4096 entradas.
@@ -51,7 +51,7 @@ A saída é exibida como a saída da Ação e pode ser salva. O diretório extra
 | Variável | Valor |
 | --- | --- |
 | `ASH_STANDALONE` | `1` |
-| `KernMon` | `true` |
+| `KERNMON` | `true` |
 | `KERNMON_VER`, `KERNMON_VER_CODE`, `KERNMON_KERNEL_VER_CODE` | Versões do KernMon, como para módulos |
 | `KERNMON_LATE_LOAD` | `1` apenas no [modo late-load](module.md#late-load-mode) |
 | `KERNMON_MODULE` | o ID do script |
@@ -148,4 +148,4 @@ MODE=${KERNMON_PARAM_MODE:-a}
 
 ## Publicação
 
-Para publicar um script de execução única no [KernMon Modules](https://modules.kernmon.org), defina `kind: script` no `module.yaml`. Consulte [Script entries](https://github.com/KernMon-Modules/tools/blob/main/docs/developers/module-yaml.md#script-entries-kind-script) para as regras do registro.
+Para publicar um script de execução única no [KernMon Modules](https://modules.kernelsu.org), defina `kind: script` no `module.yaml`. Consulte [Script entries](https://github.com/KernMon-Modules/tools/blob/main/docs/developers/module-yaml.md#script-entries-kind-script) para as regras do registro.
