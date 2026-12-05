@@ -19,6 +19,7 @@ kernmon-objs += hook/x86_64/syscall_hook.o
 else ifeq ($(CONFIG_RISCV),y)
 kernmon-objs += hook/riscv64/patch_memory.o
 kernmon-objs += hook/riscv64/syscall_hook.o
+endif
 
 kernmon-objs += infra/file_wrapper.o
 kernmon-objs += infra/event_queue.o
@@ -30,6 +31,7 @@ ifneq ($(CONFIG_KERNMON_DISABLE_MANAGER),y)
 kernmon-objs += manager/apk_sign.o
 kernmon-objs += manager/pkg_observer.o
 kernmon-objs += manager/throne_tracker.o
+endif
 
 kernmon-objs += policy/allowlist.o
 kernmon-objs += policy/app_profile.o
@@ -59,12 +61,17 @@ kernmon-objs += feature/shell_su_adb_only.o
 ifdef KBUILD_EXTMOD
 ifeq ($(CONFIG_KERNMON_DISABLE_MANAGER),y)
 ccflags-y += -DCONFIG_KERNMON_DISABLE_MANAGER=1
+endif
 ifeq ($(CONFIG_KERNMON_DISABLE_POLICY),y)
 ccflags-y += -DCONFIG_KERNMON_DISABLE_POLICY=1
+endif
 ifeq ($(CONFIG_KERNMON_DEBUG),y)
 ccflags-y += -DCONFIG_KERNMON_DEBUG=1
+endif
 ifeq ($(CONFIG_KERNMON_X86_PATCH_SYSCALL_DISPATCHER),y)
 ccflags-y += -DCONFIG_KERNMON_X86_PATCH_SYSCALL_DISPATCHER=1
+endif
+endif
 
 ccflags-y += -I$(srctree)/security/selinux -I$(srctree)/security/selinux/include
 ccflags-y += -I$(objtree)/security/selinux -include $(srctree)/include/uapi/asm-generic/errno.h
@@ -73,11 +80,15 @@ ifneq ($(KBUILD_EXTMOD),)
 # 6.18 exports the external module source as srcroot when M/MO are used.
 ifneq ($(srcroot),)
 KERNMON_KERNEL_DIR := $(srcroot)
+endif
+endif
 ifndef KERNMON_KERNEL_DIR
 ifeq ($(filter /%,$(src)),)
 KERNMON_KERNEL_DIR := $(srctree)/$(src)
 else
 KERNMON_KERNEL_DIR := $(src)
+endif
+endif
 
 ccflags-y += -I$(KERNMON_KERNEL_DIR) -I$(KERNMON_KERNEL_DIR)/include
 
@@ -123,6 +134,7 @@ asflags-y += -DKERNMON_PREINIT_RUNNER_BIN=\"$(obj)/preinit/runner.elf\"
 else
 $(warning -- KernMon: $(KERNMON_UAPI_INC) not found, preinit disabled)
 ccflags-y += -DKERNMON_NO_PREINIT
+endif
 
 obj-$(CONFIG_KERNMON) += kernmon.o
 
@@ -143,8 +155,11 @@ $(shell cd $(GIT_ROOT) && [ -f .git/shallow ] && $(GIT) fetch --unshallow 2>/dev
 KERNMON_GIT_VERSION := $(shell cd $(GIT_ROOT) && $(GIT) rev-list --count HEAD 2>/dev/null)
 KERNMON_GIT_VERSION_VALID := 1
 $(info -- KernMon: Git repo detected at $(GIT_ROOT))
+endif
+endif
 else
 $(warning -- KernMon: Git not detected, make sure git is installed in your PATH!)
+endif
 
 
 # Calculate version if git version is available
@@ -157,6 +172,7 @@ else
 # If there is no .git directory, use default version
 $(warning "KERNMON_GIT_VERSION not defined! It is better to make KernMon a git repository!")
 ccflags-y += -DKERNMON_VERSION=16
+endif
 
 KERNMON_NEW_DCACHE_FLUSH := $(shell grep -q __flush_dcache_area $(srctree)/arch/arm64/include/asm/cacheflush.h ; echo $$?)
 $(info -- KERNMON_NEW_DCACHE_FLUSH: $(KERNMON_NEW_DCACHE_FLUSH))
@@ -166,6 +182,7 @@ ifeq ($(KERNMON_IS_PR_BUILD),0)
 KERNMON_PACKAGE_NAME ?= com.kernmon.manager
 else
 KERNMON_PACKAGE_NAME ?= com.kernmon.manager.pr
+endif
 KERNMON_EXPECTED_SIZE ?= 0x0570
 KERNMON_EXPECTED_HASH ?= dcd987e2f9d478f7205f5e59cdbc4e5d1c582fe90f8414355dd3d83dce79f0e5
 
