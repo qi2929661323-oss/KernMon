@@ -15,7 +15,7 @@
     <string name="module_author">Autor</string>
     <string name="about">Über KernMon</string>
     <string name="module_magisk_conflict">Module sind aufgrund eines Konfliktes mit Magisk nicht verfügbar!</string>
-    <string name="home_learn_kernmon_url">https://kernelsu.org/guide/what-is-kernmon.html</string>
+    <string name="home_learn_kernmon_url">https://github.com/qi2929661323-oss/KernMon</string>
     <string name="home_click_to_learn_kernmon">Erfahre, wie KernMon installiert wird und wie Module verwendet werden.</string>
     <string name="home_support_title">Unterstütze uns</string>
     <string name="home_support_content">KernMon ist und wird immer frei und quelloffen sein. Du kannst uns jedoch deine Unterstützung zeigen, indem du eine Spende tätigst.</string>

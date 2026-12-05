@@ -42,7 +42,7 @@
     <string name="reboot_to_apply">Riavvia per applicare la modifica</string>
     <string name="module_magisk_conflict">I moduli sono disabilitati perché in conflitto con Magisk!</string>
     <string name="home_learn_kernmon">Scopri KernMon</string>
-    <string name="home_learn_kernmon_url">https://kernelsu.org/guide/what-is-kernmon.html</string>
+    <string name="home_learn_kernmon_url">https://github.com/qi2929661323-oss/KernMon</string>
     <string name="home_click_to_learn_kernmon">Scopri come installare KernMon e utilizzare i moduli</string>
     <string name="home_support_title">Supportaci</string>
     <string name="home_support_content">KernMon è, e sempre sarà, gratuito e open source. Puoi comunque mostrarci il tuo apprezzamento facendo una donazione.</string>

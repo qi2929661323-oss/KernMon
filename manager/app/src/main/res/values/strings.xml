@@ -106,7 +106,7 @@
     <string name="reboot_to_apply">Reboot to take effect</string>
     <string name="module_magisk_conflict">Modules are unavailable due to a conflict with Magisk!</string>
     <string name="home_learn_kernmon">Learn KernMon</string>
-    <string name="home_learn_kernmon_url">https://kernelsu.org/guide/what-is-kernmon.html</string>
+    <string name="home_learn_kernmon_url">https://github.com/qi2929661323-oss/KernMon</string>
     <string name="home_click_to_learn_kernmon">Learn how to install KernMon and use modules.</string>
     <string name="home_support_title">Support Us</string>
     <string name="home_support_content">KernMon is, and always will be, free, and open source. However, you can show us that you care by making a donation.</string>

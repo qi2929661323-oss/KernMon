@@ -93,7 +93,7 @@
     <string name="reboot_to_apply">重启生效</string>
     <string name="module_magisk_conflict">因与 Magisk 有冲突，所有模块不可用！</string>
     <string name="home_learn_kernmon">了解 KernMon</string>
-    <string name="home_learn_kernmon_url">https://kernelsu.org/zh_CN/guide/what-is-kernmon.html</string>
+    <string name="home_learn_kernmon_url">https://github.com/qi2929661323-oss/KernMon</string>
     <string name="home_click_to_learn_kernmon">了解如何安装 KernMon 以及如何开发模块</string>
     <string name="home_support_title">支持开发</string>
     <string name="home_support_content">KernMon 将保持免费开源，向开发者捐赠以表示支持</string>

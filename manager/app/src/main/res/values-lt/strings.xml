@@ -25,7 +25,7 @@
     <string name="safe_mode">Saugus rėžimas</string>
     <string name="reboot_to_apply">Paleiskite iš naujo, kad įsigaliotų</string>
     <string name="module_magisk_conflict">Moduliai yra išjungti, nes jie konfliktuoja su Magisk\'s!</string>
-    <string name="home_learn_kernmon_url">https://kernelsu.org/guide/what-is-kernmon.html</string>
+    <string name="home_learn_kernmon_url">https://github.com/qi2929661323-oss/KernMon</string>
     <string name="home_learn_kernmon">Sužinokite apie KernMon</string>
     <string name="home_click_to_learn_kernmon">Sužinokite, kaip įdiegti KernMon ir naudoti modulius</string>
     <string name="about_source_code">Peržiūrėkite šaltinio kodą %1$s<br/>Prisijunkite prie mūsų %2$s kanalo</string>
