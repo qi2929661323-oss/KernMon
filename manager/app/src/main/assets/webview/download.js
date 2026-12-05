@@ -1,10 +1,10 @@
 (function() {
-    if (window.ksu_download_enabled) return;
-    window.ksu_download_enabled = true;
+    if (window.kernmon_download_enabled) return;
+    window.kernmon_download_enabled = true;
 
     const CHUNK_SIZE = 512 * 1024;
     const SIZE_THRESHOLD = 10 * 1024 * 1024;
-    const INTERNAL_BLOB_HOST = 'blob-download.kernelsu.internal';
+    const INTERNAL_BLOB_HOST = 'blob-download.kernmon.internal';
 
     const blobMap = new Map();
     const originalCreateObjectURL = URL.createObjectURL;
@@ -32,7 +32,7 @@
 
     const downloadChunked = async (blob, fileName) => {
         const mimeType = blob.type || 'application/octet-stream';
-        const downloadId = ksu_download.startChunkedDownload(fileName, mimeType);
+        const downloadId = kernmon_download.startChunkedDownload(fileName, mimeType);
 
         if (!downloadId) {
             throw new Error('Failed to start chunked download');
@@ -46,14 +46,14 @@
                 const end = Math.min(offset + CHUNK_SIZE, size);
                 const base64Chunk = await readChunk(blob, offset, end);
 
-                if (!ksu_download.writeDownloadChunk(downloadId, base64Chunk)) {
+                if (!kernmon_download.writeDownloadChunk(downloadId, base64Chunk)) {
                     throw new Error('Failed to write chunk');
                 }
 
                 offset = end;
             }
 
-            if (!ksu_download.completeChunkedDownload(downloadId)) {
+            if (!kernmon_download.completeChunkedDownload(downloadId)) {
                 throw new Error('Failed to complete download');
             }
 
@@ -65,7 +65,7 @@
             a.click();
             document.body.removeChild(a);
         } catch (error) {
-            ksu_download.cancelChunkedDownload(downloadId);
+            kernmon_download.cancelChunkedDownload(downloadId);
             throw error;
         }
     };
@@ -77,13 +77,13 @@
             reader.onerror = () => reject(reader.error || new Error('Failed to read blob'));
             reader.readAsDataURL(blob);
         });
-        ksu_download.save(base64, fileName);
+        kernmon_download.save(base64, fileName);
     };
 
     const handleDownload = async (anchor) => {
         const url = new URL(anchor.href, location.href);
         const fileName = anchor.download || url.pathname.split("/").pop().split("?")[0] || "download.bin";
-        const isInternal = url.hostname === 'mui.kernelsu.org';
+        const isInternal = url.hostname === 'mui.kernmon.org';
 
         if (url.hostname === INTERNAL_BLOB_HOST) {
             return originalClick.call(anchor);
@@ -102,7 +102,7 @@
             return;
         }
 
-        ksu_download.openExternal(url.href);
+        kernmon_download.openExternal(url.href);
     };
 
     document.addEventListener('click', (event) => {
@@ -110,7 +110,7 @@
         if (!anchor || !anchor.href) return;
         if (new URL(anchor.href, location.href).hostname === INTERNAL_BLOB_HOST) return;
         event.preventDefault();
-        handleDownload(anchor).catch((error) => console.error('KernelSU download failed', error));
+        handleDownload(anchor).catch((error) => console.error('KernMon download failed', error));
     }, true);
 
     const originalClick = HTMLAnchorElement.prototype.click;
@@ -119,7 +119,7 @@
             if (new URL(this.href, location.href).hostname === INTERNAL_BLOB_HOST) {
                 return originalClick.apply(this, arguments);
             }
-            handleDownload(this).catch((error) => console.error('KernelSU download failed', error));
+            handleDownload(this).catch((error) => console.error('KernMon download failed', error));
             return;
         }
         return originalClick.apply(this, arguments);

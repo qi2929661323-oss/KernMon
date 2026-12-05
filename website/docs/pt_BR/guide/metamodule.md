@@ -1,12 +1,12 @@
 # Metamódulo
 
-Metamódulos são um recurso revolucionário no KernelSU que transfere recursos críticos do sistema de módulos do daemon principal para módulos plugáveis. Essa mudança arquitetônica mantém a estabilidade e segurança do KernelSU enquanto libera um maior potencial de inovação para o ecossistema de módulos.
+Metamódulos são um recurso revolucionário no KernMon que transfere recursos críticos do sistema de módulos do daemon principal para módulos plugáveis. Essa mudança arquitetônica mantém a estabilidade e segurança do KernMon enquanto libera um maior potencial de inovação para o ecossistema de módulos.
 
 ## O que é um Metamódulo?
 
-Um metamódulo é um tipo especial de módulo KernelSU que fornece funcionalidade de infraestrutura central para o sistema de módulos. Ao contrário dos módulos regulares que modificam arquivos do sistema, os metamódulos controlam *como* os módulos regulares são instalados e montados.
+Um metamódulo é um tipo especial de módulo KernMon que fornece funcionalidade de infraestrutura central para o sistema de módulos. Ao contrário dos módulos regulares que modificam arquivos do sistema, os metamódulos controlam *como* os módulos regulares são instalados e montados.
 
-Metamódulos são um mecanismo de extensão baseado em plugins que permite a personalização completa da infraestrutura de gerenciamento de módulos do KernelSU. Ao delegar a lógica de montagem e instalação aos metamódulos, o KernelSU evita se tornar um ponto de detecção frágil enquanto permite diversas estratégias de implementação.
+Metamódulos são um mecanismo de extensão baseado em plugins que permite a personalização completa da infraestrutura de gerenciamento de módulos do KernMon. Ao delegar a lógica de montagem e instalação aos metamódulos, o KernMon evita se tornar um ponto de detecção frágil enquanto permite diversas estratégias de implementação.
 
 **Características principais:**
 
@@ -17,13 +17,13 @@ Metamódulos são um mecanismo de extensão baseado em plugins que permite a per
 
 ## Por que Metamódulos?
 
-Soluções root tradicionais incorporam a lógica de montagem em seu núcleo, tornando-as mais fáceis de detectar e mais difíceis de evoluir. A arquitetura de metamódulos do KernelSU resolve esses problemas através da separação de preocupações.
+Soluções root tradicionais incorporam a lógica de montagem em seu núcleo, tornando-as mais fáceis de detectar e mais difíceis de evoluir. A arquitetura de metamódulos do KernMon resolve esses problemas através da separação de preocupações.
 
 **Vantagens estratégicas:**
 
-- **Superfície de detecção reduzida**: O próprio KernelSU não realiza montagens, reduzindo vetores de detecção
+- **Superfície de detecção reduzida**: O próprio KernMon não realiza montagens, reduzindo vetores de detecção
 - **Estabilidade**: O daemon central permanece estável enquanto as implementações de montagem podem evoluir
-- **Inovação**: A comunidade pode desenvolver estratégias alternativas de montagem sem bifurcar o KernelSU
+- **Inovação**: A comunidade pode desenvolver estratégias alternativas de montagem sem bifurcar o KernMon
 - **Escolha**: Os usuários podem selecionar a implementação que melhor se adapta às suas necessidades
 
 **Flexibilidade de montagem:**
@@ -35,12 +35,12 @@ Soluções root tradicionais incorporam a lógica de montagem em seu núcleo, to
 
 **Além da montagem:**
 
-- **Extensibilidade**: Adicione recursos como suporte a módulos do kernel sem modificar o núcleo do KernelSU
-- **Modularidade**: Atualize implementações independentemente das versões do KernelSU
+- **Extensibilidade**: Adicione recursos como suporte a módulos do kernel sem modificar o núcleo do KernMon
+- **Modularidade**: Atualize implementações independentemente das versões do KernMon
 - **Personalização**: Crie soluções especializadas para dispositivos ou casos de uso específicos
 
 ::: warning IMPORTANTE
-Sem um metamódulo instalado, os módulos **NÃO** serão montados. Instalações novas do KernelSU requerem a instalação de um metamódulo (como `meta-overlayfs`) para que os módulos funcionem.
+Sem um metamódulo instalado, os módulos **NÃO** serão montados. Instalações novas do KernMon requerem a instalação de um metamódulo (como `meta-overlayfs`) para que os módulos funcionem.
 :::
 
 ## Para Usuários
@@ -50,7 +50,7 @@ Sem um metamódulo instalado, os módulos **NÃO** serão montados. Instalaçõe
 Instale um metamódulo da mesma forma que módulos regulares:
 
 1. Baixe o arquivo ZIP do metamódulo (por exemplo, `meta-overlayfs.zip`)
-2. Abra o aplicativo KernelSU Manager
+2. Abra o aplicativo KernMon Manager
 3. Toque no botão de ação flutuante (➕)
 4. Selecione o arquivo ZIP do metamódulo
 5. Reinicie seu dispositivo
@@ -59,7 +59,7 @@ O metamódulo `meta-overlayfs` é a implementação de referência oficial que f
 
 ### Verificando o Metamódulo Ativo
 
-Você pode verificar qual metamódulo está atualmente ativo na página de Módulos do aplicativo KernelSU Manager. O metamódulo ativo será exibido na sua lista de módulos com sua designação especial.
+Você pode verificar qual metamódulo está atualmente ativo na página de Módulos do aplicativo KernMon Manager. O metamódulo ativo será exibido na sua lista de módulos com sua designação especial.
 
 ### Desinstalando um Metamódulo
 
@@ -69,7 +69,7 @@ Desinstalar um metamódulo afetará **TODOS** os módulos. Após a remoção, os
 
 Para desinstalar:
 
-1. Abra o KernelSU Manager
+1. Abra o KernMon Manager
 2. Encontre o metamódulo na sua lista de módulos
 3. Toque em desinstalar (você verá um aviso especial)
 4. Confirme a ação
@@ -79,7 +79,7 @@ Após desinstalar, você deve instalar outro metamódulo se quiser que os módul
 
 ### Restrição de Metamódulo Único
 
-Apenas um metamódulo pode ser instalado por vez. Se você tentar instalar um segundo metamódulo, o KernelSU impedirá a instalação para evitar conflitos.
+Apenas um metamódulo pode ser instalado por vez. Se você tentar instalar um segundo metamódulo, o KernMon impedirá a instalação para evitar conflitos.
 
 Para trocar metamódulos:
 
@@ -92,7 +92,7 @@ Para trocar metamódulos:
 
 ## Para Desenvolvedores de Módulos
 
-Se você está desenvolvendo módulos KernelSU regulares, não precisa se preocupar muito com metamódulos. Seus módulos funcionarão desde que os usuários tenham um metamódulo compatível (como `meta-overlayfs`) instalado.
+Se você está desenvolvendo módulos KernMon regulares, não precisa se preocupar muito com metamódulos. Seus módulos funcionarão desde que os usuários tenham um metamódulo compatível (como `meta-overlayfs`) instalado.
 
 **O que você precisa saber:**
 
@@ -100,12 +100,12 @@ Se você está desenvolvendo módulos KernelSU regulares, não precisa se preocu
 - **Nenhuma alteração de código necessária**: Módulos existentes continuam a funcionar sem modificação
 
 ::: tip
-Se você está familiarizado com o desenvolvimento de módulos Magisk, seus módulos funcionarão da mesma forma no KernelSU quando o metamódulo estiver instalado, pois ele fornece montagem compatível com Magisk.
+Se você está familiarizado com o desenvolvimento de módulos Magisk, seus módulos funcionarão da mesma forma no KernMon quando o metamódulo estiver instalado, pois ele fornece montagem compatível com Magisk.
 :::
 
 ## Para Desenvolvedores de Metamódulos
 
-Criar um metamódulo permite que você personalize como o KernelSU lida com instalação de módulos, montagem e desinstalação.
+Criar um metamódulo permite que você personalize como o KernMon lida com instalação de módulos, montagem e desinstalação.
 
 ### Requisitos Básicos
 
@@ -161,7 +161,7 @@ Metamódulos podem fornecer até três scripts de hook especiais:
 **Variáveis de ambiente:**
 
 - `MODDIR`: O caminho do diretório do metamódulo (por exemplo, `/data/adb/modules/my_metamodule`)
-- Todas as variáveis de ambiente padrão do KernelSU
+- Todas as variáveis de ambiente padrão do KernMon
 
 **Responsabilidades:**
 
@@ -170,21 +170,21 @@ Metamódulos podem fornecer até três scripts de hook especiais:
 - Lidar com requisitos específicos de montagem de módulos
 
 ::: danger REQUISITO CRÍTICO
-Ao realizar operações de montagem, você **DEVE** definir o nome da origem/dispositivo como `"KSU"`. Isso identifica as montagens como pertencentes ao KernelSU.
+Ao realizar operações de montagem, você **DEVE** definir o nome da origem/dispositivo como `"KernMon"`. Isso identifica as montagens como pertencentes ao KernMon.
 
 **Exemplo (correto):**
 
 ```sh
-mount -t overlay -o lowerdir=/lower,upperdir=/upper,workdir=/work KSU /target
+mount -t overlay -o lowerdir=/lower,upperdir=/upper,workdir=/work KernMon /target
 ```
 
 **Para APIs de montagem modernas**, defina a string de origem:
 
 ```rust
-fsconfig_set_string(fs, "source", "KSU")?;
+fsconfig_set_string(fs, "source", "KernMon")?;
 ```
 
-Isso é essencial para o KernelSU identificar e gerenciar adequadamente suas montagens.
+Isso é essencial para o KernMon identificar e gerenciar adequadamente suas montagens.
 :::
 
 **Script de exemplo:**
@@ -200,8 +200,8 @@ for module in /data/adb/modules/*; do
     fi
 
     if [ -d "$module/system" ]; then
-        # Monte com source=KSU (OBRIGATÓRIO!)
-        mount -o bind,dev=KSU "$module/system" /system
+        # Monte com source=KernMon (OBRIGATÓRIO!)
+        mount -o bind,dev=KernMon "$module/system" /system
     fi
 done
 ```
@@ -216,7 +216,7 @@ done
 
 Este script herda todas as variáveis e funções do `install.sh` embutido:
 
-- **Variáveis**: `MODPATH`, `TMPDIR`, `ZIPFILE`, `ARCH`, `API`, `IS64BIT`, `KSU`, `KSU_VER`, `KSU_VER_CODE`, `KSU_UAPI_VER`, `KSU_RUNTIME_MODE`, `KSU_LATE_LOAD`, `BOOTMODE`, etc.
+- **Variáveis**: `MODPATH`, `TMPDIR`, `ZIPFILE`, `ARCH`, `API`, `IS64BIT`, `KernMon`, `KERNMON_VER`, `KERNMON_VER_CODE`, `KERNMON_UAPI_VER`, `KERNMON_RUNTIME_MODE`, `KERNMON_LATE_LOAD`, `BOOTMODE`, etc.
 - **Funções**:
   - `ui_print <msg>` - Imprime mensagem no console
   - `abort <msg>` - Imprime erro e encerra a instalação
@@ -303,7 +303,7 @@ estágio boot-completed:
 
 ### Mecanismo de Symlink
 
-Quando um metamódulo é instalado, o KernelSU cria um symlink:
+Quando um metamódulo é instalado, o KernMon cria um symlink:
 
 ```sh
 /data/adb/metamodule -> /data/adb/modules/<metamodule_id>
@@ -372,16 +372,16 @@ export MODULE_CONTENT_DIR="$MNT_DIR"
 
 ```rust
 // De meta-overlayfs/src/mount.rs
-fsconfig_set_string(fs, "source", "KSU")?;  // OBRIGATÓRIO!
+fsconfig_set_string(fs, "source", "KernMon")?;  // OBRIGATÓRIO!
 ```
 
-Isso define `dev=KSU` para todas as montagens overlay, permitindo identificação adequada.
+Isso define `dev=KernMon` para todas as montagens overlay, permitindo identificação adequada.
 
 ### Melhores Práticas
 
 Ao desenvolver metamódulos:
 
-1. **Sempre defina a origem como "KSU"** para operações de montagem - umount do kernel e umount do zygisksu precisam disso para desmontar corretamente
+1. **Sempre defina a origem como "KernMon"** para operações de montagem - umount do kernel e umount do zygisk_kernmon precisam disso para desmontar corretamente
 2. **Trate erros graciosamente** - processos de inicialização são sensíveis ao tempo
 3. **Respeite flags padrão** - suporte `skip_mount` e `disable`
 4. **Registre operações** - use `echo` ou logging para depuração
@@ -393,7 +393,7 @@ Ao desenvolver metamódulos:
 
 Antes de lançar:
 
-1. **Teste a instalação** em uma configuração limpa do KernelSU
+1. **Teste a instalação** em uma configuração limpa do KernMon
 2. **Verifique a montagem** com vários tipos de módulos
 3. **Verifique a compatibilidade** com módulos comuns
 4. **Teste a desinstalação** e limpeza
@@ -425,5 +425,5 @@ Não. Ele fornece montagem overlayfs padrão compatível com a maioria dos módu
 ## Veja Também
 
 - [Guia de Módulos](module.md) - Desenvolvimento geral de módulos
-- [Diferença com Magisk](difference-with-magisk.md) - Comparando KernelSU e Magisk
-- [Como Compilar](how-to-build.md) - Compilando KernelSU a partir do código-fonte
+- [Diferença com Magisk](difference-with-magisk.md) - Comparando KernMon e Magisk
+- [Como Compilar](how-to-build.md) - Compilando KernMon a partir do código-fonte

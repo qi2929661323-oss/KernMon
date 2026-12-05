@@ -1,21 +1,22 @@
-#ifndef __KSU_UAPI_SULOG_H
-#define __KSU_UAPI_SULOG_H
+/* SPDX-License-Identifier: GPL-2.0-only WITH Linux-syscall-note */
+#ifndef __KERNMON_UAPI_SULOG_H
+#define __KERNMON_UAPI_SULOG_H
 
 #include <linux/sched.h>
 #include <linux/types.h>
 
-#define KSU_SULOG_EVENT_VERSION 1
+#define KERNMON_SULOG_EVENT_VERSION 1
 #ifndef TASK_COMM_LEN
 #define TASK_COMM_LEN 16
 #endif
 
-enum ksu_sulog_event_type {
-    KSU_SULOG_EVENT_ROOT_EXECVE = 1,
-    KSU_SULOG_EVENT_SUCOMPAT = 2,
-    KSU_SULOG_EVENT_IOCTL_GRANT_ROOT = 3,
+enum kernmon_sulog_event_type {
+    KERNMON_SULOG_EVENT_ROOT_EXECVE = 1,
+    KERNMON_SULOG_EVENT_SUCOMPAT = 2,
+    KERNMON_SULOG_EVENT_IOCTL_GRANT_ROOT = 3,
 };
 
-struct ksu_sulog_event {
+struct kernmon_sulog_event {
     __u16 version;
     __u16 event_type;
     __s32 retval;

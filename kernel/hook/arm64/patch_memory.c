@@ -82,17 +82,17 @@ fail:
 // However, it's backport to android13-5.10 but not to android12-5.10.
 // https://cs.android.com/android/_/android/kernel/common/+/6d9f07d8f1ffc310a6877153fe882f35ae380799
 // So we need to grep kernel source code to detect which one to use.
-#if KSU_NEW_DCACHE_FLUSH
-#define ksu_flush_dcache(start, sz)                                                                                    \
+#if KERNMON_NEW_DCACHE_FLUSH
+#define kernmon_flush_dcache(start, sz)                                                                                    \
     ({                                                                                                                 \
         unsigned long __start = (start);                                                                               \
         unsigned long __end = __start + (sz);                                                                          \
         dcache_clean_inval_poc(__start, __end);                                                                        \
     })
-#define ksu_flush_icache(start, end) caches_clean_inval_pou(start, end)
+#define kernmon_flush_icache(start, end) caches_clean_inval_pou(start, end)
 #else
-#define ksu_flush_dcache(start, sz) __flush_dcache_area((void *)start, sz)
-#define ksu_flush_icache(start, end) __flush_icache_range(start, end)
+#define kernmon_flush_dcache(start, sz) __flush_dcache_area((void *)start, sz)
+#define kernmon_flush_icache(start, end) __flush_icache_range(start, end)
 #endif
 
 struct patch_text_info {
@@ -122,7 +122,7 @@ struct patch_text_info {
 // ^1: https://github.com/NothingOSS/android_kernel_device_modules_6.1_nothing_mt6878/blob/957dac185efe46cbf6336b0fff9516d84c8cd78f/drivers/misc/mediatek/mkp/mkp_main.c#L29
 // ^2: https://github.com/torvalds/linux/commit/c0eb315ad9719e41ce44708455cc69df7ac9f3f8
 // Runs under stop_machine; propagate errors without console output.
-static int ksu_patch_text_nosync(void *dst, void *src, size_t len, int flags)
+static int kernmon_patch_text_nosync(void *dst, void *src, size_t len, int flags)
 {
     unsigned long p = (unsigned long)dst;
     int ret;
@@ -141,17 +141,17 @@ static int ksu_patch_text_nosync(void *dst, void *src, size_t len, int flags)
     clear_fixmap(FIX_TEXT_POKE0);
 
     if (!ret) {
-        if (flags & KSU_PATCH_TEXT_FLUSH_ICACHE)
-            ksu_flush_icache((uintptr_t)dst, (uintptr_t)dst + len);
-        if (flags & KSU_PATCH_TEXT_FLUSH_DCACHE)
-            ksu_flush_dcache(dst, len);
+        if (flags & KERNMON_PATCH_TEXT_FLUSH_ICACHE)
+            kernmon_flush_icache((uintptr_t)dst, (uintptr_t)dst + len);
+        if (flags & KERNMON_PATCH_TEXT_FLUSH_DCACHE)
+            kernmon_flush_dcache(dst, len);
     }
 
 err:
     return ret;
 }
 
-static int ksu_patch_text_cb(void *arg)
+static int kernmon_patch_text_cb(void *arg)
 {
     struct patch_text_info *pp = arg;
     void *dst = pp->dst, *src = pp->src;
@@ -162,7 +162,7 @@ static int ksu_patch_text_cb(void *arg)
 
     /* The last CPU becomes master */
     if (atomic_inc_return(&pp->cpu_count) == num_online_cpus()) {
-        ret = ksu_patch_text_nosync(dst, src, len, flags);
+        ret = kernmon_patch_text_nosync(dst, src, len, flags);
         /* Notify other processors with an additional increment. */
         atomic_inc(&pp->cpu_count);
     } else {
@@ -174,7 +174,7 @@ static int ksu_patch_text_cb(void *arg)
     return ret;
 }
 
-int ksu_patch_text(void *dst, void *src, size_t len, int flags)
+int kernmon_patch_text(void *dst, void *src, size_t len, int flags)
 {
     int ret;
     struct patch_text_info info = {
@@ -185,7 +185,7 @@ int ksu_patch_text(void *dst, void *src, size_t len, int flags)
         .flags = flags,
     };
 
-    ret = stop_machine(ksu_patch_text_cb, &info, cpu_online_mask);
+    ret = stop_machine(kernmon_patch_text_cb, &info, cpu_online_mask);
     if (ret)
         pr_err("failed to patch kernel address 0x%lx: %d\n", (unsigned long)dst, ret);
     return ret;

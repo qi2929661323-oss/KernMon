@@ -1,6 +1,6 @@
 # Scripts de execução única
 
-Um script de execução única (one-shot) é um ZIP que o gerenciador do KernelSU **executa uma vez** em vez de instalar. Ele é empacotado como um módulo, mas nada permanece no dispositivo: o gerenciador extrai o ZIP para um diretório privado, solicita os parâmetros que ele declara, mostra o código-fonte do `action.sh` e o executa em um shell root. Use-o para tarefas como desbloquear uma configuração oculta ou exportar um log; qualquer coisa que precise ser executada na inicialização ou modificar as partições do sistema deve ser um [módulo](module.md).
+Um script de execução única (one-shot) é um ZIP que o gerenciador do KernMon **executa uma vez** em vez de instalar. Ele é empacotado como um módulo, mas nada permanece no dispositivo: o gerenciador extrai o ZIP para um diretório privado, solicita os parâmetros que ele declara, mostra o código-fonte do `action.sh` e o executa em um shell root. Use-o para tarefas como desbloquear uma configuração oculta ou exportar um log; qualquer coisa que precise ser executada na inicialização ou modificar as partições do sistema deve ser um [módulo](module.md).
 
 ## Estrutura do pacote
 
@@ -33,7 +33,7 @@ Não inclua arquivos exclusivos de módulos, como `post-fs-data.sh`, `service.sh
 
 Há duas formas de executar um script de execução única:
 
-- **Pela loja de módulos**: entradas do registro [KernelSU Modules](https://modules.kernelsu.org) com `kind: script` exibem um selo "Script" e um botão **Run** em vez de **Instalar**. O download é verificado em relação ao tamanho e ao SHA-256 do registro, e o `module.prop` deve conter o `id` registrado.
+- **Pela loja de módulos**: entradas do registro [KernMon Modules](https://modules.kernmon.org) com `kind: script` exibem um selo "Script" e um botão **Run** em vez de **Instalar**. O download é verificado em relação ao tamanho e ao SHA-256 do registro, e o `module.prop` deve conter o `id` registrado.
 - **Por um ZIP local**: se você selecionar um único ZIP do armazenamento (ou abrir um a partir de outro app) e o `module.prop` dele tiver `oneshot=true`, a página de execução será aberta em vez do instalador. A página também oferece **Install as module anyway**.
 
 Antes de executar, o gerenciador verifica se o `module.prop` declara `oneshot` com um `id` válido e se o `action.sh` existe na raiz do ZIP, e então extrai o ZIP. Caminhos absolutos, `..`, links simbólicos e arquivos especiais são rejeitados, e o conteúdo extraído é limitado a 64 MiB e 4096 entradas.
@@ -41,7 +41,7 @@ Antes de executar, o gerenciador verifica se o `module.prop` declara `oneshot` c
 A página de execução mostra o formulário de parâmetros, o código-fonte do `action.sh` e a última execução neste dispositivo. Após uma confirmação, o gerenciador executa o script em um novo shell root no namespace de montagem global, como o botão Ação de um módulo:
 
 ```sh
-cd <dir> && <env> /data/adb/ksu/bin/busybox sh ./action.sh </dev/null
+cd <dir> && <env> /data/adb/kernmon/bin/busybox sh ./action.sh </dev/null
 ```
 
 A saída é exibida como a saída da Ação e pode ser salva. O diretório extraído é removido em seguida. O gerenciador lembra apenas a última execução (versão e código de saída); não há estado de instalação nem verificação de atualizações.
@@ -51,14 +51,14 @@ A saída é exibida como a saída da Ação e pode ser salva. O diretório extra
 | Variável | Valor |
 | --- | --- |
 | `ASH_STANDALONE` | `1` |
-| `KSU` | `true` |
-| `KSU_VER`, `KSU_VER_CODE`, `KSU_KERNEL_VER_CODE` | Versões do KernelSU, como para módulos |
-| `KSU_LATE_LOAD` | `1` apenas no [modo late-load](module.md#late-load-mode) |
-| `KSU_MODULE` | o ID do script |
-| `KSU_ONESHOT` | `1`, para distinguir uma execução única do botão Ação de um módulo instalado |
+| `KernMon` | `true` |
+| `KERNMON_VER`, `KERNMON_VER_CODE`, `KERNMON_KERNEL_VER_CODE` | Versões do KernMon, como para módulos |
+| `KERNMON_LATE_LOAD` | `1` apenas no [modo late-load](module.md#late-load-mode) |
+| `KERNMON_MODULE` | o ID do script |
+| `KERNMON_ONESHOT` | `1`, para distinguir uma execução única do botão Ação de um módulo instalado |
 | `MODPATH` | o diretório de extração; leia seus arquivos de dados a partir daqui |
-| `PATH` | `$PATH:/data/adb/ksu/bin` |
-| `KSU_PARAM_<KEY>` | uma por parâmetro, consulte [`params.json`](#params-json) |
+| `PATH` | `$PATH:/data/adb/kernmon/bin` |
+| `KERNMON_PARAM_<KEY>` | uma por parâmetro, consulte [`params.json`](#params-json) |
 
 O stdin é `/dev/null`, então o script não pode ler entradas de forma interativa; declare parâmetros em vez disso.
 
@@ -72,7 +72,7 @@ O stdin é `/dev/null`, então o script não pode ler entradas de forma interati
 
 ## `params.json` {#params-json}
 
-O `params.json` é opcional. Ele fica na raiz do ZIP, é um JSON em UTF-8 e tem no máximo 64 KiB. O gerenciador cria um formulário a partir dele e passa cada valor ao `action.sh` como `KSU_PARAM_<KEY>`.
+O `params.json` é opcional. Ele fica na raiz do ZIP, é um JSON em UTF-8 e tem no máximo 64 KiB. O gerenciador cria um formulário a partir dele e passa cada valor ao `action.sh` como `KERNMON_PARAM_<KEY>`.
 
 ```json
 {
@@ -98,7 +98,7 @@ O `params.json` é opcional. Ele fica na raiz do ZIP, é um JSON em UTF-8 e tem 
 | --- | --- |
 | `schemaVersion` | Deve ser `1`. |
 | `params` | Até 16 parâmetros. |
-| `key` | `^[A-Z][A-Z0-9_]{0,31}$`, único. O valor chega ao script como `KSU_PARAM_<key>`. |
+| `key` | `^[A-Z][A-Z0-9_]{0,31}$`, único. O valor chega ao script como `KERNMON_PARAM_<key>`. |
 | `type` | `bool`, `enum`, `string` ou `int`. |
 | `label` | Obrigatório, de 1 a 200 caracteres. Os rótulos são exibidos como foram escritos (em um único idioma). |
 | `description` | Opcional, mesmas regras de `label`. |
@@ -130,8 +130,8 @@ if [ "$(getprop ro.miui.ui.version.name)" = "" ]; then
   exit 2
 fi
 
-echo "Mode: ${KSU_PARAM_MODE:-a}"
-if [ "$KSU_PARAM_ENABLE_FASTBOOT" = "true" ]; then
+echo "Mode: ${KERNMON_PARAM_MODE:-a}"
+if [ "$KERNMON_PARAM_ENABLE_FASTBOOT" = "true" ]; then
   sh "$MODPATH/fastboot.sh" || exit 1
 fi
 echo "Done"
@@ -139,13 +139,13 @@ echo "Done"
 
 ## Compatibilidade com gerenciadores antigos
 
-Gerenciadores sem suporte a execução única instalam o ZIP como um módulo comum cujo botão Ação executa o `action.sh`. Mantenha o `action.sh` funcionando também nesse caso: nele, `KSU_ONESHOT`, `MODPATH` e `KSU_PARAM_*` não são definidos e o diretório de trabalho é o diretório do módulo. Use valores padrão como alternativa, como no exemplo acima:
+Gerenciadores sem suporte a execução única instalam o ZIP como um módulo comum cujo botão Ação executa o `action.sh`. Mantenha o `action.sh` funcionando também nesse caso: nele, `KERNMON_ONESHOT`, `MODPATH` e `KERNMON_PARAM_*` não são definidos e o diretório de trabalho é o diretório do módulo. Use valores padrão como alternativa, como no exemplo acima:
 
 ```sh
 MODPATH=${MODPATH:-${0%/*}}
-MODE=${KSU_PARAM_MODE:-a}
+MODE=${KERNMON_PARAM_MODE:-a}
 ```
 
 ## Publicação
 
-Para publicar um script de execução única no [KernelSU Modules](https://modules.kernelsu.org), defina `kind: script` no `module.yaml`. Consulte [Script entries](https://github.com/KernelSU-Modules/tools/blob/main/docs/developers/module-yaml.md#script-entries-kind-script) para as regras do registro.
+Para publicar um script de execução única no [KernMon Modules](https://modules.kernmon.org), defina `kind: script` no `module.yaml`. Consulte [Script entries](https://github.com/KernMon-Modules/tools/blob/main/docs/developers/module-yaml.md#script-entries-kind-script) para as regras do registro.

@@ -1,6 +1,6 @@
 # Конфигурация модулей
 
-KernelSU предоставляет встроенную систему конфигурации, которая позволяет модулям хранить постоянные или временные настройки в формате ключ-значение. Конфигурации хранятся в бинарном формате по пути `/data/adb/ksu/module_configs/<module_id>/` и имеют следующие характеристики:
+KernMon предоставляет встроенную систему конфигурации, которая позволяет модулям хранить постоянные или временные настройки в формате ключ-значение. Конфигурации хранятся в бинарном формате по пути `/data/adb/kernmon/module_configs/<module_id>/` и имеют следующие характеристики:
 
 ## Типы конфигурации
 
@@ -11,44 +11,44 @@ KernelSU предоставляет встроенную систему конф
 
 ## Использование конфигурации в скриптах модуля
 
-Все скрипты модуля (`post-fs-data.sh`, `service.sh`, `boot-completed.sh` и др.) выполняются с установленной переменной окружения `KSU_MODULE`, содержащей ID модуля. Вы можете использовать команды `ksud module config` для управления конфигурацией модуля:
+Все скрипты модуля (`post-fs-data.sh`, `service.sh`, `boot-completed.sh` и др.) выполняются с установленной переменной окружения `KERNMON_MODULE`, содержащей ID модуля. Вы можете использовать команды `kernmond module config` для управления конфигурацией модуля:
 
 ```bash
 # Получить значение конфигурации
-value=$(ksud module config get my_setting)
+value=$(kernmond module config get my_setting)
 
 # Установить постоянное значение конфигурации
-ksud module config set my_setting "some value"
+kernmond module config set my_setting "some value"
 
 # Установить временное значение конфигурации (очищается после перезагрузки)
-ksud module config set --temp runtime_state "active"
+kernmond module config set --temp runtime_state "active"
 
 # Установить значение из stdin (полезно для многострочного или сложного текста)
-ksud module config set my_key <<EOF
+kernmond module config set my_key <<EOF
 многострочное
 текстовое значение
 EOF
 
 # Или передать через pipe из команды
-echo "значение" | ksud module config set my_key
+echo "значение" | kernmond module config set my_key
 
 # Явный флаг stdin
-cat file.json | ksud module config set json_data --stdin
+cat file.json | kernmond module config set json_data --stdin
 
 # Вывести все записи конфигурации (объединенные постоянные и временные)
-ksud module config list
+kernmond module config list
 
 # Удалить запись конфигурации
-ksud module config delete my_setting
+kernmond module config delete my_setting
 
 # Удалить временную запись конфигурации
-ksud module config delete --temp runtime_state
+kernmond module config delete --temp runtime_state
 
 # Очистить все постоянные конфигурации
-ksud module config clear
+kernmond module config clear
 
 # Очистить все временные конфигурации
-ksud module config clear --temp
+kernmond module config clear --temp
 ```
 
 ## Ограничения валидации
@@ -69,7 +69,7 @@ ksud module config clear --temp
 
 - **При загрузке**: все временные конфигурации очищаются на этапе post-fs-data
 - **При деинсталляции модуля**: все конфигурации (постоянные и временные) автоматически удаляются
-- Конфигурации хранятся в бинарном формате с магическим числом `0x4b53554d` ("KSUM") и проверкой версии
+- Конфигурации хранятся в бинарном формате с магическим числом `0x4b53554d` ("KERNMON") и проверкой версии
 
 ## Сценарии использования
 
@@ -85,7 +85,7 @@ ksud module config clear --temp
 - Используйте постоянную конфигурацию для пользовательских настроек, которые должны сохраняться после перезагрузки
 - Используйте временную конфигурацию для состояния во время выполнения или флагов функций, которые должны сбрасываться при загрузке
 - Проверяйте значения конфигурации в скриптах перед их использованием
-- Используйте команду `ksud module config list` для отладки проблем с конфигурацией
+- Используйте команду `kernmond module config list` для отладки проблем с конфигурацией
 :::
 
 ## Расширенные возможности
@@ -98,7 +98,7 @@ ksud module config clear --temp
 
 ```bash
 # Переопределить описание модуля
-ksud module config set override.description "Пользовательское описание, отображаемое в менеджере"
+kernmond module config set override.description "Пользовательское описание, отображаемое в менеджере"
 ```
 
 При получении списка модулей, если существует конфигурация `override.description`, она заменит исходное описание из `module.prop`. Это полезно для:
@@ -108,7 +108,7 @@ ksud module config set override.description "Пользовательское о
 
 ### Объявление управляемых функций
 
-Модули могут объявлять, какими функциями KernelSU они управляют, используя шаблон конфигурации `manage.<feature>`. Поддерживаемые функции соответствуют внутреннему перечислению `FeatureId` в KernelSU:
+Модули могут объявлять, какими функциями KernMon они управляют, используя шаблон конфигурации `manage.<feature>`. Поддерживаемые функции соответствуют внутреннему перечислению `FeatureId` в KernMon:
 
 **Поддерживаемые функции:**
 - `su_compat` - Режим совместимости SU
@@ -116,13 +116,13 @@ ksud module config set override.description "Пользовательское о
 
 ```bash
 # Объявить, что этот модуль управляет совместимостью SU и включает её
-ksud module config set manage.su_compat true
+kernmond module config set manage.su_compat true
 
 # Объявить, что этот модуль управляет размонтированием ядра и отключает его
-ksud module config set manage.kernel_umount false
+kernmond module config set manage.kernel_umount false
 
 # Удалить управление функцией (модуль больше не контролирует эту функцию)
-ksud module config delete manage.su_compat
+kernmond module config delete manage.su_compat
 ```
 
 **Как это работает:**
@@ -131,10 +131,10 @@ ksud module config delete manage.su_compat
 - Чтобы прекратить управление функцией, полностью удалите ключ конфигурации
 
 Управляемые функции доступны через API списка модулей как поле `managedFeatures` (строка, разделённая запятыми). Это позволяет:
-- Менеджеру KernelSU определять, какие модули управляют какими функциями KernelSU
+- Менеджеру KernMon определять, какие модули управляют какими функциями KernMon
 - Предотвращать конфликты, когда несколько модулей пытаются управлять одной и той же функцией
-- Улучшить координацию между модулями и основным функционалом KernelSU
+- Улучшить координацию между модулями и основным функционалом KernMon
 
 ::: warning ТОЛЬКО ПОДДЕРЖИВАЕМЫЕ ФУНКЦИИ
-Используйте только предопределённые имена функций, перечисленные выше (`su_compat`, `kernel_umount`). Они соответствуют реальным внутренним функциям KernelSU. Использование других имён функций не вызовет ошибок, но не будет иметь никакого функционального назначения.
+Используйте только предопределённые имена функций, перечисленные выше (`su_compat`, `kernel_umount`). Они соответствуют реальным внутренним функциям KernMon. Использование других имён функций не вызовет ошибок, но не будет иметь никакого функционального назначения.
 :::

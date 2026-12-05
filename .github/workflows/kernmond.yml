@@ -1,0 +1,78 @@
+name: Build kernmond
+on:
+  workflow_call:
+    inputs:
+      target:
+        required: true
+        type: string
+      pack_lkm:
+        required: false
+        type: boolean
+        default: false
+      pack_kernmoninit:
+        required: false
+        type: boolean
+        default: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+
+    - name: Download artifacts
+      uses: actions/download-artifact@v8
+    
+    - name: Prepare LKM files
+      if: ${{ inputs.pack_lkm }}
+      run: |
+        cp aarch64-android*-lkm/*_kernmon.ko ./userspace/kernmond/bin/aarch64/
+        cp x86_64-android*-lkm/*_kernmon.ko ./userspace/kernmond/bin/x86_64/
+    
+    - name: Prepare kernmoninit
+      if: ${{ inputs.pack_kernmoninit }}
+      run: |
+        mv kernmoninit-aarch64/kernmoninit ./userspace/kernmond/bin/aarch64/
+        mv kernmoninit-x86_64/kernmoninit ./userspace/kernmond/bin/x86_64/
+        mv kernmoninit-riscv64/kernmoninit ./userspace/kernmond/bin/riscv64/
+        
+    - name: Setup rustup
+      run: |
+        if [ "${{ inputs.target }}" = riscv64-linux-android ]; then
+          rustup toolchain install nightly-2026-09-23 --profile minimal --component rust-src
+        else
+          rustup update stable
+          rustup target add ${{ inputs.target }}
+        fi
+
+    - uses: Swatinem/rust-cache@v2
+      with:
+        workspaces: userspace/kernmond
+        cache-targets: false
+
+    - uses: nttld/setup-ndk@v1
+      id: setup-ndk
+      with:
+        ndk-version: r29
+
+    - name: Build kernmond
+      env:
+        ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
+      run: |
+        if [ "${{ github.event_name }}" = "pull_request" ]; then
+          export KERNMON_PACKAGE_NAME="com.kernmon.manager.pr"
+        fi
+        if [ "${{ inputs.target }}" = riscv64-linux-android ]; then
+          source .github/scripts/setup-rust-build.sh riscv64-linux-android 35
+          cargo +nightly-2026-09-23 build --config .github/riscv64-cargo.toml -Z build-std=std,panic_abort --target "$TRIPLE" --release --manifest-path ./userspace/kernmond/Cargo.toml
+        else
+          source .github/scripts/setup-rust-build.sh ${{ inputs.target }} 26
+          cargo build --target "$TRIPLE" --release --manifest-path ./userspace/kernmond/Cargo.toml
+        fi
+
+    - name: Upload kernmond artifact
+      uses: actions/upload-artifact@v7
+      with:
+        name: kernmond-${{ inputs.target }}
+        path: target/${{ inputs.target }}/release/kernmond

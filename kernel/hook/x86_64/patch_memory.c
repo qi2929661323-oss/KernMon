@@ -20,10 +20,10 @@
 #include <asm/fixmap.h>
 
 // --- Architecture-specific Page Table to Physical Address translation ---
-#define KSU_P4D_TO_PHYS(p4d) ((unsigned long)p4d_pfn(p4d) << PAGE_SHIFT)
-#define KSU_PUD_TO_PHYS(pud) ((unsigned long)pud_pfn(pud) << PAGE_SHIFT)
-#define KSU_PMD_TO_PHYS(pmd) ((unsigned long)pmd_pfn(pmd) << PAGE_SHIFT)
-#define KSU_PTE_TO_PHYS(pte) ((unsigned long)pte_pfn(pte) << PAGE_SHIFT)
+#define KERNMON_P4D_TO_PHYS(p4d) ((unsigned long)p4d_pfn(p4d) << PAGE_SHIFT)
+#define KERNMON_PUD_TO_PHYS(pud) ((unsigned long)pud_pfn(pud) << PAGE_SHIFT)
+#define KERNMON_PMD_TO_PHYS(pmd) ((unsigned long)pmd_pfn(pmd) << PAGE_SHIFT)
+#define KERNMON_PTE_TO_PHYS(pte) ((unsigned long)pte_pfn(pte) << PAGE_SHIFT)
 
 // Translate a kernel virtual address to a physical address by walking the
 // init_mm page tables.
@@ -47,11 +47,11 @@ unsigned long phys_from_virt(unsigned long addr, int *err)
         goto fail;
 #if defined(p4d_leaf)
     if (p4d_leaf(*p4d)) {
-        return KSU_P4D_TO_PHYS(*p4d) + ((addr & ~P4D_MASK));
+        return KERNMON_P4D_TO_PHYS(*p4d) + ((addr & ~P4D_MASK));
     }
 #elif defined(p4d_large)
     if (p4d_large(*p4d)) {
-        return KSU_P4D_TO_PHYS(*p4d) + ((addr & ~P4D_MASK));
+        return KERNMON_P4D_TO_PHYS(*p4d) + ((addr & ~P4D_MASK));
     }
 #endif
 
@@ -60,22 +60,22 @@ unsigned long phys_from_virt(unsigned long addr, int *err)
         goto fail;
 #if defined(pud_leaf)
     if (pud_leaf(*pud)) {
-        return KSU_PUD_TO_PHYS(*pud) + ((addr & ~PUD_MASK));
+        return KERNMON_PUD_TO_PHYS(*pud) + ((addr & ~PUD_MASK));
     }
 #elif defined(pud_large)
     if (pud_large(*pud)) {
-        return KSU_PUD_TO_PHYS(*pud) + ((addr & ~PUD_MASK));
+        return KERNMON_PUD_TO_PHYS(*pud) + ((addr & ~PUD_MASK));
     }
 #endif
 
     pmd = pmd_offset(pud, addr);
 #if defined(pmd_leaf)
     if (pmd_leaf(*pmd)) {
-        return KSU_PMD_TO_PHYS(*pmd) + ((addr & ~PMD_MASK));
+        return KERNMON_PMD_TO_PHYS(*pmd) + ((addr & ~PMD_MASK));
     }
 #elif defined(pmd_large)
     if (pmd_large(*pmd)) {
-        return KSU_PMD_TO_PHYS(*pmd) + ((addr & ~PMD_MASK));
+        return KERNMON_PMD_TO_PHYS(*pmd) + ((addr & ~PMD_MASK));
     }
 #endif
 
@@ -88,7 +88,7 @@ unsigned long phys_from_virt(unsigned long addr, int *err)
     if (!pte_present(*pte))
         goto fail;
 
-    return KSU_PTE_TO_PHYS(*pte) + ((addr & ~PAGE_MASK));
+    return KERNMON_PTE_TO_PHYS(*pte) + ((addr & ~PAGE_MASK));
 
 fail:
     *err = -ENOENT;
@@ -96,13 +96,13 @@ fail:
 }
 
 // --- Architecture-specific Cache Flushing & Barriers ---
-#define ksu_flush_dcache(start, sz)                                                                                    \
+#define kernmon_flush_dcache(start, sz)                                                                                    \
     do {                                                                                                               \
     } while (0)
-#define ksu_flush_icache(start, end)                                                                                   \
+#define kernmon_flush_icache(start, end)                                                                                   \
     do {                                                                                                               \
     } while (0)
-#define ksu_isb() smp_mb()
+#define kernmon_isb() smp_mb()
 
 struct patch_text_info {
     void *dst;
@@ -113,7 +113,7 @@ struct patch_text_info {
 };
 
 // Runs under stop_machine; propagate errors without console output.
-static int ksu_patch_text_nosync(void *dst, void *src, size_t len, int flags)
+static int kernmon_patch_text_nosync(void *dst, void *src, size_t len, int flags)
 {
     unsigned long p = (unsigned long)dst;
     int ret;
@@ -134,17 +134,17 @@ static int ksu_patch_text_nosync(void *dst, void *src, size_t len, int flags)
     clear_fixmap(FIX_BTMAP_BEGIN);
 
     if (!ret) {
-        if (flags & KSU_PATCH_TEXT_FLUSH_ICACHE)
-            ksu_flush_icache((uintptr_t)dst, (uintptr_t)dst + len);
-        if (flags & KSU_PATCH_TEXT_FLUSH_DCACHE)
-            ksu_flush_dcache(dst, len);
+        if (flags & KERNMON_PATCH_TEXT_FLUSH_ICACHE)
+            kernmon_flush_icache((uintptr_t)dst, (uintptr_t)dst + len);
+        if (flags & KERNMON_PATCH_TEXT_FLUSH_DCACHE)
+            kernmon_flush_dcache(dst, len);
     }
 
 err:
     return ret;
 }
 
-static int ksu_patch_text_cb(void *arg)
+static int kernmon_patch_text_cb(void *arg)
 {
     struct patch_text_info *pp = arg;
     void *dst = pp->dst, *src = pp->src;
@@ -155,19 +155,19 @@ static int ksu_patch_text_cb(void *arg)
 
     /* The last CPU becomes master */
     if (atomic_inc_return(&pp->cpu_count) == num_online_cpus()) {
-        ret = ksu_patch_text_nosync(dst, src, len, flags);
+        ret = kernmon_patch_text_nosync(dst, src, len, flags);
         /* Notify other processors with an additional increment. */
         atomic_inc(&pp->cpu_count);
     } else {
         while (atomic_read(&pp->cpu_count) <= num_online_cpus())
             cpu_relax();
-        ksu_isb();
+        kernmon_isb();
     }
 
     return ret;
 }
 
-int ksu_patch_text(void *dst, void *src, size_t len, int flags)
+int kernmon_patch_text(void *dst, void *src, size_t len, int flags)
 {
     int ret;
     struct patch_text_info info = {
@@ -178,7 +178,7 @@ int ksu_patch_text(void *dst, void *src, size_t len, int flags)
         .flags = flags,
     };
 
-    ret = stop_machine(ksu_patch_text_cb, &info, cpu_online_mask);
+    ret = stop_machine(kernmon_patch_text_cb, &info, cpu_online_mask);
     if (ret)
         pr_err("failed to patch kernel address 0x%lx: %d\n", (unsigned long)dst, ret);
     return ret;

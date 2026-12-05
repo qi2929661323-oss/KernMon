@@ -54,7 +54,7 @@ void apply_kernmon_rules()
     mutex_lock(&selinux_state.policy_mutex);
 
     old_pol = rcu_dereference_protected(selinux_state.policy, lockdep_is_held(&selinux_state.policy_mutex));
-    backup_sepolicy = ksu_dup_sepolicy(old_pol);
+    backup_sepolicy = kernmon_dup_sepolicy(old_pol);
     if (IS_ERR(backup_sepolicy)) {
         pr_err("failed to create backup sepolicy: %ld\n", PTR_ERR(backup_sepolicy));
         backup_sepolicy = NULL;
@@ -62,21 +62,21 @@ void apply_kernmon_rules()
         backup_sepolicy->sidtab = kzalloc(sizeof(*backup_sepolicy->sidtab), GFP_KERNEL);
         if (!backup_sepolicy->sidtab) {
             pr_err("failed to alloc backup sidtab\n");
-            ksu_destroy_sepolicy(backup_sepolicy);
+            kernmon_destroy_sepolicy(backup_sepolicy);
             backup_sepolicy = NULL;
         } else {
             int ret = policydb_load_isids(&backup_sepolicy->policydb, backup_sepolicy->sidtab);
             if (ret) {
                 pr_err("failed to load isids for backup sepolicy: %d!\n", ret);
                 kfree(backup_sepolicy->sidtab);
-                ksu_destroy_sepolicy(backup_sepolicy);
+                kernmon_destroy_sepolicy(backup_sepolicy);
                 backup_sepolicy = NULL;
             } else {
                 pr_info("backup sepolicy success! latest_granting=%d\n", backup_sepolicy->latest_granting);
             }
         }
     }
-    pol = ksu_dup_sepolicy(old_pol);
+    pol = kernmon_dup_sepolicy(old_pol);
     if (IS_ERR(pol)) {
         pr_err("failed to dup selinux_policy: %ld\n", PTR_ERR(pol));
         goto out_unlock;
@@ -85,95 +85,95 @@ void apply_kernmon_rules()
     db = &pol->policydb;
 
     pol->latest_granting = old_pol->latest_granting + 1;
-    if (!ksu_set_original_types(db, &old_pol->policydb, pol->latest_granting))
+    if (!kernmon_set_original_types(db, &old_pol->policydb, pol->latest_granting))
         pr_warn("failed to save original type metadata, use backup lookups\n");
 
-    ksu_type(db, KERNEL_SU_DOMAIN, "domain");
-    ksu_permissive(db, KERNEL_SU_DOMAIN);
-    ksu_typeattribute(db, KERNEL_SU_DOMAIN, "mlstrustedsubject");
-    ksu_typeattribute(db, KERNEL_SU_DOMAIN, "netdomain");
-    ksu_typeattribute(db, KERNEL_SU_DOMAIN, "bluetoothdomain");
+    kernmon_type(db, KERNEL_SU_DOMAIN, "domain");
+    kernmon_permissive(db, KERNEL_SU_DOMAIN);
+    kernmon_typeattribute(db, KERNEL_SU_DOMAIN, "mlstrustedsubject");
+    kernmon_typeattribute(db, KERNEL_SU_DOMAIN, "netdomain");
+    kernmon_typeattribute(db, KERNEL_SU_DOMAIN, "bluetoothdomain");
 
     // Create unconstrained file type
-    ksu_type(db, KERNEL_SU_FILE, "file_type");
-    ksu_typeattribute(db, KERNEL_SU_FILE, "mlstrustedobject");
-    ksu_allow(db, "domain", KERNEL_SU_FILE, ALL, ALL);
+    kernmon_type(db, KERNEL_SU_FILE, "file_type");
+    kernmon_typeattribute(db, KERNEL_SU_FILE, "mlstrustedobject");
+    kernmon_allow(db, "domain", KERNEL_SU_FILE, ALL, ALL);
 
     // allow all!
-    ksu_allow(db, KERNEL_SU_DOMAIN, ALL, ALL, ALL);
+    kernmon_allow(db, KERNEL_SU_DOMAIN, ALL, ALL, ALL);
 
     // allow us do any ioctl
     if (db->policyvers >= POLICYDB_VERSION_XPERMS_IOCTL) {
-        ksu_allowxperm(db, KERNEL_SU_DOMAIN, ALL, "blk_file", ALL);
-        ksu_allowxperm(db, KERNEL_SU_DOMAIN, ALL, "fifo_file", ALL);
-        ksu_allowxperm(db, KERNEL_SU_DOMAIN, ALL, "chr_file", ALL);
-        ksu_allowxperm(db, KERNEL_SU_DOMAIN, ALL, "file", ALL);
+        kernmon_allowxperm(db, KERNEL_SU_DOMAIN, ALL, "blk_file", ALL);
+        kernmon_allowxperm(db, KERNEL_SU_DOMAIN, ALL, "fifo_file", ALL);
+        kernmon_allowxperm(db, KERNEL_SU_DOMAIN, ALL, "chr_file", ALL);
+        kernmon_allowxperm(db, KERNEL_SU_DOMAIN, ALL, "file", ALL);
     }
 
-    // our ksud triggered by init
-    ksu_allow(db, "init", KERNEL_SU_DOMAIN, ALL, ALL);
+    // our kernmond triggered by init
+    kernmon_allow(db, "init", KERNEL_SU_DOMAIN, ALL, ALL);
 
     // copied from Magisk rules
     // suRights
-    ksu_allow(db, "servicemanager", KERNEL_SU_DOMAIN, "dir", "search");
-    ksu_allow(db, "servicemanager", KERNEL_SU_DOMAIN, "dir", "read");
-    ksu_allow(db, "servicemanager", KERNEL_SU_DOMAIN, "file", "open");
-    ksu_allow(db, "servicemanager", KERNEL_SU_DOMAIN, "file", "read");
-    ksu_allow(db, "servicemanager", KERNEL_SU_DOMAIN, "process", "getattr");
-    ksu_allow(db, "domain", KERNEL_SU_DOMAIN, "process", "sigchld");
+    kernmon_allow(db, "servicemanager", KERNEL_SU_DOMAIN, "dir", "search");
+    kernmon_allow(db, "servicemanager", KERNEL_SU_DOMAIN, "dir", "read");
+    kernmon_allow(db, "servicemanager", KERNEL_SU_DOMAIN, "file", "open");
+    kernmon_allow(db, "servicemanager", KERNEL_SU_DOMAIN, "file", "read");
+    kernmon_allow(db, "servicemanager", KERNEL_SU_DOMAIN, "process", "getattr");
+    kernmon_allow(db, "domain", KERNEL_SU_DOMAIN, "process", "sigchld");
 
     // allowLog
-    ksu_allow(db, "logd", KERNEL_SU_DOMAIN, "dir", "search");
-    ksu_allow(db, "logd", KERNEL_SU_DOMAIN, "file", "read");
-    ksu_allow(db, "logd", KERNEL_SU_DOMAIN, "file", "open");
-    ksu_allow(db, "logd", KERNEL_SU_DOMAIN, "file", "getattr");
+    kernmon_allow(db, "logd", KERNEL_SU_DOMAIN, "dir", "search");
+    kernmon_allow(db, "logd", KERNEL_SU_DOMAIN, "file", "read");
+    kernmon_allow(db, "logd", KERNEL_SU_DOMAIN, "file", "open");
+    kernmon_allow(db, "logd", KERNEL_SU_DOMAIN, "file", "getattr");
 
     // dumpsys, send fd
-    ksu_allow(db, "domain", KERNEL_SU_DOMAIN, "fd", "use");
-    ksu_allow(db, "domain", KERNEL_SU_DOMAIN, "fifo_file", "write");
-    ksu_allow(db, "domain", KERNEL_SU_DOMAIN, "fifo_file", "read");
-    ksu_allow(db, "domain", KERNEL_SU_DOMAIN, "fifo_file", "open");
-    ksu_allow(db, "domain", KERNEL_SU_DOMAIN, "fifo_file", "getattr");
-    ksu_allow(db, "domain", KERNEL_SU_DOMAIN, "unix_stream_socket", "read");
-    ksu_allow(db, "domain", KERNEL_SU_DOMAIN, "unix_stream_socket", "write");
-    ksu_allow(db, "domain", KERNEL_SU_DOMAIN, "unix_stream_socket", "connectto");
-    ksu_allow(db, "domain", KERNEL_SU_DOMAIN, "unix_stream_socket", "getopt");
-    ksu_allow(db, "domain", KERNEL_SU_DOMAIN, "unix_stream_socket", "getattr");
+    kernmon_allow(db, "domain", KERNEL_SU_DOMAIN, "fd", "use");
+    kernmon_allow(db, "domain", KERNEL_SU_DOMAIN, "fifo_file", "write");
+    kernmon_allow(db, "domain", KERNEL_SU_DOMAIN, "fifo_file", "read");
+    kernmon_allow(db, "domain", KERNEL_SU_DOMAIN, "fifo_file", "open");
+    kernmon_allow(db, "domain", KERNEL_SU_DOMAIN, "fifo_file", "getattr");
+    kernmon_allow(db, "domain", KERNEL_SU_DOMAIN, "unix_stream_socket", "read");
+    kernmon_allow(db, "domain", KERNEL_SU_DOMAIN, "unix_stream_socket", "write");
+    kernmon_allow(db, "domain", KERNEL_SU_DOMAIN, "unix_stream_socket", "connectto");
+    kernmon_allow(db, "domain", KERNEL_SU_DOMAIN, "unix_stream_socket", "getopt");
+    kernmon_allow(db, "domain", KERNEL_SU_DOMAIN, "unix_stream_socket", "getattr");
 
     // use memfd created by su domain
-    ksu_allow(db, "domain", KERNEL_SU_DOMAIN, "memfd_file", "execute");
-    ksu_allow(db, "domain", KERNEL_SU_DOMAIN, "memfd_file", "getattr");
-    ksu_allow(db, "domain", KERNEL_SU_DOMAIN, "memfd_file", "map");
-    ksu_allow(db, "domain", KERNEL_SU_DOMAIN, "memfd_file", "read");
-    ksu_allow(db, "domain", KERNEL_SU_DOMAIN, "memfd_file", "write");
+    kernmon_allow(db, "domain", KERNEL_SU_DOMAIN, "memfd_file", "execute");
+    kernmon_allow(db, "domain", KERNEL_SU_DOMAIN, "memfd_file", "getattr");
+    kernmon_allow(db, "domain", KERNEL_SU_DOMAIN, "memfd_file", "map");
+    kernmon_allow(db, "domain", KERNEL_SU_DOMAIN, "memfd_file", "read");
+    kernmon_allow(db, "domain", KERNEL_SU_DOMAIN, "memfd_file", "write");
 
     // bootctl
-    ksu_allow(db, "hwservicemanager", KERNEL_SU_DOMAIN, "dir", "search");
-    ksu_allow(db, "hwservicemanager", KERNEL_SU_DOMAIN, "file", "read");
-    ksu_allow(db, "hwservicemanager", KERNEL_SU_DOMAIN, "file", "open");
-    ksu_allow(db, "hwservicemanager", KERNEL_SU_DOMAIN, "process", "getattr");
+    kernmon_allow(db, "hwservicemanager", KERNEL_SU_DOMAIN, "dir", "search");
+    kernmon_allow(db, "hwservicemanager", KERNEL_SU_DOMAIN, "file", "read");
+    kernmon_allow(db, "hwservicemanager", KERNEL_SU_DOMAIN, "file", "open");
+    kernmon_allow(db, "hwservicemanager", KERNEL_SU_DOMAIN, "process", "getattr");
 
     // Allow all binder transactions
-    ksu_allow(db, "domain", KERNEL_SU_DOMAIN, "binder", ALL);
+    kernmon_allow(db, "domain", KERNEL_SU_DOMAIN, "binder", ALL);
 
     // Let logd get root process attr
-    ksu_allow(db, "logd", KERNEL_SU_DOMAIN, "process", "getattr");
+    kernmon_allow(db, "logd", KERNEL_SU_DOMAIN, "process", "getattr");
 
     // Allow system server kill su process
-    ksu_allow(db, "system_server", KERNEL_SU_DOMAIN, "process", "getpgid");
-    ksu_allow(db, "system_server", KERNEL_SU_DOMAIN, "process", "sigkill");
+    kernmon_allow(db, "system_server", KERNEL_SU_DOMAIN, "process", "getpgid");
+    kernmon_allow(db, "system_server", KERNEL_SU_DOMAIN, "process", "sigkill");
 
     rcu_assign_pointer(selinux_state.policy, pol);
     synchronize_rcu();
-    ksu_destroy_sepolicy(old_pol);
+    kernmon_destroy_sepolicy(old_pol);
 
     reset_avc_cache(pol->latest_granting);
 out_unlock:
     mutex_unlock(&selinux_state.policy_mutex);
 }
 
-#define KSU_SEPOLICY_MAX_BATCH_SIZE (8U * 1024U * 1024U)
-#define KSU_SEPOLICY_MAX_ARGS 5
+#define KERNMON_SEPOLICY_MAX_BATCH_SIZE (8U * 1024U * 1024U)
+#define KERNMON_SEPOLICY_MAX_ARGS 5
 
 struct sepol_data {
     u32 cmd;
@@ -246,22 +246,22 @@ static int sepol_require_not_all(const char *value, const char *name)
 static int sepol_expected_argc(u32 cmd)
 {
     switch (cmd) {
-    case KSU_SEPOLICY_CMD_NORMAL_PERM:
+    case KERNMON_SEPOLICY_CMD_NORMAL_PERM:
         return 4;
-    case KSU_SEPOLICY_CMD_XPERM:
+    case KERNMON_SEPOLICY_CMD_XPERM:
         return 5;
-    case KSU_SEPOLICY_CMD_TYPE_STATE:
+    case KERNMON_SEPOLICY_CMD_TYPE_STATE:
         return 1;
-    case KSU_SEPOLICY_CMD_TYPE:
-    case KSU_SEPOLICY_CMD_TYPE_ATTR:
+    case KERNMON_SEPOLICY_CMD_TYPE:
+    case KERNMON_SEPOLICY_CMD_TYPE_ATTR:
         return 2;
-    case KSU_SEPOLICY_CMD_ATTR:
+    case KERNMON_SEPOLICY_CMD_ATTR:
         return 1;
-    case KSU_SEPOLICY_CMD_TYPE_TRANSITION:
+    case KERNMON_SEPOLICY_CMD_TYPE_TRANSITION:
         return 5;
-    case KSU_SEPOLICY_CMD_TYPE_CHANGE:
+    case KERNMON_SEPOLICY_CMD_TYPE_CHANGE:
         return 4;
-    case KSU_SEPOLICY_CMD_GENFSCON:
+    case KERNMON_SEPOLICY_CMD_GENFSCON:
         return 3;
     default:
         return -EINVAL;
@@ -274,21 +274,21 @@ static int apply_one_sepolicy_cmd(struct policydb *db, const struct sepol_data *
     int ret;
 
     switch (header->cmd) {
-    case KSU_SEPOLICY_CMD_NORMAL_PERM:
-        if (header->subcmd == KSU_SEPOLICY_SUBCMD_NORMAL_PERM_ALLOW) {
-            success = ksu_allow(db, args[0], args[1], args[2], args[3]);
-        } else if (header->subcmd == KSU_SEPOLICY_SUBCMD_NORMAL_PERM_DENY) {
-            success = ksu_deny(db, args[0], args[1], args[2], args[3]);
-        } else if (header->subcmd == KSU_SEPOLICY_SUBCMD_NORMAL_PERM_AUDITALLOW) {
-            success = ksu_auditallow(db, args[0], args[1], args[2], args[3]);
-        } else if (header->subcmd == KSU_SEPOLICY_SUBCMD_NORMAL_PERM_DONTAUDIT) {
-            success = ksu_dontaudit(db, args[0], args[1], args[2], args[3]);
+    case KERNMON_SEPOLICY_CMD_NORMAL_PERM:
+        if (header->subcmd == KERNMON_SEPOLICY_SUBCMD_NORMAL_PERM_ALLOW) {
+            success = kernmon_allow(db, args[0], args[1], args[2], args[3]);
+        } else if (header->subcmd == KERNMON_SEPOLICY_SUBCMD_NORMAL_PERM_DENY) {
+            success = kernmon_deny(db, args[0], args[1], args[2], args[3]);
+        } else if (header->subcmd == KERNMON_SEPOLICY_SUBCMD_NORMAL_PERM_AUDITALLOW) {
+            success = kernmon_auditallow(db, args[0], args[1], args[2], args[3]);
+        } else if (header->subcmd == KERNMON_SEPOLICY_SUBCMD_NORMAL_PERM_DONTAUDIT) {
+            success = kernmon_dontaudit(db, args[0], args[1], args[2], args[3]);
         } else {
             pr_err("sepol: unknown subcmd: %d\n", header->subcmd);
         }
         return success ? 0 : -EINVAL;
 
-    case KSU_SEPOLICY_CMD_XPERM:
+    case KERNMON_SEPOLICY_CMD_XPERM:
         ret = sepol_require_not_all(args[3], "operation");
         if (ret < 0) {
             return ret;
@@ -298,34 +298,34 @@ static int apply_one_sepolicy_cmd(struct policydb *db, const struct sepol_data *
             return ret;
         }
 
-        if (header->subcmd == KSU_SEPOLICY_SUBCMD_XPERM_ALLOW) {
-            success = ksu_allowxperm(db, args[0], args[1], args[2], args[4]);
-        } else if (header->subcmd == KSU_SEPOLICY_SUBCMD_XPERM_AUDITALLOW) {
-            success = ksu_auditallowxperm(db, args[0], args[1], args[2], args[4]);
-        } else if (header->subcmd == KSU_SEPOLICY_SUBCMD_XPERM_DONTAUDIT) {
-            success = ksu_dontauditxperm(db, args[0], args[1], args[2], args[4]);
+        if (header->subcmd == KERNMON_SEPOLICY_SUBCMD_XPERM_ALLOW) {
+            success = kernmon_allowxperm(db, args[0], args[1], args[2], args[4]);
+        } else if (header->subcmd == KERNMON_SEPOLICY_SUBCMD_XPERM_AUDITALLOW) {
+            success = kernmon_auditallowxperm(db, args[0], args[1], args[2], args[4]);
+        } else if (header->subcmd == KERNMON_SEPOLICY_SUBCMD_XPERM_DONTAUDIT) {
+            success = kernmon_dontauditxperm(db, args[0], args[1], args[2], args[4]);
         } else {
             pr_err("sepol: unknown subcmd: %d\n", header->subcmd);
         }
         return success ? 0 : -EINVAL;
 
-    case KSU_SEPOLICY_CMD_TYPE_STATE:
+    case KERNMON_SEPOLICY_CMD_TYPE_STATE:
         ret = sepol_require_not_all(args[0], "type");
         if (ret < 0) {
             return ret;
         }
 
-        if (header->subcmd == KSU_SEPOLICY_SUBCMD_TYPE_STATE_PERMISSIVE) {
-            success = ksu_permissive(db, args[0]);
-        } else if (header->subcmd == KSU_SEPOLICY_SUBCMD_TYPE_STATE_ENFORCE) {
-            success = ksu_enforce(db, args[0]);
+        if (header->subcmd == KERNMON_SEPOLICY_SUBCMD_TYPE_STATE_PERMISSIVE) {
+            success = kernmon_permissive(db, args[0]);
+        } else if (header->subcmd == KERNMON_SEPOLICY_SUBCMD_TYPE_STATE_ENFORCE) {
+            success = kernmon_enforce(db, args[0]);
         } else {
             pr_err("sepol: unknown subcmd: %d\n", header->subcmd);
         }
         return success ? 0 : -EINVAL;
 
-    case KSU_SEPOLICY_CMD_TYPE:
-    case KSU_SEPOLICY_CMD_TYPE_ATTR:
+    case KERNMON_SEPOLICY_CMD_TYPE:
+    case KERNMON_SEPOLICY_CMD_TYPE_ATTR:
         ret = sepol_require_not_all(args[0], "type");
         if (ret < 0) {
             return ret;
@@ -335,10 +335,10 @@ static int apply_one_sepolicy_cmd(struct policydb *db, const struct sepol_data *
             return ret;
         }
 
-        if (header->cmd == KSU_SEPOLICY_CMD_TYPE) {
-            success = ksu_type(db, args[0], args[1]);
+        if (header->cmd == KERNMON_SEPOLICY_CMD_TYPE) {
+            success = kernmon_type(db, args[0], args[1]);
         } else {
-            success = ksu_typeattribute(db, args[0], args[1]);
+            success = kernmon_typeattribute(db, args[0], args[1]);
         }
         if (!success) {
             pr_err("sepol: %d failed.\n", header->cmd);
@@ -346,19 +346,19 @@ static int apply_one_sepolicy_cmd(struct policydb *db, const struct sepol_data *
         }
         return 0;
 
-    case KSU_SEPOLICY_CMD_ATTR:
+    case KERNMON_SEPOLICY_CMD_ATTR:
         ret = sepol_require_not_all(args[0], "attribute");
         if (ret < 0) {
             return ret;
         }
 
-        if (!ksu_attribute(db, args[0])) {
+        if (!kernmon_attribute(db, args[0])) {
             pr_err("sepol: %d failed.\n", header->cmd);
             return -EINVAL;
         }
         return 0;
 
-    case KSU_SEPOLICY_CMD_TYPE_TRANSITION: {
+    case KERNMON_SEPOLICY_CMD_TYPE_TRANSITION: {
         const char *object = ALL;
 
         ret = sepol_require_not_all(args[0], "src");
@@ -380,11 +380,11 @@ static int apply_one_sepolicy_cmd(struct policydb *db, const struct sepol_data *
 
         object = args[4];
 
-        success = ksu_type_transition(db, args[0], args[1], args[2], args[3], object);
+        success = kernmon_type_transition(db, args[0], args[1], args[2], args[3], object);
         return success ? 0 : -EINVAL;
     }
 
-    case KSU_SEPOLICY_CMD_TYPE_CHANGE:
+    case KERNMON_SEPOLICY_CMD_TYPE_CHANGE:
         ret = sepol_require_not_all(args[0], "src");
         if (ret < 0) {
             return ret;
@@ -402,16 +402,16 @@ static int apply_one_sepolicy_cmd(struct policydb *db, const struct sepol_data *
             return ret;
         }
 
-        if (header->subcmd == KSU_SEPOLICY_SUBCMD_TYPE_CHANGE_CHANGE) {
-            success = ksu_type_change(db, args[0], args[1], args[2], args[3]);
-        } else if (header->subcmd == KSU_SEPOLICY_SUBCMD_TYPE_CHANGE_MEMBER) {
-            success = ksu_type_member(db, args[0], args[1], args[2], args[3]);
+        if (header->subcmd == KERNMON_SEPOLICY_SUBCMD_TYPE_CHANGE_CHANGE) {
+            success = kernmon_type_change(db, args[0], args[1], args[2], args[3]);
+        } else if (header->subcmd == KERNMON_SEPOLICY_SUBCMD_TYPE_CHANGE_MEMBER) {
+            success = kernmon_type_member(db, args[0], args[1], args[2], args[3]);
         } else {
             pr_err("sepol: unknown subcmd: %d\n", header->subcmd);
         }
         return success ? 0 : -EINVAL;
 
-    case KSU_SEPOLICY_CMD_GENFSCON:
+    case KERNMON_SEPOLICY_CMD_GENFSCON:
         ret = sepol_require_not_all(args[0], "name");
         if (ret < 0) {
             return ret;
@@ -425,7 +425,7 @@ static int apply_one_sepolicy_cmd(struct policydb *db, const struct sepol_data *
             return ret;
         }
 
-        if (!ksu_genfscon(db, args[0], args[1], args[2])) {
+        if (!kernmon_genfscon(db, args[0], args[1], args[2])) {
             pr_err("sepol: %d failed.\n", header->cmd);
             return -EINVAL;
         }
@@ -451,7 +451,7 @@ int handle_sepolicy(void __user *user_data, u64 data_len)
         return -EINVAL;
     }
 
-    if (data_len > KSU_SEPOLICY_MAX_BATCH_SIZE) {
+    if (data_len > KERNMON_SEPOLICY_MAX_BATCH_SIZE) {
         return -E2BIG;
     }
 
@@ -472,10 +472,10 @@ int handle_sepolicy(void __user *user_data, u64 data_len)
     mutex_lock(&selinux_state.policy_mutex);
 
     old_pol = rcu_dereference_protected(selinux_state.policy, lockdep_is_held(&selinux_state.policy_mutex));
-    pol = ksu_dup_sepolicy(old_pol);
+    pol = kernmon_dup_sepolicy(old_pol);
     if (IS_ERR(pol)) {
         ret = PTR_ERR(pol);
-        pr_err("dup_sepolicy err: %d\n", ret);
+        pr_err("kernmon_dup_sepolicy err: %d\n", ret);
         goto out_unlock;
     }
     db = &pol->policydb;
@@ -488,7 +488,7 @@ int handle_sepolicy(void __user *user_data, u64 data_len)
     cmd_index = 0;
     while (cursor.cur < cursor.end) {
         struct sepol_data header;
-        const char *args[KSU_SEPOLICY_MAX_ARGS] = { 0 };
+        const char *args[KERNMON_SEPOLICY_MAX_ARGS] = { 0 };
         int expected_argc;
         u32 arg_index;
 
@@ -499,7 +499,7 @@ int handle_sepolicy(void __user *user_data, u64 data_len)
         }
 
         expected_argc = sepol_expected_argc(header.cmd);
-        if (expected_argc < 0 || expected_argc > KSU_SEPOLICY_MAX_ARGS) {
+        if (expected_argc < 0 || expected_argc > KERNMON_SEPOLICY_MAX_ARGS) {
             ret = -EINVAL;
             pr_err("sepol: invalid cmd header #%u.\n", cmd_index);
             goto out_drop_new_policy;
@@ -523,19 +523,19 @@ int handle_sepolicy(void __user *user_data, u64 data_len)
     }
 
     pol->latest_granting = old_pol->latest_granting + 1;
-    if (!ksu_advance_original_types(db, &old_pol->policydb, old_pol->latest_granting, pol->latest_granting))
+    if (!kernmon_advance_original_types(db, &old_pol->policydb, old_pol->latest_granting, pol->latest_granting))
         pr_warn("failed to carry original type metadata, use backup lookups\n");
 
     rcu_assign_pointer(selinux_state.policy, pol);
     synchronize_rcu();
-    ksu_destroy_sepolicy(old_pol);
+    kernmon_destroy_sepolicy(old_pol);
 
     reset_avc_cache(pol->latest_granting);
     ret = success_cmd_count;
     goto out_unlock;
 
 out_drop_new_policy:
-    ksu_destroy_sepolicy(pol);
+    kernmon_destroy_sepolicy(pol);
 out_unlock:
     mutex_unlock(&selinux_state.policy_mutex);
 out_free:

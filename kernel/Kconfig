@@ -1,7 +1,7 @@
-menu "KernelSU"
+menu "KernMon"
 
-config KSU
-	tristate "KernelSU function support"
+config KERNMON
+	tristate "KernMon function support"
 	depends on KPROBES && EXT4_FS
 	default y
 	help
@@ -9,35 +9,35 @@ config KSU
 	  Requires CONFIG_KPROBES for kernel hooking support.
 	  Requires CONFIG_EXT4_FS for `ext4_unregister_sysfs`.
 	  To compile as a module, choose M here: the
-	  module will be called kernelsu.
+	  module will be called kernmon.
 
-config KSU_DEBUG
-	bool "KernelSU debug mode"
-	depends on KSU
+config KERNMON_DEBUG
+	bool "KernMon debug mode"
+	depends on KERNMON
 	default n
 	help
-	  Enable KernelSU debug mode.
+	  Enable KernMon debug mode.
 
-config KSU_DISABLE_MANAGER
-	bool "Disable KernelSU manager integration"
-	depends on KSU
+config KERNMON_DISABLE_MANAGER
+	bool "Disable KernMon manager integration"
+	depends on KERNMON
 	default n
 	help
 	  Disable manager APK detection and manager-specific handling.
 	  Root will be used in place of manager-only functionality.
 
-config KSU_DISABLE_POLICY
-	bool "Disable KernelSU policy profiles"
-	depends on KSU
+config KERNMON_DISABLE_POLICY
+	bool "Disable KernMon policy profiles"
+	depends on KERNMON
 	default n
 	help
 	  Disable per-app root/non-root profile customization.
 	  Escalation will always use the default full root profile, and
 	  non-root handling will follow the global umount policy only.
 
-config KSU_X86_PATCH_SYSCALL_DISPATCHER
+config KERNMON_X86_PATCH_SYSCALL_DISPATCHER
 	bool "Dynamically patch x64's hardened syscall dispatcher to support syscall hooks"
-	depends on KSU && X86_64
+	depends on KERNMON && X86_64
 	default n
 	help
 	  Dynamically patch x64's hardened syscall dispatcher to support syscall hooks. This is a

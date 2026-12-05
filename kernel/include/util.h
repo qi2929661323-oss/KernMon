@@ -1,5 +1,5 @@
-#ifndef __KSU_H_UTIL
-#define __KSU_H_UTIL
+#ifndef __KERNMON_H_UTIL
+#define __KERNMON_H_UTIL
 
 #include "linux/fdtable.h" // IWYU pragma: keep
 #include <linux/version.h>
@@ -12,16 +12,17 @@
 #include <linux/uaccess.h>
 
 #include "arch.h"
+#include "avc.h"
 
 #if defined(__aarch64__)
-#define KSU_SYS_PREFIX(name) __arm64_sys_##name
+#define KERNMON_SYS_PREFIX(name) __arm64_sys_##name
 #elif defined(__x86_64__)
-#define KSU_SYS_PREFIX(name) __x64_sys_##name
+#define KERNMON_SYS_PREFIX(name) __x64_sys_##name
 #elif defined(__riscv)
-#define KSU_SYS_PREFIX(name) __riscv_sys_##name
+#define KERNMON_SYS_PREFIX(name) __riscv_sys_##name
 #else // wire up your arch here.
 static_assert(1 == 0, "Unsupported architecture!");
-#define KSU_SYS_PREFIX(name) sys_##name
+#define KERNMON_SYS_PREFIX(name) sys_##name
 #endif
 
 /**
@@ -32,15 +33,15 @@ static_assert(1 == 0, "Unsupported architecture!");
  */
 #define __ksyscall(name, a, b, c, d, e, f)                                                                             \
     ({                                                                                                                 \
-        extern long KSU_SYS_PREFIX(name)(const struct pt_regs *);                                                      \
-        struct pt_regs __ksu_regs = { 0 };                                                                             \
-        PT_REGS_SYSCALL_PARM1(&__ksu_regs) = (unsigned long)(a);                                                       \
-        PT_REGS_PARM2(&__ksu_regs) = (unsigned long)(b);                                                               \
-        PT_REGS_PARM3(&__ksu_regs) = (unsigned long)(c);                                                               \
-        PT_REGS_SYSCALL_PARM4(&__ksu_regs) = (unsigned long)(d);                                                       \
-        PT_REGS_PARM5(&__ksu_regs) = (unsigned long)(e);                                                               \
-        PT_REGS_PARM6(&__ksu_regs) = (unsigned long)(f);                                                               \
-        (long)KSU_SYS_PREFIX(name)(&__ksu_regs);                                                                       \
+        extern long KERNMON_SYS_PREFIX(name)(const struct pt_regs *);                                                      \
+        struct pt_regs __kernmon_regs = { 0 };                                                                             \
+        PT_REGS_SYSCALL_PARM1(&__kernmon_regs) = (unsigned long)(a);                                                       \
+        PT_REGS_PARM2(&__kernmon_regs) = (unsigned long)(b);                                                               \
+        PT_REGS_PARM3(&__kernmon_regs) = (unsigned long)(c);                                                               \
+        PT_REGS_SYSCALL_PARM4(&__kernmon_regs) = (unsigned long)(d);                                                       \
+        PT_REGS_PARM5(&__kernmon_regs) = (unsigned long)(e);                                                               \
+        PT_REGS_PARM6(&__kernmon_regs) = (unsigned long)(f);                                                               \
+        (long)KERNMON_SYS_PREFIX(name)(&__kernmon_regs);                                                                       \
     })
 
 // https://elixir.bootlin.com/musl/v1.2.6/source/src/internal/syscall.h#L45
@@ -67,9 +68,9 @@ static inline void __user *userspace_stack_buffer(const void *d, size_t len)
     return copy_to_user(p, d, len) ? NULL : p;
 }
 
-#define ksu_close_fd(fd) ({ ksyscall(close, fd); })
+#define kernmon_close_fd(fd) ({ ksyscall(close, fd); })
 
-static inline struct file *ksu_filp_open_nonotify(const char *path, int flags)
+static inline struct file *kernmon_filp_open_nonotify(const char *path, int flags)
 {
     struct path p;
     struct file *f;
@@ -88,5 +89,11 @@ static inline struct file *ksu_filp_open_nonotify(const char *path, int flags)
     path_put(&p);
     return f;
 }
+
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 6, 0)
+#define kernmon_avc_has_perm_compat(...) avc_has_perm(__VA_ARGS__)
+#else
+#define kernmon_avc_has_perm_compat(...) avc_has_perm(&selinux_state, __VA_ARGS__)
+#endif
 
 #endif

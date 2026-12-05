@@ -1,6 +1,6 @@
 # Skrip sekali jalan
 
-Skrip sekali jalan (one-shot) adalah ZIP yang **dijalankan sekali** oleh manager KernelSU alih-alih dipasang. Skrip ini dikemas seperti modul, tetapi tidak ada yang tertinggal di perangkat: manager mengekstrak ZIP ke direktori privat, meminta parameter yang dideklarasikannya, menampilkan kode sumber `action.sh`, lalu menjalankannya di shell root. Gunakan untuk tugas seperti membuka pengaturan tersembunyi atau mengekspor log; apa pun yang harus berjalan saat boot atau memodifikasi partisi sistem sebaiknya dibuat sebagai [modul](module.md).
+Skrip sekali jalan (one-shot) adalah ZIP yang **dijalankan sekali** oleh manager KernMon alih-alih dipasang. Skrip ini dikemas seperti modul, tetapi tidak ada yang tertinggal di perangkat: manager mengekstrak ZIP ke direktori privat, meminta parameter yang dideklarasikannya, menampilkan kode sumber `action.sh`, lalu menjalankannya di shell root. Gunakan untuk tugas seperti membuka pengaturan tersembunyi atau mengekspor log; apa pun yang harus berjalan saat boot atau memodifikasi partisi sistem sebaiknya dibuat sebagai [modul](module.md).
 
 ## Struktur paket
 
@@ -33,7 +33,7 @@ Jangan sertakan file khusus modul seperti `post-fs-data.sh`, `service.sh`, `syst
 
 Ada dua cara untuk menjalankan skrip sekali jalan:
 
-- **Dari toko modul**: entri registri [KernelSU Modules](https://modules.kernelsu.org) dengan `kind: script` menampilkan lencana "Script" dan tombol **Run** alih-alih **Pasang**. Unduhan diperiksa terhadap ukuran dan SHA-256 dari registri, dan `module.prop` harus memuat `id` yang terdaftar.
+- **Dari toko modul**: entri registri [KernMon Modules](https://modules.kernmon.org) dengan `kind: script` menampilkan lencana "Script" dan tombol **Run** alih-alih **Pasang**. Unduhan diperiksa terhadap ukuran dan SHA-256 dari registri, dan `module.prop` harus memuat `id` yang terdaftar.
 - **Dari ZIP lokal**: jika Anda memilih satu ZIP dari penyimpanan (atau membukanya dari aplikasi lain) dan `module.prop`-nya memiliki `oneshot=true`, halaman eksekusi akan terbuka alih-alih penginstal. Halaman ini juga menawarkan **Install as module anyway**.
 
 Sebelum menjalankan, manager memeriksa bahwa `module.prop` mendeklarasikan `oneshot` dengan `id` yang valid dan bahwa `action.sh` ada di root ZIP, lalu mengekstrak ZIP. Path absolut, `..`, symlink, dan file khusus ditolak, dan isi yang diekstrak dibatasi hingga 64 MiB dan 4096 entri.
@@ -41,7 +41,7 @@ Sebelum menjalankan, manager memeriksa bahwa `module.prop` mendeklarasikan `ones
 Halaman eksekusi menampilkan formulir parameter, kode sumber `action.sh`, dan eksekusi terakhir di perangkat ini. Setelah konfirmasi, manager menjalankan skrip di shell root baru dalam namespace mount global, seperti tombol Action pada modul:
 
 ```sh
-cd <dir> && <env> /data/adb/ksu/bin/busybox sh ./action.sh </dev/null
+cd <dir> && <env> /data/adb/kernmon/bin/busybox sh ./action.sh </dev/null
 ```
 
 Output ditampilkan seperti output Action dan dapat disimpan. Direktori hasil ekstraksi dihapus setelahnya. Manager hanya mengingat eksekusi terakhir (versi dan kode keluar); tidak ada status terpasang dan tidak ada pemeriksaan pembaruan.
@@ -51,14 +51,14 @@ Output ditampilkan seperti output Action dan dapat disimpan. Direktori hasil eks
 | Variabel | Nilai |
 | --- | --- |
 | `ASH_STANDALONE` | `1` |
-| `KSU` | `true` |
-| `KSU_VER`, `KSU_VER_CODE`, `KSU_KERNEL_VER_CODE` | Versi KernelSU, sama seperti untuk modul |
-| `KSU_LATE_LOAD` | `1` hanya dalam [mode late-load](module.md#late-load-mode) |
-| `KSU_MODULE` | ID skrip |
-| `KSU_ONESHOT` | `1`, untuk membedakan eksekusi sekali jalan dari tombol Action modul yang terpasang |
+| `KernMon` | `true` |
+| `KERNMON_VER`, `KERNMON_VER_CODE`, `KERNMON_KERNEL_VER_CODE` | Versi KernMon, sama seperti untuk modul |
+| `KERNMON_LATE_LOAD` | `1` hanya dalam [mode late-load](module.md#late-load-mode) |
+| `KERNMON_MODULE` | ID skrip |
+| `KERNMON_ONESHOT` | `1`, untuk membedakan eksekusi sekali jalan dari tombol Action modul yang terpasang |
 | `MODPATH` | direktori ekstraksi; baca file data Anda dari sini |
-| `PATH` | `$PATH:/data/adb/ksu/bin` |
-| `KSU_PARAM_<KEY>` | satu untuk setiap parameter, lihat [`params.json`](#params-json) |
+| `PATH` | `$PATH:/data/adb/kernmon/bin` |
+| `KERNMON_PARAM_<KEY>` | satu untuk setiap parameter, lihat [`params.json`](#params-json) |
 
 Stdin adalah `/dev/null`, sehingga skrip tidak dapat membaca input secara interaktif; deklarasikan parameter sebagai gantinya.
 
@@ -72,7 +72,7 @@ Stdin adalah `/dev/null`, sehingga skrip tidak dapat membaca input secara intera
 
 ## `params.json` {#params-json}
 
-`params.json` bersifat opsional. File ini berada di root ZIP, berupa JSON UTF-8, dan berukuran maksimal 64 KiB. Manager membuat formulir darinya dan meneruskan setiap nilai ke `action.sh` sebagai `KSU_PARAM_<KEY>`.
+`params.json` bersifat opsional. File ini berada di root ZIP, berupa JSON UTF-8, dan berukuran maksimal 64 KiB. Manager membuat formulir darinya dan meneruskan setiap nilai ke `action.sh` sebagai `KERNMON_PARAM_<KEY>`.
 
 ```json
 {
@@ -98,7 +98,7 @@ Stdin adalah `/dev/null`, sehingga skrip tidak dapat membaca input secara intera
 | --- | --- |
 | `schemaVersion` | Harus `1`. |
 | `params` | Hingga 16 parameter. |
-| `key` | `^[A-Z][A-Z0-9_]{0,31}$`, unik. Nilainya diterima skrip sebagai `KSU_PARAM_<key>`. |
+| `key` | `^[A-Z][A-Z0-9_]{0,31}$`, unik. Nilainya diterima skrip sebagai `KERNMON_PARAM_<key>`. |
 | `type` | `bool`, `enum`, `string` atau `int`. |
 | `label` | Wajib, 1–200 karakter. Label ditampilkan sesuai yang ditulis (satu bahasa). |
 | `description` | Opsional, aturan sama seperti `label`. |
@@ -130,8 +130,8 @@ if [ "$(getprop ro.miui.ui.version.name)" = "" ]; then
   exit 2
 fi
 
-echo "Mode: ${KSU_PARAM_MODE:-a}"
-if [ "$KSU_PARAM_ENABLE_FASTBOOT" = "true" ]; then
+echo "Mode: ${KERNMON_PARAM_MODE:-a}"
+if [ "$KERNMON_PARAM_ENABLE_FASTBOOT" = "true" ]; then
   sh "$MODPATH/fastboot.sh" || exit 1
 fi
 echo "Done"
@@ -139,13 +139,13 @@ echo "Done"
 
 ## Kompatibilitas dengan manager lama
 
-Manager yang tidak mendukung skrip sekali jalan akan memasang ZIP sebagai modul biasa yang tombol Action-nya menjalankan `action.sh`. Pastikan `action.sh` tetap berfungsi dalam kasus tersebut: di sana `KSU_ONESHOT`, `MODPATH` dan `KSU_PARAM_*` tidak diatur dan direktori kerjanya adalah direktori modul. Gunakan nilai default sebagai cadangan, seperti pada contoh di atas:
+Manager yang tidak mendukung skrip sekali jalan akan memasang ZIP sebagai modul biasa yang tombol Action-nya menjalankan `action.sh`. Pastikan `action.sh` tetap berfungsi dalam kasus tersebut: di sana `KERNMON_ONESHOT`, `MODPATH` dan `KERNMON_PARAM_*` tidak diatur dan direktori kerjanya adalah direktori modul. Gunakan nilai default sebagai cadangan, seperti pada contoh di atas:
 
 ```sh
 MODPATH=${MODPATH:-${0%/*}}
-MODE=${KSU_PARAM_MODE:-a}
+MODE=${KERNMON_PARAM_MODE:-a}
 ```
 
 ## Publikasi
 
-Untuk memublikasikan skrip sekali jalan di [KernelSU Modules](https://modules.kernelsu.org), atur `kind: script` di `module.yaml`. Lihat [Script entries](https://github.com/KernelSU-Modules/tools/blob/main/docs/developers/module-yaml.md#script-entries-kind-script) untuk aturan registri.
+Untuk memublikasikan skrip sekali jalan di [KernMon Modules](https://modules.kernmon.org), atur `kind: script` di `module.yaml`. Lihat [Script entries](https://github.com/KernMon-Modules/tools/blob/main/docs/developers/module-yaml.md#script-entries-kind-script) untuk aturan registri.

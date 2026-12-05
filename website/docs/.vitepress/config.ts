@@ -21,9 +21,9 @@ const llmsTxtTemplate = `# {title}
 ## Official links
 
 - Website: ${SITE_URL}
-- Source code: https://github.com/tiann/KernelSU
-- Downloads (manager APK, LKM and GKI images): https://github.com/tiann/KernelSU/releases
-- Telegram: https://t.me/KernelSU
+- Source code: https://github.com/your-org/KernMon
+- Downloads (manager APK, LKM and GKI images): https://github.com/your-org/KernMon/releases
+- Telegram: https://t.me/your_channel
 
 ## Table of Contents
 
@@ -31,7 +31,7 @@ const llmsTxtTemplate = `# {title}
 `
 
 export default defineConfig( {
-    title: 'KernelSU',
+    title: 'KernMon',
     locales: locales.locales,
     transformPageData,
     vite: {
@@ -47,11 +47,11 @@ export default defineConfig( {
                 },
                 customLLMsTxtTemplate: llmsTxtTemplate,
                 customTemplateVariables: {
-                    title: 'KernelSU',
-                    description: 'KernelSU is an open-source, kernel-based root solution for Android GKI devices.',
-                    details: 'KernelSU runs inside the Linux kernel and grants root access to permitted apps directly from kernel space. ' +
-                        'It consists of a kernel module (loaded as an LKM or built into a GKI kernel), the userspace daemon `ksud`, and the KernelSU manager app. ' +
-                        'Most Magisk modules work on KernelSU; modules that modify `/system` require a metamodule such as meta-overlayfs.',
+                    title: 'KernMon',
+                    description: 'KernMon is an open-source, kernel-based root solution for Android GKI devices.',
+                    details: 'KernMon runs inside the Linux kernel and grants root access to permitted apps directly from kernel space. ' +
+                        'It consists of a kernel module (loaded as an LKM or built into a GKI kernel), the userspace daemon `kernmond`, and the KernMon manager app. ' +
+                        'Most Magisk modules work on KernMon; modules that modify `/system` require a metamodule such as meta-overlayfs.',
                 },
             }),
         ],
@@ -64,7 +64,7 @@ export default defineConfig( {
         }],
     ],
     sitemap: {
-        hostname: 'https://kernelsu.org'
+        hostname: 'https://kernmon.example'
     },
     buildEnd: async (config: SiteConfig) => {
         const templateDir = resolve(config.outDir, 'templates');

@@ -13,13 +13,13 @@
 
 static u32 inode_blob_offset __ro_after_init;
 
-int __init ksu_selinux_inode_init(void)
+int __init kernmon_selinux_inode_init(void)
 {
-    struct ksu_btf_field blob_field;
+    struct kernmon_btf_field blob_field;
     s32 blob_offset;
     int ret;
 
-    ret = ksu_btf_field("lsm_blob_sizes", "lbs_inode", BTF_KIND_INT, sizeof(int), &blob_field);
+    ret = kernmon_btf_field("lsm_blob_sizes", "lbs_inode", BTF_KIND_INT, sizeof(int), &blob_field);
     if (ret)
         goto fail;
     ret = copy_from_kernel_nofault(&blob_offset, (const char *)&selinux_blob_sizes + blob_field.offset,
@@ -43,13 +43,13 @@ fail:
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 13, 0)
 static u32 superblock_blob_offset;
 
-int ksu_selinux_superblock_init(void)
+int kernmon_selinux_superblock_init(void)
 {
-    struct ksu_btf_field field;
+    struct kernmon_btf_field field;
     s32 offset;
     int ret;
 
-    ret = ksu_btf_field("lsm_blob_sizes", "lbs_superblock", BTF_KIND_INT, sizeof(int), &field);
+    ret = kernmon_btf_field("lsm_blob_sizes", "lbs_superblock", BTF_KIND_INT, sizeof(int), &field);
     if (ret)
         return ret;
     ret = copy_from_kernel_nofault(&offset, (const char *)&selinux_blob_sizes + field.offset, sizeof(offset));
@@ -63,7 +63,7 @@ int ksu_selinux_superblock_init(void)
 #endif
 #endif
 
-struct inode_security_struct *ksu_selinux_inode(const struct inode *inode)
+struct inode_security_struct *kernmon_selinux_inode(const struct inode *inode)
 {
 #if defined(MODULE) && defined(CONFIG_DEBUG_INFO_BTF)
     struct inode_security_struct *security;
@@ -81,7 +81,7 @@ struct inode_security_struct *ksu_selinux_inode(const struct inode *inode)
 #endif
 }
 
-struct superblock_security_struct *ksu_selinux_superblock(const struct super_block *sb)
+struct superblock_security_struct *kernmon_selinux_superblock(const struct super_block *sb)
 {
 #if LINUX_VERSION_CODE < KERNEL_VERSION(5, 13, 0)
     return sb->s_security;

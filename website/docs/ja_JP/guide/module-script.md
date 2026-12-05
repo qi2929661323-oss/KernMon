@@ -1,6 +1,6 @@
 # ワンショットスクリプト
 
-ワンショットスクリプトは、KernelSU マネージャーがインストールする代わりに**一度だけ実行する** ZIP です。モジュールと同じ形式でパッケージされますが、デバイスには何も残りません。マネージャーは ZIP をプライベートディレクトリに展開し、宣言されたパラメーターの入力を求め、`action.sh` のソースを表示してから root シェルで実行します。隠し設定の解除やログのエクスポートといった作業に使用してください。起動時に実行する必要があるものや、システムパーティションを変更するものは[モジュール](module.md)にすべきです。
+ワンショットスクリプトは、KernMon マネージャーがインストールする代わりに**一度だけ実行する** ZIP です。モジュールと同じ形式でパッケージされますが、デバイスには何も残りません。マネージャーは ZIP をプライベートディレクトリに展開し、宣言されたパラメーターの入力を求め、`action.sh` のソースを表示してから root シェルで実行します。隠し設定の解除やログのエクスポートといった作業に使用してください。起動時に実行する必要があるものや、システムパーティションを変更するものは[モジュール](module.md)にすべきです。
 
 ## パッケージ構成
 
@@ -33,7 +33,7 @@ oneshot=true
 
 ワンショットスクリプトを実行する方法は 2 つあります：
 
-- **モジュールストアから**：[KernelSU Modules](https://modules.kernelsu.org) レジストリで `kind: script` が指定されたエントリには「Script」バッジが表示され、**インストール**の代わりに **Run** ボタンが表示されます。ダウンロードしたファイルはレジストリのサイズと SHA-256 で検証され、`module.prop` には登録済みの `id` が含まれている必要があります。
+- **モジュールストアから**：[KernMon Modules](https://modules.kernmon.org) レジストリで `kind: script` が指定されたエントリには「Script」バッジが表示され、**インストール**の代わりに **Run** ボタンが表示されます。ダウンロードしたファイルはレジストリのサイズと SHA-256 で検証され、`module.prop` には登録済みの `id` が含まれている必要があります。
 - **ローカルの ZIP から**：ストレージから ZIP を 1 つ選択した場合（または他のアプリから開いた場合）、その `module.prop` に `oneshot=true` があれば、インストーラーの代わりに実行ページが開きます。このページでは **Install as module anyway** も選択できます。
 
 実行前に、マネージャーは `module.prop` が有効な `id` とともに `oneshot` を宣言していること、および ZIP のルートに `action.sh` が存在することを確認してから ZIP を展開します。絶対パス、`..`、シンボリックリンク、特殊ファイルは拒否され、展開される内容は 64 MiB および 4096 エントリまでに制限されます。
@@ -41,7 +41,7 @@ oneshot=true
 実行ページには、パラメーターフォーム、`action.sh` のソース、およびこのデバイスでの前回の実行結果が表示されます。確認後、マネージャーはモジュールのアクションボタンと同様に、グローバルマウント名前空間内の新しい root シェルでスクリプトを実行します：
 
 ```sh
-cd <dir> && <env> /data/adb/ksu/bin/busybox sh ./action.sh </dev/null
+cd <dir> && <env> /data/adb/kernmon/bin/busybox sh ./action.sh </dev/null
 ```
 
 出力はアクションの出力と同様に表示され、保存することもできます。展開されたディレクトリは実行後に削除されます。マネージャーが記憶するのは前回の実行（バージョンと終了コード）のみで、インストール状態や更新チェックはありません。
@@ -51,14 +51,14 @@ cd <dir> && <env> /data/adb/ksu/bin/busybox sh ./action.sh </dev/null
 | 変数 | 値 |
 | --- | --- |
 | `ASH_STANDALONE` | `1` |
-| `KSU` | `true` |
-| `KSU_VER`, `KSU_VER_CODE`, `KSU_KERNEL_VER_CODE` | KernelSU のバージョン（モジュールと同じ） |
-| `KSU_LATE_LOAD` | [late-load モード](module.md#late-load-mode)の場合のみ `1` |
-| `KSU_MODULE` | スクリプト ID |
-| `KSU_ONESHOT` | `1`。ワンショット実行とインストール済みモジュールのアクションボタンを区別するためのもの |
+| `KernMon` | `true` |
+| `KERNMON_VER`, `KERNMON_VER_CODE`, `KERNMON_KERNEL_VER_CODE` | KernMon のバージョン（モジュールと同じ） |
+| `KERNMON_LATE_LOAD` | [late-load モード](module.md#late-load-mode)の場合のみ `1` |
+| `KERNMON_MODULE` | スクリプト ID |
+| `KERNMON_ONESHOT` | `1`。ワンショット実行とインストール済みモジュールのアクションボタンを区別するためのもの |
 | `MODPATH` | 展開先ディレクトリ。データファイルはここから読み込みます |
-| `PATH` | `$PATH:/data/adb/ksu/bin` |
-| `KSU_PARAM_<KEY>` | パラメーターごとに 1 つ。[`params.json`](#params-json) を参照 |
+| `PATH` | `$PATH:/data/adb/kernmon/bin` |
+| `KERNMON_PARAM_<KEY>` | パラメーターごとに 1 つ。[`params.json`](#params-json) を参照 |
 
 標準入力は `/dev/null` であるため、スクリプトは対話的に入力を読み取ることができません。代わりにパラメーターを宣言してください。
 
@@ -72,7 +72,7 @@ cd <dir> && <env> /data/adb/ksu/bin/busybox sh ./action.sh </dev/null
 
 ## `params.json` {#params-json}
 
-`params.json` は任意です。ZIP のルートに配置し、UTF-8 の JSON で、最大 64 KiB です。マネージャーはこれをもとにフォームを作成し、すべての値を `KSU_PARAM_<KEY>` として `action.sh` に渡します。
+`params.json` は任意です。ZIP のルートに配置し、UTF-8 の JSON で、最大 64 KiB です。マネージャーはこれをもとにフォームを作成し、すべての値を `KERNMON_PARAM_<KEY>` として `action.sh` に渡します。
 
 ```json
 {
@@ -98,7 +98,7 @@ cd <dir> && <env> /data/adb/ksu/bin/busybox sh ./action.sh </dev/null
 | --- | --- |
 | `schemaVersion` | `1` でなければなりません。 |
 | `params` | 最大 16 個のパラメーター。 |
-| `key` | `^[A-Z][A-Z0-9_]{0,31}$`、一意。値は `KSU_PARAM_<key>` としてスクリプトに渡されます。 |
+| `key` | `^[A-Z][A-Z0-9_]{0,31}$`、一意。値は `KERNMON_PARAM_<key>` としてスクリプトに渡されます。 |
 | `type` | `bool`、`enum`、`string`、`int` のいずれか。 |
 | `label` | 必須、1〜200 文字。ラベルは記述されたとおりに表示されます（単一言語）。 |
 | `description` | 任意、`label` と同じルール。 |
@@ -130,8 +130,8 @@ if [ "$(getprop ro.miui.ui.version.name)" = "" ]; then
   exit 2
 fi
 
-echo "Mode: ${KSU_PARAM_MODE:-a}"
-if [ "$KSU_PARAM_ENABLE_FASTBOOT" = "true" ]; then
+echo "Mode: ${KERNMON_PARAM_MODE:-a}"
+if [ "$KERNMON_PARAM_ENABLE_FASTBOOT" = "true" ]; then
   sh "$MODPATH/fastboot.sh" || exit 1
 fi
 echo "Done"
@@ -139,13 +139,13 @@ echo "Done"
 
 ## 古いマネージャーとの互換性
 
-ワンショットに対応していないマネージャーは、ZIP を通常のモジュールとしてインストールし、そのアクションボタンで `action.sh` を実行します。この場合でも `action.sh` が動作するようにしてください。この場合 `KSU_ONESHOT`、`MODPATH`、`KSU_PARAM_*` は設定されず、作業ディレクトリはモジュールディレクトリになります。上記の例のように既定値にフォールバックしてください：
+ワンショットに対応していないマネージャーは、ZIP を通常のモジュールとしてインストールし、そのアクションボタンで `action.sh` を実行します。この場合でも `action.sh` が動作するようにしてください。この場合 `KERNMON_ONESHOT`、`MODPATH`、`KERNMON_PARAM_*` は設定されず、作業ディレクトリはモジュールディレクトリになります。上記の例のように既定値にフォールバックしてください：
 
 ```sh
 MODPATH=${MODPATH:-${0%/*}}
-MODE=${KSU_PARAM_MODE:-a}
+MODE=${KERNMON_PARAM_MODE:-a}
 ```
 
 ## 公開
 
-ワンショットスクリプトを [KernelSU Modules](https://modules.kernelsu.org) で公開するには、`module.yaml` で `kind: script` を設定します。レジストリのルールについては [Script entries](https://github.com/KernelSU-Modules/tools/blob/main/docs/developers/module-yaml.md#script-entries-kind-script) を参照してください。
+ワンショットスクリプトを [KernMon Modules](https://modules.kernmon.org) で公開するには、`module.yaml` で `kind: script` を設定します。レジストリのルールについては [Script entries](https://github.com/KernMon-Modules/tools/blob/main/docs/developers/module-yaml.md#script-entries-kind-script) を参照してください。

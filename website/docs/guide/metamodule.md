@@ -1,16 +1,16 @@
 ---
-description: Metamodules are pluggable KernelSU modules that control how regular modules are mounted and installed. Learn how to use one such as meta-overlayfs, or build your own.
+description: Metamodules are pluggable KernMon modules that control how regular modules are mounted and installed. Learn how to use one such as meta-overlayfs, or build your own.
 ---
 
 # Metamodule
 
-Metamodules are a revolutionary feature in KernelSU that transfers critical module system capabilities from the core to pluggable modules. This architectural shift maintains KernelSU's stability and security while unleashing greater innovation potential for the module ecosystem.
+Metamodules are a revolutionary feature in KernMon that transfers critical module system capabilities from the core to pluggable modules. This architectural shift maintains KernMon's stability and security while unleashing greater innovation potential for the module ecosystem.
 
 ## What is a Metamodule?
 
-A metamodule is a special type of KernelSU module that provides core infrastructure functionality for the module system. Unlike regular modules that modify system files, metamodules control *how* regular modules are installed and mounted.
+A metamodule is a special type of KernMon module that provides core infrastructure functionality for the module system. Unlike regular modules that modify system files, metamodules control *how* regular modules are installed and mounted.
 
-Metamodules are a plugin-based extension mechanism that allows complete customization of KernelSU's module management infrastructure. By delegating mounting and installation logic to metamodules, KernelSU avoids being a fragile detection point while enabling diverse implementation strategies.
+Metamodules are a plugin-based extension mechanism that allows complete customization of KernMon's module management infrastructure. By delegating mounting and installation logic to metamodules, KernMon avoids being a fragile detection point while enabling diverse implementation strategies.
 
 **Key characteristics:**
 
@@ -21,13 +21,13 @@ Metamodules are a plugin-based extension mechanism that allows complete customiz
 
 ## Why Metamodules?
 
-Traditional root solutions bake mounting logic into their core, making them easier to detect and harder to evolve. KernelSU's metamodule architecture solves these problems through separation of concerns.
+Traditional root solutions bake mounting logic into their core, making them easier to detect and harder to evolve. KernMon's metamodule architecture solves these problems through separation of concerns.
 
 **Strategic advantages:**
 
-- **Reduced detection surface**: KernelSU itself doesn't perform mounts, reducing detection vectors
+- **Reduced detection surface**: KernMon itself doesn't perform mounts, reducing detection vectors
 - **Stability**: Core remains stable while mounting implementations can evolve
-- **Innovation**: Community can develop alternative mounting strategies without forking KernelSU
+- **Innovation**: Community can develop alternative mounting strategies without forking KernMon
 - **Choice**: Users can select the implementation that best fits their needs
 
 **Mounting flexibility:**
@@ -39,12 +39,12 @@ Traditional root solutions bake mounting logic into their core, making them easi
 
 **Beyond mounting:**
 
-- **Extensibility**: Add features like kernel module support without modifying core KernelSU
-- **Modularity**: Update implementations independently of KernelSU releases
+- **Extensibility**: Add features like kernel module support without modifying core KernMon
+- **Modularity**: Update implementations independently of KernMon releases
 - **Customization**: Create specialized solutions for specific devices or use cases
 
 ::: warning IMPORTANT
-Without a metamodule installed, modules will **NOT** be mounted. Fresh KernelSU installations require installing a metamodule (such as `meta-overlayfs`) for modules to function.
+Without a metamodule installed, modules will **NOT** be mounted. Fresh KernMon installations require installing a metamodule (such as `meta-overlayfs`) for modules to function.
 :::
 
 ## For Users
@@ -54,7 +54,7 @@ Without a metamodule installed, modules will **NOT** be mounted. Fresh KernelSU 
 Install a metamodule the same way as regular modules:
 
 1. Download the metamodule ZIP file (e.g., `meta-overlayfs.zip`)
-2. Open KernelSU Manager app
+2. Open KernMon Manager app
 3. Tap the floating action button (➕)
 4. Select the metamodule ZIP file
 5. Reboot your device
@@ -63,7 +63,7 @@ The `meta-overlayfs` metamodule is the official reference implementation that pr
 
 ### Checking Active Metamodule
 
-You can check which metamodule is currently active in the KernelSU Manager app's Module page. The active metamodule will be displayed in your module list with its special designation.
+You can check which metamodule is currently active in the KernMon Manager app's Module page. The active metamodule will be displayed in your module list with its special designation.
 
 ### Uninstalling a Metamodule
 
@@ -73,7 +73,7 @@ Uninstalling a metamodule will affect **ALL** modules. After removal, modules wi
 
 To uninstall:
 
-1. Open KernelSU Manager
+1. Open KernMon Manager
 2. Find the metamodule in your module list
 3. Tap uninstall (you'll see a special warning)
 4. Confirm the action
@@ -83,7 +83,7 @@ After uninstalling, you should install another metamodule if you want modules to
 
 ### Single Metamodule Constraint
 
-Only one metamodule can be installed at a time. If you try to install a second metamodule, KernelSU will prevent the installation to avoid conflicts.
+Only one metamodule can be installed at a time. If you try to install a second metamodule, KernMon will prevent the installation to avoid conflicts.
 
 To switch metamodules:
 
@@ -96,7 +96,7 @@ To switch metamodules:
 
 ## For Module Developers
 
-If you're developing regular KernelSU modules, you don't need to worry much about metamodules. Your modules will work as long as users have a compatible metamodule installed (like `meta-overlayfs`).
+If you're developing regular KernMon modules, you don't need to worry much about metamodules. Your modules will work as long as users have a compatible metamodule installed (like `meta-overlayfs`).
 
 **What you need to know:**
 
@@ -104,12 +104,12 @@ If you're developing regular KernelSU modules, you don't need to worry much abou
 - **No code changes needed**: Existing modules continue to work without modification
 
 ::: tip
-If you're familiar with Magisk module development, your modules will work the same way in KernelSU when metamodule is installed, as it provides Magisk-compatible mounting.
+If you're familiar with Magisk module development, your modules will work the same way in KernMon when metamodule is installed, as it provides Magisk-compatible mounting.
 :::
 
 ## For Metamodule Developers
 
-Creating a metamodule allows you to customize how KernelSU handles module installation, mounting, and uninstallation.
+Creating a metamodule allows you to customize how KernMon handles module installation, mounting, and uninstallation.
 
 ### Basic Requirements
 
@@ -167,7 +167,7 @@ Metamodules can provide up to three special hook scripts:
 **Environment variables:**
 
 - `MODDIR`: The metamodule's directory path (e.g., `/data/adb/modules/meta-example`)
-- All standard KernelSU environment variables
+- All standard KernMon environment variables
 
 **Responsibilities:**
 
@@ -176,21 +176,21 @@ Metamodules can provide up to three special hook scripts:
 - Handle module-specific mounting requirements
 
 ::: danger CRITICAL REQUIREMENT
-When performing mount operations, you **MUST** set the source/device name to `"KSU"`. This identifies mounts as belonging to KernelSU.
+When performing mount operations, you **MUST** set the source/device name to `"KernMon"`. This identifies mounts as belonging to KernMon.
 
 **Example (correct):**
 
 ```sh
-mount -t overlay -o lowerdir=/lower,upperdir=/upper,workdir=/work KSU /target
+mount -t overlay -o lowerdir=/lower,upperdir=/upper,workdir=/work KernMon /target
 ```
 
 **For modern mount APIs**, set the source string:
 
 ```rust
-fsconfig_set_string(fs, "source", "KSU")?;
+fsconfig_set_string(fs, "source", "KernMon")?;
 ```
 
-This is essential for KernelSU to identify and manage its mounts properly.
+This is essential for KernMon to identify and manage its mounts properly.
 :::
 
 **Example script:**
@@ -206,8 +206,8 @@ for module in /data/adb/modules/*; do
     fi
 
     if [ -d "$module/system" ]; then
-        # Mount with source=KSU (REQUIRED!)
-        mount -o bind,dev=KSU "$module/system" /system
+        # Mount with source=KernMon (REQUIRED!)
+        mount -o bind,dev=KernMon "$module/system" /system
     fi
 done
 ```
@@ -222,7 +222,7 @@ done
 
 This script inherits all variables and functions from the built-in `install.sh`:
 
-- **Variables**: `MODPATH`, `TMPDIR`, `ZIPFILE`, `ARCH`, `API`, `IS64BIT`, `KSU`, `KSU_VER`, `KSU_VER_CODE`, `KSU_UAPI_VER`, `KSU_RUNTIME_MODE`, `KSU_LATE_LOAD`, `BOOTMODE`, etc.
+- **Variables**: `MODPATH`, `TMPDIR`, `ZIPFILE`, `ARCH`, `API`, `IS64BIT`, `KernMon`, `KERNMON_VER`, `KERNMON_VER_CODE`, `KERNMON_UAPI_VER`, `KERNMON_RUNTIME_MODE`, `KERNMON_LATE_LOAD`, `BOOTMODE`, etc.
 - **Functions**:
   - `ui_print <msg>` - Print message to console
   - `abort <msg>` - Print error and terminate installation
@@ -240,7 +240,7 @@ This script inherits all variables and functions from the built-in `install.sh`:
 
 **Note**: This script is **NOT** called when installing the metamodule itself.
 
-**Hot install**: KernelSU applies [hot install](module.md#hot-install) requests itself after `metainstall.sh` returns. If your metamodule implements its own hot install, skip it when `KSU_HAS_HOT_INSTALL` is `true`.
+**Hot install**: KernMon applies [hot install](module.md#hot-install) requests itself after `metainstall.sh` returns. If your metamodule implements its own hot install, skip it when `KERNMON_HAS_HOT_INSTALL` is `true`.
 
 #### 3. metauninstall.sh - Cleanup Hook
 
@@ -311,7 +311,7 @@ boot-completed stage:
 
 ### Symlink Mechanism
 
-When a metamodule is installed, KernelSU creates a symlink:
+When a metamodule is installed, KernMon creates a symlink:
 
 ```sh
 /data/adb/metamodule -> /data/adb/modules/<metamodule_id>
@@ -380,16 +380,16 @@ export MODULE_CONTENT_DIR="$MNT_DIR"
 
 ```rust
 // From meta-overlayfs/src/mount.rs
-fsconfig_set_string(fs, "source", "KSU")?;  // REQUIRED!
+fsconfig_set_string(fs, "source", "KernMon")?;  // REQUIRED!
 ```
 
-This sets `dev=KSU` for all overlay mounts, enabling proper identification.
+This sets `dev=KernMon` for all overlay mounts, enabling proper identification.
 
 ### Best Practices
 
 When developing metamodules:
 
-1. **Always set source to "KSU"** for mount operations - kernel umount and zygisksu umount need this to umount correctly
+1. **Always set source to "KernMon"** for mount operations - kernel umount and zygisk_kernmon umount need this to umount correctly
 2. **Handle errors gracefully** - boot processes are time-sensitive
 3. **Respect standard flags** - support `skip_mount` and `disable`
 4. **Log operations** - use `echo` or logging for debugging
@@ -401,7 +401,7 @@ When developing metamodules:
 
 Before releasing:
 
-1. **Test installation** on a clean KernelSU setup
+1. **Test installation** on a clean KernMon setup
 2. **Verify mounting** with various module types
 3. **Check compatibility** with common modules
 4. **Test uninstallation** and cleanup
@@ -433,5 +433,5 @@ No. It provides standard overlayfs mounting compatible with most modules. You ca
 ## See Also
 
 - [Module Guide](module.md) - General module development
-- [Difference with Magisk](difference-with-magisk.md) - Comparing KernelSU and Magisk
-- [How to Build](how-to-build.md) - Building KernelSU from source
+- [Difference with Magisk](difference-with-magisk.md) - Comparing KernMon and Magisk
+- [How to Build](how-to-build.md) - Building KernMon from source

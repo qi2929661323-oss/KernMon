@@ -1,4 +1,4 @@
-name: Build KernelSU Kernel Module
+name: Build KernMon Kernel Module
 
 on:
   workflow_call:
@@ -27,14 +27,9 @@ on:
         required: false
         default: ''
         type: string
-      no_selinux_hide:
-        description: 'build without selinux_hide (for kernels that do not export SELinux internals)'
-        required: false
-        default: '0'
-        type: string
 
 jobs:
-  build-kernelsu-ko:
+  build-kernmon-ko:
     name: Build kernmon.ko for ${{ inputs.kmi }}
     runs-on: ubuntu-latest
     container:
@@ -51,7 +46,7 @@ jobs:
         EXPECTED_SIZE: ${{ inputs.expected_size }}
         EXPECTED_HASH: ${{ inputs.expected_hash }}
       run: |
-        git config --global --add safe.directory /__w/KernelSU/KernelSU
+        git config --global --add safe.directory /__w/KernMon/KernMon
 
         cd kernel
 
@@ -59,21 +54,18 @@ jobs:
 
         EXTRA_ARGS=""
         if [ -n "$PACKAGE_NAME" ]; then
-          EXTRA_ARGS="$EXTRA_ARGS KSU_PACKAGE_NAME=$PACKAGE_NAME"
+          EXTRA_ARGS="$EXTRA_ARGS KERNMON_PACKAGE_NAME=$PACKAGE_NAME"
         fi
         if [ -n "$EXPECTED_SIZE" ]; then
-          EXTRA_ARGS="$EXTRA_ARGS KSU_EXPECTED_SIZE=$EXPECTED_SIZE"
+          EXTRA_ARGS="$EXTRA_ARGS KERNMON_EXPECTED_SIZE=$EXPECTED_SIZE"
         fi
         if [ -n "$EXPECTED_HASH" ]; then
-          EXTRA_ARGS="$EXTRA_ARGS KSU_EXPECTED_HASH=$EXPECTED_HASH"
+          EXTRA_ARGS="$EXTRA_ARGS KERNMON_EXPECTED_HASH=$EXPECTED_HASH"
         fi
         if [ "${{ github.event_name }}" = "pull_request" ]; then
-          EXTRA_ARGS="$EXTRA_ARGS KSU_IS_PR_BUILD=1"
+          EXTRA_ARGS="$EXTRA_ARGS KERNMON_IS_PR_BUILD=1"
         fi
-        if [ "${{ inputs.no_selinux_hide }}" = "1" ]; then
-          EXTRA_ARGS="$EXTRA_ARGS KSU_NO_SELINUX_HIDE=1"
-        fi
-        CONFIG_KSU=m CC=clang make $EXTRA_ARGS
+        CONFIG_KERNMON=m CC=clang make $EXTRA_ARGS
         
         echo "=== Build completed ==="
 
@@ -139,27 +131,24 @@ jobs:
 
         EXTRA_ARGS=""
         if [ -n "$PACKAGE_NAME" ]; then
-          EXTRA_ARGS="$EXTRA_ARGS KSU_PACKAGE_NAME=$PACKAGE_NAME"
+          EXTRA_ARGS="$EXTRA_ARGS KERNMON_PACKAGE_NAME=$PACKAGE_NAME"
         fi
         if [ -n "$EXPECTED_SIZE" ]; then
-          EXTRA_ARGS="$EXTRA_ARGS KSU_EXPECTED_SIZE=$EXPECTED_SIZE"
+          EXTRA_ARGS="$EXTRA_ARGS KERNMON_EXPECTED_SIZE=$EXPECTED_SIZE"
         fi
         if [ -n "$EXPECTED_HASH" ]; then
-          EXTRA_ARGS="$EXTRA_ARGS KSU_EXPECTED_HASH=$EXPECTED_HASH"
+          EXTRA_ARGS="$EXTRA_ARGS KERNMON_EXPECTED_HASH=$EXPECTED_HASH"
         fi
         if [ "${{ github.event_name }}" = "pull_request" ]; then
-          EXTRA_ARGS="$EXTRA_ARGS KSU_IS_PR_BUILD=1"
-        fi
-        if [ "${{ inputs.no_selinux_hide }}" = "1" ]; then
-          EXTRA_ARGS="$EXTRA_ARGS KSU_NO_SELINUX_HIDE=1"
+          EXTRA_ARGS="$EXTRA_ARGS KERNMON_IS_PR_BUILD=1"
         fi
         
         MDIR=$(realpath .)
 
         if [ "$kmi" == "android17-6.18" ]; then
-          make -C $KDIR M=$MDIR MO=$MDIR compile_commands.json modules CONFIG_KSU=m CONFIG_KSU_X86_PATCH_SYSCALL_DISPATCHER=y $EXTRA_ARGS
+          make -C $KDIR M=$MDIR MO=$MDIR compile_commands.json modules CONFIG_KERNMON=m CONFIG_KERNMON_X86_PATCH_SYSCALL_DISPATCHER=y $EXTRA_ARGS
         else
-          make -C $KDIR M=$MDIR src=$MDIR compile_commands.json modules CONFIG_KSU=m CONFIG_KSU_X86_PATCH_SYSCALL_DISPATCHER=y $EXTRA_ARGS
+          make -C $KDIR M=$MDIR src=$MDIR compile_commands.json modules CONFIG_KERNMON=m CONFIG_KERNMON_X86_PATCH_SYSCALL_DISPATCHER=y $EXTRA_ARGS
         fi
         
         echo "=== Build completed ==="

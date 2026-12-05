@@ -1,5 +1,5 @@
-#ifndef __KSU_H_ARCH
-#define __KSU_H_ARCH
+#ifndef __KERNMON_H_ARCH
+#define __KERNMON_H_ARCH
 
 #include <linux/version.h>
 

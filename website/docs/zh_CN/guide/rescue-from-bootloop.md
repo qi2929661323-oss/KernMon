@@ -4,7 +4,7 @@
 
 ## 刷入 boot 变砖
 
-在 KernelSU 中，刷入 boot 变砖有如下可能：
+在 KernMon 中，刷入 boot 变砖有如下可能：
 
 1. 你刷入了错误格式的 boot 镜像。比如你的手机 boot 格式是 `gz` 的，但你刷入了 `lz4` 格式的镜像，那么此时手机无法启动。
 2. 你的手机需要关闭 avb 验证才能正常启动（注意这通常意味着需要清除手机所有数据）。
@@ -18,7 +18,7 @@
 
 ### 普通模块变砖
 
-如果大家刷入某些开源的或者被证明是安全的模块使得手机无法启动，那么这种情况在 KernelSU 中非常容易恢复，完全无需担心。KernelSU 内置了安全模式来救砖：
+如果大家刷入某些开源的或者被证明是安全的模块使得手机无法启动，那么这种情况在 KernMon 中非常容易恢复，完全无需担心。KernMon 内置了安全模式来救砖：
 
 #### 音量键救砖 {#volume-down}
 
@@ -26,15 +26,15 @@
 
 进入安全模式的方法有两种：
 
-1. 某些系统自带的安全模式；有些系统是长按音量下，有些系统（比如MIUI）可以在 Recovery 中开启安全模式。进入系统的安全模式后，KernelSU 也会进入安全模式，自动禁用模块。
-2. KernelSU 内置的安全模式；操作方法：开机第一屏后，**连续按音量下键超过三次**。注意是按下-松开、按下-松开、按下-松开，不是按着不动。
+1. 某些系统自带的安全模式；有些系统是长按音量下，有些系统（比如MIUI）可以在 Recovery 中开启安全模式。进入系统的安全模式后，KernMon 也会进入安全模式，自动禁用模块。
+2. KernMon 内置的安全模式；操作方法：开机第一屏后，**连续按音量下键超过三次**。注意是按下-松开、按下-松开、按下-松开，不是按着不动。
 
-进入安全模式以后，KernelSU 管理器的模块页面所有模块都被禁用，但你可以执行“卸载”操作，卸载可能会有问题的模块。
+进入安全模式以后，KernMon 管理器的模块页面所有模块都被禁用，但你可以执行“卸载”操作，卸载可能会有问题的模块。
 
 内置的安全模式是在内核里面实现的，因此不会出现按键事件被拦截导致捕获不到的情况。不过对于非 GKI 内核，可能需要手动集成代码，可以参考官网教程。
 
 ::: warning
-KernelSU 在内核模块初始化时注册音量键监听（LKM模式下在内核执行init进程的时候加载），到`on_post_fs_data` 阶段时（开机动画前）时注销。你需要把握好时机并在开机第一屏后快速按下音量下键三次。如果设备启动速度快或操作不及时，可能无法触发安全模式。
+KernMon 在内核模块初始化时注册音量键监听（LKM模式下在内核执行init进程的时候加载），到`on_post_fs_data` 阶段时（开机动画前）时注销。你需要把握好时机并在开机第一屏后快速按下音量下键三次。如果设备启动速度快或操作不及时，可能无法触发安全模式。
 
 如果模块在 initrc 中编写了不合理的代码导致设备无法启动，即使在安全模式下这些代码仍然会执行。
 :::
@@ -43,22 +43,22 @@ KernelSU 在内核模块初始化时注册音量键监听（LKM模式下在内�
 
 当安全模式无法解决问题时，可以尝试手动救砖。根据设备状态选择以下方法。
 
-**方法一：通过 ADB 使用 ksud 管理模块**
+**方法一：通过 ADB 使用 kernmond 管理模块**
 
-如果设备能通过 ADB 获取 root shell，可以直接使用 `ksud` 命令行来禁用或卸载问题模块：
+如果设备能通过 ADB 获取 root shell，可以直接使用 `kernmond` 命令行来禁用或卸载问题模块：
 
 ::: tip
-挂载 `metadata` 和 `data` 分区后，你可以在 Recovery 模式下运行 `/data/adb/ksud` 命令来管理模块。
+挂载 `metadata` 和 `data` 分区后，你可以在 Recovery 模式下运行 `/data/adb/kernmond` 命令来管理模块。
 
-由于 GKI 设备共用 `init`，因此 Recovery 模式下仍会加载 KernelSU 内核模块，你应该可以正常使用 `ksud` 的大部分功能（如设置 feature）。
+由于 GKI 设备共用 `init`，因此 Recovery 模式下仍会加载 KernMon 内核模块，你应该可以正常使用 `kernmond` 的大部分功能（如设置 feature）。
 :::
 
 ```
 adb shell
 su
-ksud module list          # 列出所有模块
-ksud module disable <id>  # 禁用问题模块
-ksud module uninstall <id> # 或直接卸载
+kernmond module list          # 列出所有模块
+kernmond module disable <id>  # 禁用问题模块
+kernmond module uninstall <id> # 或直接卸载
 reboot
 ```
 
@@ -67,7 +67,7 @@ reboot
 
 如果无法进入系统（连 ADB 都无法连接），需要设备有第三方 Recovery（如 TWRP）。
 
-KernelSU 的模块加载依赖内核侧的 init.rc 注入文件和用户态的 ksud 进程。删除这些文件后重新启动，KernelSU 将不会加载任何模块。
+KernMon 的模块加载依赖内核侧的 init.rc 注入文件和用户态的 kernmond 进程。删除这些文件后重新启动，KernMon 将不会加载任何模块。
 
 **操作步骤：**
 
@@ -77,22 +77,22 @@ KernelSU 的模块加载依赖内核侧的 init.rc 注入文件和用户态的 k
    mount /data
    ```
    （你可能需要先解密 data 分区。具体操作取决于设备和解密方式。）
-3. 删除 ksud，阻止模块加载：
+3. 删除 kernmond，阻止模块加载：
    ```
-   rm -f /data/adb/ksud
+   rm -f /data/adb/kernmond
    ```
 4. （可选）挂载 metadata 分区并删除模块生成的 init.rc 注入文件：
    ```
    mount /metadata
-   rm -f /metadata/ksu/modules.rc
-   rm -f /metadata/watchdog/ksu/modules.rc
+   rm -f /metadata/kernmon/modules.rc
+   rm -f /metadata/watchdog/kernmon/modules.rc
    ```
 5. 重启设备：
    ```
    reboot
    ```
 
-重启后 KernelSU 将跳过所有模块的加载。进入系统后，即可重新打开 KernelSU 管理器处理模块的问题。
+重启后 KernMon 将跳过所有模块的加载。进入系统后，即可重新打开 KernMon 管理器处理模块的问题。
 
 
 ### 格机或其他病毒模块变砖

@@ -1,12 +1,12 @@
 # 元模組
 
-元模組是 KernelSU 的一項革命性功能,它將關鍵的模組系統能力從核心守護程序轉移到可插拔模組中。這種架構轉變在保持 KernelSU 穩定性和安全性的同時,為模組生態系統釋放了更大的創新潛力。
+元模組是 KernMon 的一項革命性功能,它將關鍵的模組系統能力從核心守護程序轉移到可插拔模組中。這種架構轉變在保持 KernMon 穩定性和安全性的同時,為模組生態系統釋放了更大的創新潛力。
 
 ## 什麼是元模組?
 
-元模組是一種特殊類型的 KernelSU 模組,為模組系統提供核心基礎設施功能。與修改系統檔案的常規模組不同,元模組控制常規模組的*安裝和掛載方式*。
+元模組是一種特殊類型的 KernMon 模組,為模組系統提供核心基礎設施功能。與修改系統檔案的常規模組不同,元模組控制常規模組的*安裝和掛載方式*。
 
-元模組是一種基於外掛的擴充機制,允許完全自訂 KernelSU 的模組管理基礎設施。透過將掛載和安裝邏輯委託給元模組,KernelSU 避免成為脆弱的檢測點,同時支援多樣化的實作策略。
+元模組是一種基於外掛的擴充機制,允許完全自訂 KernMon 的模組管理基礎設施。透過將掛載和安裝邏輯委託給元模組,KernMon 避免成為脆弱的檢測點,同時支援多樣化的實作策略。
 
 **主要特徵:**
 
@@ -17,13 +17,13 @@
 
 ## 為什麼需要元模組?
 
-傳統的 Root 解決方案將掛載邏輯內建在核心中,這使得它們更容易被檢測且難以演進。KernelSU 的元模組架構透過關注點分離解決了這些問題。
+傳統的 Root 解決方案將掛載邏輯內建在核心中,這使得它們更容易被檢測且難以演進。KernMon 的元模組架構透過關注點分離解決了這些問題。
 
 **策略優勢:**
 
-- **減少檢測面**: KernelSU 本身不執行掛載,減少了檢測向量
+- **減少檢測面**: KernMon 本身不執行掛載,減少了檢測向量
 - **穩定性**: 核心守護程序保持穩定,而掛載實作可以不斷演進
-- **創新性**: 社群可以開發替代掛載策略,而無需分叉 KernelSU
+- **創新性**: 社群可以開發替代掛載策略,而無需分叉 KernMon
 - **選擇性**: 使用者可以選擇最適合其需求的實作
 
 **掛載靈活性:**
@@ -35,12 +35,12 @@
 
 **超越掛載:**
 
-- **可擴充性**: 新增核心模組支援等功能,無需修改核心 KernelSU
-- **模組化**: 獨立於 KernelSU 版本更新實作
+- **可擴充性**: 新增核心模組支援等功能,無需修改核心 KernMon
+- **模組化**: 獨立於 KernMon 版本更新實作
 - **客製化**: 為特定裝置或用例建立專門的解決方案
 
 ::: warning 重要
-如果沒有安裝元模組,模組將**不會**被掛載。新安裝的 KernelSU 需要安裝元模組(如 `meta-overlayfs`)才能使模組正常運作。
+如果沒有安裝元模組,模組將**不會**被掛載。新安裝的 KernMon 需要安裝元模組(如 `meta-overlayfs`)才能使模組正常運作。
 :::
 
 ## 對於使用者
@@ -50,7 +50,7 @@
 像安裝常規模組一樣安裝元模組:
 
 1. 下載元模組 ZIP 檔案(例如 `meta-overlayfs.zip`)
-2. 開啟 KernelSU Manager 應用程式
+2. 開啟 KernMon Manager 應用程式
 3. 點擊浮動操作按鈕(➕)
 4. 選擇元模組 ZIP 檔案
 5. 重新啟動裝置
@@ -59,7 +59,7 @@
 
 ### 檢查活動的元模組
 
-您可以在 KernelSU Manager 應用程式的模組頁面中檢視目前活動的元模組。活動的元模組將顯示在模組清單中,並帶有特殊標識。
+您可以在 KernMon Manager 應用程式的模組頁面中檢視目前活動的元模組。活動的元模組將顯示在模組清單中,並帶有特殊標識。
 
 ### 解除安裝元模組
 
@@ -69,7 +69,7 @@
 
 解除安裝步驟:
 
-1. 開啟 KernelSU Manager
+1. 開啟 KernMon Manager
 2. 在模組清單中找到元模組
 3. 點擊解除安裝(您會看到特殊警告)
 4. 確認操作
@@ -79,7 +79,7 @@
 
 ### 單元模組約束
 
-一次只能安裝一個元模組。如果您嘗試安裝第二個元模組,KernelSU 將阻止安裝以避免衝突。
+一次只能安裝一個元模組。如果您嘗試安裝第二個元模組,KernMon 將阻止安裝以避免衝突。
 
 切換元模組的步驟:
 
@@ -92,7 +92,7 @@
 
 ## 對於模組開發者
 
-如果您正在開發常規 KernelSU 模組,您不需要太擔心元模組。只要使用者安裝了相容的元模組(如 `meta-overlayfs`),您的模組就能正常運作。
+如果您正在開發常規 KernMon 模組,您不需要太擔心元模組。只要使用者安裝了相容的元模組(如 `meta-overlayfs`),您的模組就能正常運作。
 
 **您需要知道的:**
 
@@ -100,12 +100,12 @@
 - **無需變更程式碼**: 現有模組無需修改即可繼續運作
 
 ::: tip
-如果您熟悉 Magisk 模組開發,您的模組在安裝元模組後將在 KernelSU 中以相同方式運作,因為它提供了 Magisk 相容的掛載。
+如果您熟悉 Magisk 模組開發,您的模組在安裝元模組後將在 KernMon 中以相同方式運作,因為它提供了 Magisk 相容的掛載。
 :::
 
 ## 對於元模組開發者
 
-建立元模組允許您自訂 KernelSU 處理模組安裝、掛載和解除安裝的方式。
+建立元模組允許您自訂 KernMon 處理模組安裝、掛載和解除安裝的方式。
 
 ### 基本要求
 
@@ -161,7 +161,7 @@ my_metamodule/
 **環境變數:**
 
 - `MODDIR`: 元模組的目錄路徑(例如 `/data/adb/modules/my_metamodule`)
-- 所有標準 KernelSU 環境變數
+- 所有標準 KernMon 環境變數
 
 **職責:**
 
@@ -170,21 +170,21 @@ my_metamodule/
 - 處理特定模組的掛載要求
 
 ::: danger 關鍵要求
-執行掛載操作時,**必須**將來源/裝置名稱設定為 `"KSU"`。這將掛載標識為屬於 KernelSU。
+執行掛載操作時,**必須**將來源/裝置名稱設定為 `"KernMon"`。這將掛載標識為屬於 KernMon。
 
 **範例(正確):**
 
 ```sh
-mount -t overlay -o lowerdir=/lower,upperdir=/upper,workdir=/work KSU /target
+mount -t overlay -o lowerdir=/lower,upperdir=/upper,workdir=/work KernMon /target
 ```
 
 **對於現代掛載 API**,設定來源字串:
 
 ```rust
-fsconfig_set_string(fs, "source", "KSU")?;
+fsconfig_set_string(fs, "source", "KernMon")?;
 ```
 
-這對於 KernelSU 正確識別和管理其掛載至關重要。
+這對於 KernMon 正確識別和管理其掛載至關重要。
 :::
 
 **範例腳本:**
@@ -200,8 +200,8 @@ for module in /data/adb/modules/*; do
     fi
 
     if [ -d "$module/system" ]; then
-        # 使用 source=KSU 掛載(必需!)
-        mount -o bind,dev=KSU "$module/system" /system
+        # 使用 source=KernMon 掛載(必需!)
+        mount -o bind,dev=KernMon "$module/system" /system
     fi
 done
 ```
@@ -216,7 +216,7 @@ done
 
 此腳本繼承內建 `install.sh` 的所有變數和函式:
 
-- **變數**: `MODPATH`、`TMPDIR`、`ZIPFILE`、`ARCH`、`API`、`IS64BIT`、`KSU`、`KSU_VER`、`KSU_VER_CODE`、`KSU_UAPI_VER`、`KSU_RUNTIME_MODE`、`KSU_LATE_LOAD`、`BOOTMODE` 等
+- **變數**: `MODPATH`、`TMPDIR`、`ZIPFILE`、`ARCH`、`API`、`IS64BIT`、`KernMon`、`KERNMON_VER`、`KERNMON_VER_CODE`、`KERNMON_UAPI_VER`、`KERNMON_RUNTIME_MODE`、`KERNMON_LATE_LOAD`、`BOOTMODE` 等
 - **函式**:
   - `ui_print <msg>` - 向主控台列印訊息
   - `abort <msg>` - 列印錯誤並終止安裝
@@ -303,7 +303,7 @@ boot-completed 階段:
 
 ### 符號連結機制
 
-當安裝元模組時,KernelSU 會建立一個符號連結:
+當安裝元模組時,KernMon 會建立一個符號連結:
 
 ```sh
 /data/adb/metamodule -> /data/adb/modules/<metamodule_id>
@@ -372,16 +372,16 @@ export MODULE_CONTENT_DIR="$MNT_DIR"
 
 ```rust
 // 來自 meta-overlayfs/src/mount.rs
-fsconfig_set_string(fs, "source", "KSU")?;  // 必需!
+fsconfig_set_string(fs, "source", "KernMon")?;  // 必需!
 ```
 
-這為所有 overlay 掛載設定 `dev=KSU`,實現正確識別。
+這為所有 overlay 掛載設定 `dev=KernMon`,實現正確識別。
 
 ### 最佳實踐
 
 開發元模組時:
 
-1. **始終將來源設定為"KSU"**以進行掛載操作 - 核心卸載和 zygisksu 卸載需要此設定才能正確卸載
+1. **始終將來源設定為"KernMon"**以進行掛載操作 - 核心卸載和 zygisk_kernmon 卸載需要此設定才能正確卸載
 2. **優雅地處理錯誤** - 啟動程序對時間敏感
 3. **尊重標準標誌** - 支援 `skip_mount` 和 `disable`
 4. **記錄操作** - 使用 `echo` 或日誌記錄進行除錯
@@ -393,7 +393,7 @@ fsconfig_set_string(fs, "source", "KSU")?;  // 必需!
 
 發布前:
 
-1. 在乾淨的 KernelSU 設定上**測試安裝**
+1. 在乾淨的 KernMon 設定上**測試安裝**
 2. **驗證掛載**各種模組類型
 3. **檢查相容性**與常見模組
 4. **測試解除安裝**和清理
@@ -425,5 +425,5 @@ fsconfig_set_string(fs, "source", "KSU")?;  // 必需!
 ## 另請參閱
 
 - [模組指南](module.md) - 通用模組開發
-- [與 Magisk 的差異](difference-with-magisk.md) - 比較 KernelSU 和 Magisk
-- [如何建置](how-to-build.md) - 從原始碼建置 KernelSU
+- [與 Magisk 的差異](difference-with-magisk.md) - 比較 KernMon 和 Magisk
+- [如何建置](how-to-build.md) - 從原始碼建置 KernMon

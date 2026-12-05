@@ -4,9 +4,9 @@ ODIR := $(MDIR)
 KMI := $(notdir $(patsubst %/,%,$(KDIR)))
 
 ifeq ($(KMI),android17-6.18)
-KBUILD_ARGS := M=$(MDIR) MO=$(ODIR) KSU_NO_SELINUX_HIDE=$(KSU_NO_SELINUX_HIDE)
+KBUILD_ARGS := M=$(MDIR) MO=$(ODIR)
 else
-KBUILD_ARGS := M=$(ODIR) src=$(MDIR) KSU_NO_SELINUX_HIDE=$(KSU_NO_SELINUX_HIDE)
+KBUILD_ARGS := M=$(ODIR) src=$(MDIR)
 endif
 
 $(info -- KDIR: $(KDIR))

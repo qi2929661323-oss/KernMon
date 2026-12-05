@@ -4,7 +4,7 @@ Saat mem-flash perangkat, kami mungkin menghadapi situasi di mana perangkat menj
 
 ## Brick saat memflash partisi boot
 
-Di KernelSU, situasi berikut dapat menyebabkan bata boot saat mem-flash partisi boot:
+Di KernMon, situasi berikut dapat menyebabkan bata boot saat mem-flash partisi boot:
 
 1. Anda mem-flash image boot dalam format yang salah. Misalnya, jika format booting ponsel Anda adalah `gz`, tetapi Anda mem-flash image berformat `lz4`, maka ponsel tidak akan dapat melakukan booting.
 2. Ponsel Anda perlu menonaktifkan verifikasi AVB agar dapat boot dengan benar (biasanya perlu menghapus semua data di ponsel).
@@ -18,7 +18,7 @@ Memasang modul dapat menjadi penyebab yang lebih umum dari bricking perangkat An
 
 ### Module normal
 
-Jika Anda telah mem-flash modul yang telah terbukti aman tetapi menyebabkan perangkat Anda gagal booting, maka situasi ini dapat dipulihkan dengan mudah di KernelSU tanpa rasa khawatir. KernelSU memiliki mekanisme bawaan untuk menyelamatkan perangkat Anda:
+Jika Anda telah mem-flash modul yang telah terbukti aman tetapi menyebabkan perangkat Anda gagal booting, maka situasi ini dapat dipulihkan dengan mudah di KernMon tanpa rasa khawatir. KernMon memiliki mekanisme bawaan untuk menyelamatkan perangkat Anda:
 
 #### Recovery dengan menekan Volume Bawah {#volume-down}
 
@@ -26,15 +26,15 @@ Anda dapat mencoba menggunakan **Safe Mode** untuk menyelamatkan perangkat Anda.
 
 Ada dua cara untuk masuk ke Safe Mode:
 
-1. Mode Aman bawaan dari beberapa sistem; beberapa sistem memiliki Safe Mode bawaan yang dapat diakses dengan menekan lama tombol volume turun, sementara yang lain (seperti MIUI/HyperOS) dapat mengaktifkan Safe Mode di Recovery. Saat memasuki Safe Mode sistem, KernelSU juga akan masuk ke Safe Mode dan secara otomatis menonaktifkan modul.
-2. Safe Mode bawaan dari KernelSU; metode pengoperasiannya adalah **tekan tombol volume turun secara terus-menerus selama lebih dari tiga kali** setelah layar boot pertama. Perhatikan bahwa ini adalah tekan-lepas, tekan-lepas, tekan-lepas, bukan tekan dan tahan.
+1. Mode Aman bawaan dari beberapa sistem; beberapa sistem memiliki Safe Mode bawaan yang dapat diakses dengan menekan lama tombol volume turun, sementara yang lain (seperti MIUI/HyperOS) dapat mengaktifkan Safe Mode di Recovery. Saat memasuki Safe Mode sistem, KernMon juga akan masuk ke Safe Mode dan secara otomatis menonaktifkan modul.
+2. Safe Mode bawaan dari KernMon; metode pengoperasiannya adalah **tekan tombol volume turun secara terus-menerus selama lebih dari tiga kali** setelah layar boot pertama. Perhatikan bahwa ini adalah tekan-lepas, tekan-lepas, tekan-lepas, bukan tekan dan tahan.
 
-Setelah memasuki mode aman, semua modul pada halaman modul KernelSU Manager dinonaktifkan, tetapi Anda dapat melakukan operasi "uninstall" untuk menghapus semua modul yang mungkin menyebabkan masalah.
+Setelah memasuki mode aman, semua modul pada halaman modul KernMon Manager dinonaktifkan, tetapi Anda dapat melakukan operasi "uninstall" untuk menghapus semua modul yang mungkin menyebabkan masalah.
 
 Mode aman bawaan diimplementasikan di kernel, jadi tidak ada kemungkinan peristiwa penting yang hilang karena intersepsi. Namun, untuk kernel non-GKI, integrasi kode secara manual mungkin diperlukan, dan Anda dapat merujuk ke dokumentasi resmi untuk mendapatkan panduan.
 
 ::: warning
-KernelSU mendaftarkan pendengar tombol volume selama inisialisasi modul kernel (dimuat saat kernel menjalankan proses init dalam mode LKM), dan membatalkan pendaftarannya pada tahap `on_post_fs_data` (sebelum animasi boot). Anda perlu memahami waktunya dan dengan cepat menekan tombol volume turun tiga kali setelah layar boot pertama. Jika perangkat boot dengan cepat atau operasinya tidak tepat waktu, safe mode mungkin tidak terpicu.
+KernMon mendaftarkan pendengar tombol volume selama inisialisasi modul kernel (dimuat saat kernel menjalankan proses init dalam mode LKM), dan membatalkan pendaftarannya pada tahap `on_post_fs_data` (sebelum animasi boot). Anda perlu memahami waktunya dan dengan cepat menekan tombol volume turun tiga kali setelah layar boot pertama. Jika perangkat boot dengan cepat atau operasinya tidak tepat waktu, safe mode mungkin tidak terpicu.
 
 Jika modul menulis kode yang tidak masuk akal di initrc yang menyebabkan perangkat gagal boot, kode-kode ini masih akan dijalankan bahkan dalam safe mode.
 :::
@@ -43,22 +43,22 @@ Jika modul menulis kode yang tidak masuk akal di initrc yang menyebabkan perangk
 
 Saat safe mode tidak dapat menyelesaikan masalah, Anda dapat mencoba penyelamatan manual. Pilih metode berikut berdasarkan status perangkat.
 
-**Metode 1: Gunakan ksud untuk mengelola modul melalui ADB**
+**Metode 1: Gunakan kernmond untuk mengelola modul melalui ADB**
 
-Jika perangkat bisa mendapatkan root shell via ADB, Anda bisa menggunakan baris perintah `ksud` langsung untuk menonaktifkan atau menghapus instalan modul yang bermasalah:
+Jika perangkat bisa mendapatkan root shell via ADB, Anda bisa menggunakan baris perintah `kernmond` langsung untuk menonaktifkan atau menghapus instalan modul yang bermasalah:
 
 ::: tip
-Setelah memasang partisi `metadata` dan `data`, Anda bisa menjalankan perintah `/data/adb/ksud` di bawah mode Recovery untuk mengelola modul.
+Setelah memasang partisi `metadata` dan `data`, Anda bisa menjalankan perintah `/data/adb/kernmond` di bawah mode Recovery untuk mengelola modul.
 
-Karena perangkat GKI berbagi `init`, modul kernel KernelSU masih akan dimuat di bawah mode Recovery, Anda seharusnya bisa menggunakan sebagian besar fitur `ksud` (seperti mengatur fitur) secara normal.
+Karena perangkat GKI berbagi `init`, modul kernel KernMon masih akan dimuat di bawah mode Recovery, Anda seharusnya bisa menggunakan sebagian besar fitur `kernmond` (seperti mengatur fitur) secara normal.
 :::
 
 ```
 adb shell
 su
-ksud module list          # Daftar semua modul
-ksud module disable <id>  # Nonaktifkan modul yang bermasalah
-ksud module uninstall <id> # Atau langsung uninstall
+kernmond module list          # Daftar semua modul
+kernmond module disable <id>  # Nonaktifkan modul yang bermasalah
+kernmond module uninstall <id> # Atau langsung uninstall
 reboot
 ```
 
@@ -66,7 +66,7 @@ reboot
 
 Jika Anda tidak dapat masuk ke sistem (bahkan ADB tidak dapat dihubungkan), Anda membutuhkan Recovery pihak ketiga (seperti TWRP) di perangkat.
 
-Pemuatan modul KernelSU bergantung pada file injeksi init.rc di sisi kernel dan proses ksud di user space. Setelah menghapus file-file ini dan melakukan reboot, KernelSU tidak akan memuat modul apa pun.
+Pemuatan modul KernMon bergantung pada file injeksi init.rc di sisi kernel dan proses kernmond di user space. Setelah menghapus file-file ini dan melakukan reboot, KernMon tidak akan memuat modul apa pun.
 
 **Langkah-langkah operasi:**
 
@@ -76,22 +76,22 @@ Pemuatan modul KernelSU bergantung pada file injeksi init.rc di sisi kernel dan 
    mount /data
    ```
    (Anda mungkin perlu mendekripsi partisi data terlebih dahulu. Operasi spesifik tergantung pada perangkat dan metode dekripsi.)
-3. Hapus ksud untuk mencegah pemuatan modul:
+3. Hapus kernmond untuk mencegah pemuatan modul:
    ```
-   rm -f /data/adb/ksud
+   rm -f /data/adb/kernmond
    ```
 4. (Opsional) Pasang partisi metadata dan hapus file injeksi init.rc yang dihasilkan oleh modul:
    ```
    mount /metadata
-   rm -f /metadata/ksu/modules.rc
-   rm -f /metadata/watchdog/ksu/modules.rc
+   rm -f /metadata/kernmon/modules.rc
+   rm -f /metadata/watchdog/kernmon/modules.rc
    ```
 5. Reboot perangkat:
    ```
    reboot
    ```
 
-KernelSU akan melewati pemuatan semua modul setelah reboot. Setelah masuk ke sistem, Anda bisa membuka kembali KernelSU manager untuk menangani masalah modul.
+KernMon akan melewati pemuatan semua modul setelah reboot. Setelah masuk ke sistem, Anda bisa membuka kembali KernMon manager untuk menangani masalah modul.
 
 ### Format data atau modul berbahaya lainnya
 

@@ -1,6 +1,6 @@
 # 模組配置
 
-KernelSU 提供了一個內建的配置系統,允許模組儲存持久化或暫時的鍵值設定。配置以二進位格式儲存在 `/data/adb/ksu/module_configs/<module_id>/`,具有以下特性:
+KernMon 提供了一個內建的配置系統,允許模組儲存持久化或暫時的鍵值設定。配置以二進位格式儲存在 `/data/adb/kernmon/module_configs/<module_id>/`,具有以下特性:
 
 ## 配置類型
 
@@ -11,44 +11,44 @@ KernelSU 提供了一個內建的配置系統,允許模組儲存持久化或暫�
 
 ## 在模組腳本中使用配置
 
-所有模組腳本(`post-fs-data.sh`、`service.sh`、`boot-completed.sh` 等)執行時都會設定 `KSU_MODULE` 環境變數為模組 ID。您可以使用 `ksud module config` 命令來管理模組的配置:
+所有模組腳本(`post-fs-data.sh`、`service.sh`、`boot-completed.sh` 等)執行時都會設定 `KERNMON_MODULE` 環境變數為模組 ID。您可以使用 `kernmond module config` 命令來管理模組的配置:
 
 ```bash
 # 獲取配置值
-value=$(ksud module config get my_setting)
+value=$(kernmond module config get my_setting)
 
 # 設定持久配置值
-ksud module config set my_setting "some value"
+kernmond module config set my_setting "some value"
 
 # 設定暫時配置值(重新開機後清除)
-ksud module config set --temp runtime_state "active"
+kernmond module config set --temp runtime_state "active"
 
 # 列出所有配置項(合併持久和暫時配置)
-ksud module config list
+kernmond module config list
 
 # 刪除配置項
-ksud module config delete my_setting
+kernmond module config delete my_setting
 
 # 刪除暫時配置項
-ksud module config delete --temp runtime_state
+kernmond module config delete --temp runtime_state
 
 # 清除所有持久配置
-ksud module config clear
+kernmond module config clear
 
 # 清除所有暫時配置
-ksud module config clear --temp
+kernmond module config clear --temp
 
 # 從 stdin 設定值(適用於多行或複雜資料)
-ksud module config set my_key <<EOF
+kernmond module config set my_key <<EOF
 多行
 文字值
 EOF
 
 # 或從命令管道輸入
-echo "value" | ksud module config set my_key
+echo "value" | kernmond module config set my_key
 
 # 明確使用 stdin 標誌
-cat file.json | ksud module config set json_data --stdin
+cat file.json | kernmond module config set json_data --stdin
 ```
 
 ## 驗證限制
@@ -69,7 +69,7 @@ cat file.json | ksud module config set json_data --stdin
 
 - **啟動時**:所有暫時配置在 post-fs-data 階段清除
 - **模組解除安裝時**:所有配置(持久和暫時)自動刪除
-- 配置以二進位格式儲存,使用魔數 `0x4b53554d`("KSUM")和版本驗證
+- 配置以二進位格式儲存,使用魔數 `0x4b53554d`("KERNMON")和版本驗證
 
 ## 使用場景
 
@@ -85,7 +85,7 @@ cat file.json | ksud module config set json_data --stdin
 - 對於應在重新開機後保留的使用者偏好,使用持久配置
 - 對於應在啟動時重置的執行時狀態或功能開關,使用暫時配置
 - 在腳本中使用配置值之前驗證它們
-- 使用 `ksud module config list` 命令偵錯配置問題
+- 使用 `kernmond module config list` 命令偵錯配置問題
 :::
 
 ## 進階功能
@@ -98,7 +98,7 @@ cat file.json | ksud module config set json_data --stdin
 
 ```bash
 # 覆蓋模組描述
-ksud module config set override.description "在管理器中顯示的自訂描述"
+kernmond module config set override.description "在管理器中顯示的自訂描述"
 ```
 
 當取得模組列表時,如果存在 `override.description` 配置,它將取代 `module.prop` 中的原始描述。這對於以下場景很有用:
@@ -108,7 +108,7 @@ ksud module config set override.description "在管理器中顯示的自訂描�
 
 ### 宣告管理的功能
 
-模組可以使用 `manage.<feature>` 配置模式宣告它們管理的 KernelSU 功能。支援的功能對應於 KernelSU 內部的 `FeatureId` 列舉:
+模組可以使用 `manage.<feature>` 配置模式宣告它們管理的 KernMon 功能。支援的功能對應於 KernMon 內部的 `FeatureId` 列舉:
 
 **支援的功能:**
 - `su_compat` - SU 相容模式
@@ -116,13 +116,13 @@ ksud module config set override.description "在管理器中顯示的自訂描�
 
 ```bash
 # 宣告此模組管理 SU 相容性並將其啟用
-ksud module config set manage.su_compat true
+kernmond module config set manage.su_compat true
 
 # 宣告此模組管理核心卸載並將其停用
-ksud module config set manage.kernel_umount false
+kernmond module config set manage.kernel_umount false
 
 # 移除功能管理(模組不再控制此功能)
-ksud module config delete manage.su_compat
+kernmond module config delete manage.su_compat
 ```
 
 **工作原理:**
@@ -131,10 +131,10 @@ ksud module config delete manage.su_compat
 - 要停止管理某個功能,請完全刪除該配置鍵
 
 管理的功能透過模組列表 API 以 `managedFeatures` 欄位(逗號分隔的字串)公開。這允許:
-- KernelSU 管理器偵測哪些模組管理哪些 KernelSU 功能
+- KernMon 管理器偵測哪些模組管理哪些 KernMon 功能
 - 防止多個模組嘗試管理同一功能時發生衝突
-- 更好地協調模組與核心 KernelSU 功能之間的關係
+- 更好地協調模組與核心 KernMon 功能之間的關係
 
 ::: warning 僅支援預定義功能
-僅使用上面列出的預定義功能名稱(`su_compat`、`kernel_umount`)。這些對應於實際的 KernelSU 內部功能。使用其他功能名稱不會導致錯誤,但沒有任何功能作用。
+僅使用上面列出的預定義功能名稱(`su_compat`、`kernel_umount`)。這些對應於實際的 KernMon 內部功能。使用其他功能名稱不會導致錯誤,但沒有任何功能作用。
 :::

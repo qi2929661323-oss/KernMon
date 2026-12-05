@@ -1,9 +1,9 @@
-# Library for KernelSU's module WebUI
+# Library for KernMon's module WebUI
 
 ## Install
 
 ```sh
-yarn add kernelsu
+yarn add kernmon
 ```
 
 ## API
@@ -18,7 +18,7 @@ Spawns a **root** shell and runs a command within that shell, returning a Promis
   - `env` - Environment key-value pairs.
 
 ```javascript
-import { exec } from 'kernelsu';
+import { exec } from 'kernmon';
 
 const { errno, stdout, stderr } = await exec('ls -l', { cwd: '/tmp' });
 if (errno === 0) {
@@ -42,7 +42,7 @@ Returns a `ChildProcess` instance. Instances of `ChildProcess` represent spawned
 Example of running `ls -lh /data`, capturing `stdout`, `stderr`, and the exit code:
 
 ```javascript
-import { spawn } from 'kernelsu';
+import { spawn } from 'kernmon';
 
 const ls = spawn('ls', ['-lh', '/data']);
 
@@ -97,7 +97,7 @@ A `Readable Stream` that represents the child process's `stderr`.
 Request the WebView enter/exit full screen.
 
 ```javascript
-import { fullScreen } from 'kernelsu';
+import { fullScreen } from 'kernmon';
 fullScreen(true);
 ```
 
@@ -107,11 +107,11 @@ Request the WebView to set padding to 0 or safeDrawing insets
 
 - tips: this is disabled by default but if you request resource from `internal/insets.css`, this will be enabled automatically.
 - To get insets value and enable this automatically, you can
-  - add `@import "https://mui.kernelsu.org/internal/insets.css";` in css OR
+  - add `@import "https://mui.kernmon.org/internal/insets.css";` in css OR
   - add `<link rel="stylesheet" type="text/css" href="/internal/insets.css" />` in html.
 
 ```javascript
-import { enableEdgeToEdge } from 'kernelsu';
+import { enableEdgeToEdge } from 'kernmon';
 enableEdgeToEdge(true);
 ```
 
@@ -120,7 +120,7 @@ enableEdgeToEdge(true);
 Show a toast message.
 
 ```javascript
-import { toast } from 'kernelsu';
+import { toast } from 'kernmon';
 toast('Hello, world!');
 ```
 
@@ -129,7 +129,7 @@ toast('Hello, world!');
 Get module info.
 
 ```javascript
-import { moduleInfo } from 'kernelsu';
+import { moduleInfo } from 'kernmon';
 // print moduleId in console
 console.log(moduleInfo());
 ```
@@ -139,7 +139,7 @@ console.log(moduleInfo());
 Package-manager helpers, multi-user aware. A package installed for several users (e.g. `com.android.bluetooth` with uid `1002` for user 0 and `1001002` for user 10) is listed once by `pm.listPackages`, and yields one info entry per uid from `pm.getPackagesInfo`.
 
 ```javascript
-import { pm } from 'kernelsu';
+import { pm } from 'kernmon';
 
 const packages = pm.listPackages('user');
 const infos = pm.getPackagesInfo(['com.android.settings', 'com.android.shell']);
@@ -151,7 +151,7 @@ const infos = pm.getPackagesInfo(['com.android.settings', 'com.android.shell']);
 
 #### pm.version
 
-`number` — the pm API version provided by the manager (Kotlin side) through the `ksu.pm` bridge. `0` when the bridge is unavailable.
+`number` — the pm API version provided by the manager (Kotlin side) through the `kernmon.pm` bridge. `0` when the bridge is unavailable.
 
 #### pm.listPackages
 
@@ -162,15 +162,15 @@ Returns an array of unique package names.
 - `type` `<string>` The type of packages to list: "user", "system", or "all".
 
 ```javascript
-import { pm } from 'kernelsu';
+import { pm } from 'kernmon';
 // list user packages
 const packages = pm.listPackages("user");
 ```
 
-- tips: when `pm.listPackages` api is available, you can use ksu://icon/{packageName} to get app icon.
+- tips: when `pm.listPackages` api is available, you can use kernmon://icon/{packageName} to get app icon.
 
 ``` javascript
-img.src = "ksu://icon/" + packageName;
+img.src = "kernmon://icon/" + packageName;
 ```
 
 #### pm.getPackagesInfo
@@ -203,7 +203,7 @@ If a package could not be resolved, the returned object contains:
 Exit the current WebUI activity.
 
 ```javascript
-import { exit } from 'kernelsu';
+import { exit } from 'kernmon';
 exit();
 ```
 
@@ -212,7 +212,7 @@ exit();
 The exported `io` object provides file system operations with root access. It acts as a small facade over the WebUI file APIs, exposing Java-IO-style factory methods such as `io.File()`, `io.FileInputStream()`, `io.FileOutputStream()`, and `io.RandomAccessFile()`.
 
 ```javascript
-import { io } from 'kernelsu';
+import { io } from 'kernmon';
 ```
 
 #### io.support
@@ -221,13 +221,13 @@ import { io } from 'kernelsu';
 
 #### io.version
 
-`number` — the io API version provided by the manager (Kotlin side) through the `ksu.io` bridge. `0` when the bridge is unavailable.
+`number` — the io API version provided by the manager (Kotlin side) through the `kernmon.io` bridge. `0` when the bridge is unavailable.
 
 ```javascript
-import { io, toast } from 'kernelsu';
+import { io, toast } from 'kernmon';
 
 if (!io.support) {
-    toast('Current environment does not support the advanced file interface. Please update KernelSU Manager.');
+    toast('Current environment does not support the advanced file interface. Please update KernMon Manager.');
     return;
 }
 const writer = io.FileOutputStream();
@@ -300,7 +300,7 @@ value before using the stream ID. Close streams when done to avoid resource leak
 
 ```javascript
 const reader = io.FileInputStream();
-const id = reader.open('/data/adb/ksu.log');
+const id = reader.open('/data/adb/kernmon.log');
 
 if (!id) {
     console.error('Failed to open file');

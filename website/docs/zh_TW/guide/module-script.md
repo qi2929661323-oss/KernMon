@@ -1,6 +1,6 @@
 # 一次性腳本
 
-一次性腳本是一個由 KernelSU 管理器**執行一次**、而不是安裝的 ZIP。它的打包方式與模組相同，但不會在裝置上留下任何東西：管理器將 ZIP 解壓縮到私有目錄，詢問它宣告的參數，顯示 `action.sh` 的原始碼，然後在 root shell 中執行它。它適合解鎖隱藏設定、匯出日誌之類的工作；需要在開機時執行或修改系統分割區的功能應當做成[模組](module.md)。
+一次性腳本是一個由 KernMon 管理器**執行一次**、而不是安裝的 ZIP。它的打包方式與模組相同，但不會在裝置上留下任何東西：管理器將 ZIP 解壓縮到私有目錄，詢問它宣告的參數，顯示 `action.sh` 的原始碼，然後在 root shell 中執行它。它適合解鎖隱藏設定、匯出日誌之類的工作；需要在開機時執行或修改系統分割區的功能應當做成[模組](module.md)。
 
 ## 套件結構
 
@@ -33,7 +33,7 @@ oneshot=true
 
 有兩種方式執行一次性腳本：
 
-- **從模組倉庫執行**：[KernelSU Modules](https://modules.kernelsu.org) 倉庫中 `kind: script` 的項目會顯示「腳本」標籤，並以 **執行** 按鈕取代 **安裝**。下載的檔案會依倉庫記錄的大小與 SHA-256 校驗，且 `module.prop` 中的 `id` 必須與登記的一致。
+- **從模組倉庫執行**：[KernMon Modules](https://modules.kernmon.org) 倉庫中 `kind: script` 的項目會顯示「腳本」標籤，並以 **執行** 按鈕取代 **安裝**。下載的檔案會依倉庫記錄的大小與 SHA-256 校驗，且 `module.prop` 中的 `id` 必須與登記的一致。
 - **從本機 ZIP 執行**：從儲存空間選擇單個 ZIP（或從其他應用程式開啟 ZIP）時，如果它的 `module.prop` 含有 `oneshot=true`，將開啟執行頁面而不是安裝程式。頁面上還提供 **仍作為模組安裝**。
 
 執行前，管理器會檢查 `module.prop` 宣告了 `oneshot` 且 `id` 合法、ZIP 根目錄存在 `action.sh`，然後解壓縮 ZIP。絕對路徑、`..`、符號連結和特殊檔案都會被拒絕，解壓縮內容限制為 64 MiB、4096 個項目。
@@ -41,7 +41,7 @@ oneshot=true
 執行頁面顯示參數表單、`action.sh` 原始碼和本裝置上的上一次執行紀錄。確認後，管理器會在全域掛載命名空間中開啟一個新的 root shell 執行腳本，與模組的 Action 按鈕相同：
 
 ```sh
-cd <dir> && <env> /data/adb/ksu/bin/busybox sh ./action.sh </dev/null
+cd <dir> && <env> /data/adb/kernmon/bin/busybox sh ./action.sh </dev/null
 ```
 
 輸出的顯示方式與 Action 輸出相同，並且可以儲存。執行結束後解壓縮目錄會被刪除。管理器只記錄上一次執行（版本與結束代碼）；沒有已安裝狀態，也沒有更新檢查。
@@ -51,14 +51,14 @@ cd <dir> && <env> /data/adb/ksu/bin/busybox sh ./action.sh </dev/null
 | 變數 | 值 |
 | --- | --- |
 | `ASH_STANDALONE` | `1` |
-| `KSU` | `true` |
-| `KSU_VER`、`KSU_VER_CODE`、`KSU_KERNEL_VER_CODE` | KernelSU 版本，與模組相同 |
-| `KSU_LATE_LOAD` | 僅在 [late-load 模式](module.md#late-load-mode)下為 `1` |
-| `KSU_MODULE` | 腳本 ID |
-| `KSU_ONESHOT` | `1`，用於區分一次性執行與已安裝模組的 Action 按鈕 |
+| `KernMon` | `true` |
+| `KERNMON_VER`、`KERNMON_VER_CODE`、`KERNMON_KERNEL_VER_CODE` | KernMon 版本，與模組相同 |
+| `KERNMON_LATE_LOAD` | 僅在 [late-load 模式](module.md#late-load-mode)下為 `1` |
+| `KERNMON_MODULE` | 腳本 ID |
+| `KERNMON_ONESHOT` | `1`，用於區分一次性執行與已安裝模組的 Action 按鈕 |
 | `MODPATH` | 解壓縮目錄；從這裡讀取您的資料檔案 |
-| `PATH` | `$PATH:/data/adb/ksu/bin` |
-| `KSU_PARAM_<KEY>` | 每個參數一個，見 [`params.json`](#params-json) |
+| `PATH` | `$PATH:/data/adb/kernmon/bin` |
+| `KERNMON_PARAM_<KEY>` | 每個參數一個，見 [`params.json`](#params-json) |
 
 標準輸入是 `/dev/null`，腳本無法互動式讀取輸入；請改用參數。
 
@@ -72,7 +72,7 @@ cd <dir> && <env> /data/adb/ksu/bin/busybox sh ./action.sh </dev/null
 
 ## `params.json` {#params-json}
 
-`params.json` 為選用，位於 ZIP 根目錄，為 UTF-8 JSON，最大 64 KiB。管理器據此產生表單，並將每個值以 `KSU_PARAM_<KEY>` 傳給 `action.sh`。
+`params.json` 為選用，位於 ZIP 根目錄，為 UTF-8 JSON，最大 64 KiB。管理器據此產生表單，並將每個值以 `KERNMON_PARAM_<KEY>` 傳給 `action.sh`。
 
 ```json
 {
@@ -98,7 +98,7 @@ cd <dir> && <env> /data/adb/ksu/bin/busybox sh ./action.sh </dev/null
 | --- | --- |
 | `schemaVersion` | 必須為 `1`。 |
 | `params` | 最多 16 個參數。 |
-| `key` | `^[A-Z][A-Z0-9_]{0,31}$`，不可重複。值以 `KSU_PARAM_<key>` 傳給腳本。 |
+| `key` | `^[A-Z][A-Z0-9_]{0,31}$`，不可重複。值以 `KERNMON_PARAM_<key>` 傳給腳本。 |
 | `type` | `bool`、`enum`、`string` 或 `int`。 |
 | `label` | 必要，1–200 個字元。依原樣顯示（單一語言）。 |
 | `description` | 選用，規則同 `label`。 |
@@ -130,8 +130,8 @@ if [ "$(getprop ro.miui.ui.version.name)" = "" ]; then
   exit 2
 fi
 
-echo "Mode: ${KSU_PARAM_MODE:-a}"
-if [ "$KSU_PARAM_ENABLE_FASTBOOT" = "true" ]; then
+echo "Mode: ${KERNMON_PARAM_MODE:-a}"
+if [ "$KERNMON_PARAM_ENABLE_FASTBOOT" = "true" ]; then
   sh "$MODPATH/fastboot.sh" || exit 1
 fi
 echo "Done"
@@ -139,13 +139,13 @@ echo "Done"
 
 ## 相容舊版管理器
 
-不支援一次性腳本的管理器會將 ZIP 當作一般模組安裝，其 Action 按鈕會執行 `action.sh`。請確保 `action.sh` 在這種情況下也能運作：此時 `KSU_ONESHOT`、`MODPATH` 與 `KSU_PARAM_*` 都未設定，工作目錄為模組目錄。像上面的範例一樣退回預設值：
+不支援一次性腳本的管理器會將 ZIP 當作一般模組安裝，其 Action 按鈕會執行 `action.sh`。請確保 `action.sh` 在這種情況下也能運作：此時 `KERNMON_ONESHOT`、`MODPATH` 與 `KERNMON_PARAM_*` 都未設定，工作目錄為模組目錄。像上面的範例一樣退回預設值：
 
 ```sh
 MODPATH=${MODPATH:-${0%/*}}
-MODE=${KSU_PARAM_MODE:-a}
+MODE=${KERNMON_PARAM_MODE:-a}
 ```
 
 ## 發佈
 
-要在 [KernelSU Modules](https://modules.kernelsu.org) 上發佈一次性腳本，請在 `module.yaml` 中設定 `kind: script`。倉庫規則請參閱 [Script entries](https://github.com/KernelSU-Modules/tools/blob/main/docs/developers/module-yaml.md#script-entries-kind-script)。
+要在 [KernMon Modules](https://modules.kernmon.org) 上發佈一次性腳本，請在 `module.yaml` 中設定 `kind: script`。倉庫規則請參閱 [Script entries](https://github.com/KernMon-Modules/tools/blob/main/docs/developers/module-yaml.md#script-entries-kind-script)。

@@ -1,6 +1,6 @@
 # モジュール設定
 
-KernelSU は、モジュールが永続的または一時的なキー値設定を保存できる組み込みの設定システムを提供します。設定は `/data/adb/ksu/module_configs/<module_id>/` にバイナリ形式で保存され、以下の特性があります:
+KernMon は、モジュールが永続的または一時的なキー値設定を保存できる組み込みの設定システムを提供します。設定は `/data/adb/kernmon/module_configs/<module_id>/` にバイナリ形式で保存され、以下の特性があります:
 
 ## 設定タイプ
 
@@ -11,44 +11,44 @@ KernelSU は、モジュールが永続的または一時的なキー値設定�
 
 ## モジュールスクリプトでの設定の使用
 
-すべてのモジュールスクリプト(`post-fs-data.sh`、`service.sh`、`boot-completed.sh` など)は、`KSU_MODULE` 環境変数がモジュール ID に設定された状態で実行されます。`ksud module config` コマンドを使用してモジュールの設定を管理できます:
+すべてのモジュールスクリプト(`post-fs-data.sh`、`service.sh`、`boot-completed.sh` など)は、`KERNMON_MODULE` 環境変数がモジュール ID に設定された状態で実行されます。`kernmond module config` コマンドを使用してモジュールの設定を管理できます:
 
 ```bash
 # 設定値を取得
-value=$(ksud module config get my_setting)
+value=$(kernmond module config get my_setting)
 
 # 永続設定値を設定
-ksud module config set my_setting "some value"
+kernmond module config set my_setting "some value"
 
 # 一時設定値を設定(再起動後にクリア)
-ksud module config set --temp runtime_state "active"
+kernmond module config set --temp runtime_state "active"
 
 # stdinから値を設定(複数行や複雑なデータに便利)
-ksud module config set my_key <<EOF
+kernmond module config set my_key <<EOF
 複数行
 テキスト値
 EOF
 
 # またはコマンドからパイプ
-echo "value" | ksud module config set my_key
+echo "value" | kernmond module config set my_key
 
 # 明示的なstdinフラグ
-cat file.json | ksud module config set json_data --stdin
+cat file.json | kernmond module config set json_data --stdin
 
 # すべての設定エントリを一覧表示(永続と一時をマージ)
-ksud module config list
+kernmond module config list
 
 # 設定エントリを削除
-ksud module config delete my_setting
+kernmond module config delete my_setting
 
 # 一時設定エントリを削除
-ksud module config delete --temp runtime_state
+kernmond module config delete --temp runtime_state
 
 # すべての永続設定をクリア
-ksud module config clear
+kernmond module config clear
 
 # すべての一時設定をクリア
-ksud module config clear --temp
+kernmond module config clear --temp
 ```
 
 ## 検証制限
@@ -69,7 +69,7 @@ ksud module config clear --temp
 
 - **起動時**:すべての一時設定が post-fs-data ステージでクリアされます
 - **モジュールアンインストール時**:すべての設定(永続と一時)が自動的に削除されます
-- 設定はバイナリ形式で保存され、マジックナンバー `0x4b53554d`("KSUM")とバージョン検証を使用します
+- 設定はバイナリ形式で保存され、マジックナンバー `0x4b53554d`("KERNMON")とバージョン検証を使用します
 
 ## ユースケース
 
@@ -85,7 +85,7 @@ ksud module config clear --temp
 - 再起動後も保持すべきユーザー設定には永続設定を使用
 - 起動時にリセットすべきランタイム状態や機能フラグには一時設定を使用
 - スクリプトで設定値を使用する前に検証する
-- 設定の問題をデバッグするには `ksud module config list` コマンドを使用
+- 設定の問題をデバッグするには `kernmond module config list` コマンドを使用
 :::
 
 ## 高級機能
@@ -98,7 +98,7 @@ ksud module config clear --temp
 
 ```bash
 # モジュール説明をオーバーライド
-ksud module config set override.description "マネージャーに表示されるカスタム説明"
+kernmond module config set override.description "マネージャーに表示されるカスタム説明"
 ```
 
 モジュールリストを取得する際、`override.description` 設定が存在する場合、`module.prop` の元の説明が置き換えられます。これは以下の場合に便利です:
@@ -108,7 +108,7 @@ ksud module config set override.description "マネージャーに表示され�
 
 ### 管理対象機能の宣言
 
-モジュールは `manage.<feature>` 設定パターンを使用して、管理する KernelSU 機能を宣言できます。サポートされている機能は、KernelSU 内部の `FeatureId` 列挙型に対応しています:
+モジュールは `manage.<feature>` 設定パターンを使用して、管理する KernMon 機能を宣言できます。サポートされている機能は、KernMon 内部の `FeatureId` 列挙型に対応しています:
 
 **サポートされている機能:**
 - `su_compat` - SU 互換モード
@@ -116,13 +116,13 @@ ksud module config set override.description "マネージャーに表示され�
 
 ```bash
 # このモジュールが SU 互換性を管理し、有効にすることを宣言
-ksud module config set manage.su_compat true
+kernmond module config set manage.su_compat true
 
 # このモジュールがカーネルアンマウントを管理し、無効にすることを宣言
-ksud module config set manage.kernel_umount false
+kernmond module config set manage.kernel_umount false
 
 # 機能管理を削除(モジュールはこの機能を制御しなくなります)
-ksud module config delete manage.su_compat
+kernmond module config delete manage.su_compat
 ```
 
 **動作原理:**
@@ -131,10 +131,10 @@ ksud module config delete manage.su_compat
 - 機能の管理を停止するには、設定キーを完全に削除します
 
 管理対象機能は、モジュールリスト API を通じて `managedFeatures` フィールド(カンマ区切りの文字列)として公開されます。これにより以下が可能になります:
-- KernelSU マネージャーがどのモジュールがどの KernelSU 機能を管理しているかを検出
+- KernMon マネージャーがどのモジュールがどの KernMon 機能を管理しているかを検出
 - 複数のモジュールが同じ機能を管理しようとした際の競合を防止
-- モジュールとコア KernelSU 機能間のより良い調整
+- モジュールとコア KernMon 機能間のより良い調整
 
 ::: warning サポートされている機能のみ
-上記にリストされた事前定義された機能名(`su_compat`、`kernel_umount`)のみを使用してください。これらは実際の KernelSU 内部機能に対応しています。他の機能名を使用してもエラーにはなりませんが、機能的な目的はありません。
+上記にリストされた事前定義された機能名(`su_compat`、`kernel_umount`)のみを使用してください。これらは実際の KernMon 内部機能に対応しています。他の機能名を使用してもエラーにはなりませんが、機能的な目的はありません。
 :::

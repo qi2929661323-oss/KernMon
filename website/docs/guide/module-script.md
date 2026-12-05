@@ -1,10 +1,10 @@
 ---
-description: One-shot scripts are module-style ZIP files that the KernelSU manager runs once in a root shell instead of installing. Covers package layout, params.json, and publishing.
+description: One-shot scripts are module-style ZIP files that the KernMon manager runs once in a root shell instead of installing. Covers package layout, params.json, and publishing.
 ---
 
 # One-shot scripts
 
-A one-shot script is a ZIP that the KernelSU manager **runs once** instead of installing. It is packaged like a module, but nothing stays on the device: the manager extracts the ZIP to a private directory, asks for the parameters it declares, shows the `action.sh` source and runs it in a root shell. Use it for tasks such as unlocking a hidden setting or exporting a log; anything that must run at boot or modify the system partitions should be a [module](module.md).
+A one-shot script is a ZIP that the KernMon manager **runs once** instead of installing. It is packaged like a module, but nothing stays on the device: the manager extracts the ZIP to a private directory, asks for the parameters it declares, shows the `action.sh` source and runs it in a root shell. Use it for tasks such as unlocking a hidden setting or exporting a log; anything that must run at boot or modify the system partitions should be a [module](module.md).
 
 ## Package layout
 
@@ -37,7 +37,7 @@ Do not ship module-only files such as `post-fs-data.sh`, `service.sh`, `system.p
 
 There are two ways to run a one-shot script:
 
-- **From the module store**: entries of the [KernelSU Modules](https://modules.kernelsu.org) registry with `kind: script` show a "Script" badge and a **Run** button instead of **Install**. The download is checked against the registry's size and SHA-256, and `module.prop` must carry the registered `id`.
+- **From the module store**: entries of the [KernMon Modules](https://modules.kernmon.org) registry with `kind: script` show a "Script" badge and a **Run** button instead of **Install**. The download is checked against the registry's size and SHA-256, and `module.prop` must carry the registered `id`.
 - **From a local ZIP**: if you pick a single ZIP from storage (or open one from another app) and its `module.prop` has `oneshot=true`, the run page opens instead of the installer. The page also offers **Install as module anyway**.
 
 Before running, the manager checks that `module.prop` declares `oneshot` with a valid `id` and that `action.sh` exists at the ZIP root, then extracts the ZIP. Absolute paths, `..`, symlinks and special files are rejected, and the extracted contents are limited to 64 MiB and 4096 entries.
@@ -45,7 +45,7 @@ Before running, the manager checks that `module.prop` declares `oneshot` with a 
 The run page shows the parameter form, the `action.sh` source and the last run on this device. After a confirmation, the manager runs the script in a new root shell in the global mount namespace, like a module's Action button:
 
 ```sh
-cd <dir> && <env> /data/adb/ksu/bin/busybox sh ./action.sh </dev/null
+cd <dir> && <env> /data/adb/kernmon/bin/busybox sh ./action.sh </dev/null
 ```
 
 The output is shown like the Action output and can be saved. The extracted directory is removed afterwards. The manager only remembers the last run (version and exit code); there is no installed state and no update check.
@@ -55,14 +55,14 @@ The output is shown like the Action output and can be saved. The extracted direc
 | Variable | Value |
 | --- | --- |
 | `ASH_STANDALONE` | `1` |
-| `KSU` | `true` |
-| `KSU_VER`, `KSU_VER_CODE`, `KSU_KERNEL_VER_CODE` | KernelSU versions, as for modules |
-| `KSU_LATE_LOAD` | `1` in [late-load mode](module.md#late-load-mode) only |
-| `KSU_MODULE` | the script ID |
-| `KSU_ONESHOT` | `1`, to tell a one-shot run from the Action button of an installed module |
+| `KernMon` | `true` |
+| `KERNMON_VER`, `KERNMON_VER_CODE`, `KERNMON_KERNEL_VER_CODE` | KernMon versions, as for modules |
+| `KERNMON_LATE_LOAD` | `1` in [late-load mode](module.md#late-load-mode) only |
+| `KERNMON_MODULE` | the script ID |
+| `KERNMON_ONESHOT` | `1`, to tell a one-shot run from the Action button of an installed module |
 | `MODPATH` | the extraction directory; read your data files from here |
-| `PATH` | `$PATH:/data/adb/ksu/bin` |
-| `KSU_PARAM_<KEY>` | one per parameter, see [`params.json`](#params-json) |
+| `PATH` | `$PATH:/data/adb/kernmon/bin` |
+| `KERNMON_PARAM_<KEY>` | one per parameter, see [`params.json`](#params-json) |
 
 Stdin is `/dev/null`, so the script cannot read input interactively; declare parameters instead.
 
@@ -76,7 +76,7 @@ Stdin is `/dev/null`, so the script cannot read input interactively; declare par
 
 ## `params.json` {#params-json}
 
-`params.json` is optional. It lives at the ZIP root, is UTF-8 JSON and is at most 64 KiB. The manager builds a form from it and passes every value to `action.sh` as `KSU_PARAM_<KEY>`.
+`params.json` is optional. It lives at the ZIP root, is UTF-8 JSON and is at most 64 KiB. The manager builds a form from it and passes every value to `action.sh` as `KERNMON_PARAM_<KEY>`.
 
 ```json
 {
@@ -102,7 +102,7 @@ Stdin is `/dev/null`, so the script cannot read input interactively; declare par
 | --- | --- |
 | `schemaVersion` | Must be `1`. |
 | `params` | Up to 16 parameters. |
-| `key` | `^[A-Z][A-Z0-9_]{0,31}$`, unique. The value reaches the script as `KSU_PARAM_<key>`. |
+| `key` | `^[A-Z][A-Z0-9_]{0,31}$`, unique. The value reaches the script as `KERNMON_PARAM_<key>`. |
 | `type` | `bool`, `enum`, `string` or `int`. |
 | `label` | Required, 1–200 characters. Labels are shown as written (single-language). |
 | `description` | Optional, same rules as `label`. |
@@ -134,8 +134,8 @@ if [ "$(getprop ro.miui.ui.version.name)" = "" ]; then
   exit 2
 fi
 
-echo "Mode: ${KSU_PARAM_MODE:-a}"
-if [ "$KSU_PARAM_ENABLE_FASTBOOT" = "true" ]; then
+echo "Mode: ${KERNMON_PARAM_MODE:-a}"
+if [ "$KERNMON_PARAM_ENABLE_FASTBOOT" = "true" ]; then
   sh "$MODPATH/fastboot.sh" || exit 1
 fi
 echo "Done"
@@ -143,13 +143,13 @@ echo "Done"
 
 ## Compatibility with older managers
 
-Managers without one-shot support install the ZIP as a regular module whose Action button runs `action.sh`. Keep `action.sh` working in that case too: there `KSU_ONESHOT`, `MODPATH` and `KSU_PARAM_*` are not set and the working directory is the module directory. Fall back to defaults, as in the example above:
+Managers without one-shot support install the ZIP as a regular module whose Action button runs `action.sh`. Keep `action.sh` working in that case too: there `KERNMON_ONESHOT`, `MODPATH` and `KERNMON_PARAM_*` are not set and the working directory is the module directory. Fall back to defaults, as in the example above:
 
 ```sh
 MODPATH=${MODPATH:-${0%/*}}
-MODE=${KSU_PARAM_MODE:-a}
+MODE=${KERNMON_PARAM_MODE:-a}
 ```
 
 ## Publishing
 
-To publish a one-shot script on [KernelSU Modules](https://modules.kernelsu.org), set `kind: script` in `module.yaml`. See [Script entries](https://github.com/KernelSU-Modules/tools/blob/main/docs/developers/module-yaml.md#script-entries-kind-script) for the registry rules.
+To publish a one-shot script on [KernMon Modules](https://modules.kernmon.org), set `kind: script` in `module.yaml`. See [Script entries](https://github.com/KernMon-Modules/tools/blob/main/docs/developers/module-yaml.md#script-entries-kind-script) for the registry rules.

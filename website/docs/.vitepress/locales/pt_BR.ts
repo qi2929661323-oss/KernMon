@@ -18,16 +18,16 @@ export default defineConfig({
     },
 
     socialLinks: [
-      { icon: 'github', link: 'https://github.com/tiann/KernelSU' }
+      { icon: 'github', link: 'https://github.com/your-org/KernMon' }
     ],
 
     footer: {
         message: 'Lançado sob a Licença GPL3',
-        copyright: 'Copyright © 2022-presente Desenvolvedores do KernelSU.'
+        copyright: 'Copyright © 2022-presente Desenvolvedores do KernMon.'
     },
 
     editLink: {
-        pattern: 'https://github.com/tiann/KernelSU/edit/main/website/docs/:path',
+        pattern: 'https://github.com/your-org/KernMon/edit/main/website/docs/:path',
         text: 'Edite esta página no GitHub'
     }
   }
@@ -35,7 +35,7 @@ export default defineConfig({
 
 function nav() {
   return [
-    { text: 'Guia', link: '/pt_BR/guide/what-is-kernelsu' },
+    { text: 'Guia', link: '/pt_BR/guide/what-is-kernmon' },
   ]
 }
 
@@ -44,7 +44,7 @@ function sidebarGuide() {
     {
         text: 'Guia',
         items: [
-          { text: 'O que é KernelSU?', link: '/pt_BR/guide/what-is-kernelsu' },
+          { text: 'O que é KernMon?', link: '/pt_BR/guide/what-is-kernmon' },
           { text: 'Diferenças com Magisk', link: '/pt_BR/guide/difference-with-magisk' },
           { text: 'Instalação', link: '/pt_BR/guide/installation' },
           { text: 'Como compilar', link: '/pt_BR/guide/how-to-build' },

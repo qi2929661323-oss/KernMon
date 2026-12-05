@@ -17,39 +17,39 @@
 #include "util.h"
 #include "klog.h" // IWYU pragma: keep
 
-#define KSU_DRIVER_PERMISSION_SU_SESSION (1UL << 0)
+#define KERNMON_DRIVER_PERMISSION_SU_SESSION (1UL << 0)
 
-struct ksu_driver_context {
+struct kernmon_driver_context {
     unsigned long permissions;
 };
 
-struct ksu_install_fd_tw {
+struct kernmon_install_fd_tw {
     struct callback_head cb;
     int __user *outp;
 };
 
-static int anon_ksu_release(struct inode *inode, struct file *filp)
+static int anon_kernmon_release(struct inode *inode, struct file *filp)
 {
     kfree(filp->private_data);
-    pr_info("ksu fd released\n");
+    pr_info("kernmon fd released\n");
     return 0;
 }
 
-static long anon_ksu_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
+static long anon_kernmon_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
 {
-    return ksu_supercall_handle_ioctl(filp, cmd, (void __user *)arg);
+    return kernmon_supercall_handle_ioctl(filp, cmd, (void __user *)arg);
 }
 
-static const struct file_operations anon_ksu_fops = {
+static const struct file_operations anon_kernmon_fops = {
     .owner = THIS_MODULE,
-    .unlocked_ioctl = anon_ksu_ioctl,
-    .compat_ioctl = anon_ksu_ioctl,
-    .release = anon_ksu_release,
+    .unlocked_ioctl = anon_kernmon_ioctl,
+    .compat_ioctl = anon_kernmon_ioctl,
+    .release = anon_kernmon_release,
 };
 
-static int ksu_install_fd_with_permissions(unsigned int fd_flags, unsigned long permissions)
+static int kernmon_install_fd_with_permissions(unsigned int fd_flags, unsigned long permissions)
 {
-    struct ksu_driver_context *context;
+    struct kernmon_driver_context *context;
     struct file *filp;
     const char *name;
     int fd;
@@ -59,55 +59,55 @@ static int ksu_install_fd_with_permissions(unsigned int fd_flags, unsigned long 
         return -ENOMEM;
 
     context->permissions = permissions;
-    name = permissions & KSU_DRIVER_PERMISSION_SU_SESSION ? "[kernmon_su]" : "[kernmon]";
+    name = permissions & KERNMON_DRIVER_PERMISSION_SU_SESSION ? "[kernmon_driver_su]" : "[kernmon_driver]";
 
     fd = get_unused_fd_flags(fd_flags);
     if (fd < 0) {
-        pr_err("ksu_install_fd: failed to get unused fd\n");
+        pr_err("kernmon_install_fd: failed to get unused fd\n");
         kfree(context);
         return fd;
     }
 
-    filp = anon_inode_getfile(name, &anon_ksu_fops, context, O_RDWR);
+    filp = anon_inode_getfile(name, &anon_kernmon_fops, context, O_RDWR);
     if (IS_ERR(filp)) {
-        pr_err("ksu_install_fd: failed to create anon inode file\n");
+        pr_err("kernmon_install_fd: failed to create anon inode file\n");
         put_unused_fd(fd);
         kfree(context);
         return PTR_ERR(filp);
     }
 
     fd_install(fd, filp);
-    pr_info("ksu fd installed: %d for pid %d\n", fd, current->pid);
+    pr_info("kernmon fd installed: %d for pid %d\n", fd, current->pid);
     return fd;
 }
 
-int ksu_install_fd(void)
+int kernmon_install_fd(void)
 {
-    return ksu_install_fd_with_permissions(O_CLOEXEC, 0);
+    return kernmon_install_fd_with_permissions(O_CLOEXEC, 0);
 }
 
-int ksu_install_su_fd(void)
+int kernmon_install_su_fd(void)
 {
-    // This descriptor must be installed after the exec into ksud.
-    return ksu_install_fd_with_permissions(O_CLOEXEC, KSU_DRIVER_PERMISSION_SU_SESSION);
+    // This descriptor must be installed after the exec into kernmond.
+    return kernmon_install_fd_with_permissions(O_CLOEXEC, KERNMON_DRIVER_PERMISSION_SU_SESSION);
 }
 
-bool ksu_is_su_session_fd(const struct file *filp)
+bool kernmon_is_su_session_fd(const struct file *filp)
 {
-    const struct ksu_driver_context *context = filp->private_data;
+    const struct kernmon_driver_context *context = filp->private_data;
 
-    return context && (context->permissions & KSU_DRIVER_PERMISSION_SU_SESSION);
+    return context && (context->permissions & KERNMON_DRIVER_PERMISSION_SU_SESSION);
 }
 
-static void ksu_install_fd_tw_func(struct callback_head *cb)
+static void kernmon_install_fd_tw_func(struct callback_head *cb)
 {
-    struct ksu_install_fd_tw *tw = container_of(cb, struct ksu_install_fd_tw, cb);
-    int fd = ksu_install_fd();
+    struct kernmon_install_fd_tw *tw = container_of(cb, struct kernmon_install_fd_tw, cb);
+    int fd = kernmon_install_fd();
 
-    pr_info("[%d] install ksu fd: %d\n", current->pid, fd);
+    pr_info("[%d] install kernmon fd: %d\n", current->pid, fd);
     if (copy_to_user(tw->outp, &fd, sizeof(fd))) {
-        pr_err("install ksu fd reply err\n");
-        ksu_close_fd(fd);
+        pr_err("install kernmon fd reply err\n");
+        kernmon_close_fd(fd);
     }
 
     kfree(tw);
@@ -119,8 +119,8 @@ static int reboot_handler_pre(struct kprobe *p, struct pt_regs *regs)
     int magic1 = (int)PT_REGS_SYSCALL_PARM1(real_regs);
     int magic2 = (int)PT_REGS_PARM2(real_regs);
 
-    if (magic1 == KSU_INSTALL_MAGIC1 && magic2 == KSU_INSTALL_MAGIC2) {
-        struct ksu_install_fd_tw *tw;
+    if (magic1 == KERNMON_INSTALL_MAGIC1 && magic2 == KERNMON_INSTALL_MAGIC2) {
+        struct kernmon_install_fd_tw *tw;
         unsigned long arg4 = (unsigned long)PT_REGS_SYSCALL_PARM4(real_regs);
 
         tw = kzalloc(sizeof(*tw), GFP_ATOMIC);
@@ -128,7 +128,7 @@ static int reboot_handler_pre(struct kprobe *p, struct pt_regs *regs)
             return 0;
 
         tw->outp = (int __user *)arg4;
-        tw->cb.func = ksu_install_fd_tw_func;
+        tw->cb.func = kernmon_install_fd_tw_func;
 
         if (task_work_add(current, &tw->cb, TWA_RESUME)) {
             kfree(tw);
@@ -144,11 +144,11 @@ static struct kprobe reboot_kp = {
     .pre_handler = reboot_handler_pre,
 };
 
-void __init ksu_supercalls_init(void)
+void __init kernmon_supercalls_init(void)
 {
     int rc;
 
-    ksu_supercall_dump_commands();
+    kernmon_supercall_dump_commands();
 
     rc = register_kprobe(&reboot_kp);
     if (rc) {
@@ -158,8 +158,8 @@ void __init ksu_supercalls_init(void)
     }
 }
 
-void __exit ksu_supercalls_exit(void)
+void __exit kernmon_supercalls_exit(void)
 {
     unregister_kprobe(&reboot_kp);
-    ksu_supercall_cleanup_state();
+    kernmon_supercall_cleanup_state();
 }

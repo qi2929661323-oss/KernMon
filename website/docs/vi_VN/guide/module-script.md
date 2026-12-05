@@ -1,6 +1,6 @@
 # Script chạy một lần
 
-Script chạy một lần (one-shot script) là một tệp ZIP mà trình quản lý KernelSU **chạy một lần** thay vì cài đặt. Nó được đóng gói giống như một module, nhưng không có gì được giữ lại trên thiết bị: trình quản lý giải nén ZIP vào một thư mục riêng, hỏi các tham số mà nó khai báo, hiển thị mã nguồn `action.sh` và chạy nó trong root shell. Hãy dùng nó cho các tác vụ như mở khóa một cài đặt ẩn hoặc xuất log; mọi thứ cần chạy khi khởi động hoặc sửa đổi các phân vùng hệ thống nên là một [module](module.md).
+Script chạy một lần (one-shot script) là một tệp ZIP mà trình quản lý KernMon **chạy một lần** thay vì cài đặt. Nó được đóng gói giống như một module, nhưng không có gì được giữ lại trên thiết bị: trình quản lý giải nén ZIP vào một thư mục riêng, hỏi các tham số mà nó khai báo, hiển thị mã nguồn `action.sh` và chạy nó trong root shell. Hãy dùng nó cho các tác vụ như mở khóa một cài đặt ẩn hoặc xuất log; mọi thứ cần chạy khi khởi động hoặc sửa đổi các phân vùng hệ thống nên là một [module](module.md).
 
 ## Cấu trúc gói
 
@@ -33,7 +33,7 @@ Không đưa vào các tệp chỉ dành cho module như `post-fs-data.sh`, `ser
 
 Có hai cách để chạy một script chạy một lần:
 
-- **Từ kho module**: các mục trong registry [KernelSU Modules](https://modules.kernelsu.org) có `kind: script` hiển thị huy hiệu "Script" và nút **Run** thay vì **Cài đặt**. Tệp tải xuống được kiểm tra theo kích thước và SHA-256 của registry, và `module.prop` phải mang `id` đã đăng ký.
+- **Từ kho module**: các mục trong registry [KernMon Modules](https://modules.kernmon.org) có `kind: script` hiển thị huy hiệu "Script" và nút **Run** thay vì **Cài đặt**. Tệp tải xuống được kiểm tra theo kích thước và SHA-256 của registry, và `module.prop` phải mang `id` đã đăng ký.
 - **Từ tệp ZIP cục bộ**: nếu bạn chọn một tệp ZIP duy nhất từ bộ nhớ (hoặc mở nó từ một ứng dụng khác) và `module.prop` của nó có `oneshot=true`, trang chạy sẽ mở ra thay vì trình cài đặt. Trang này cũng cung cấp tùy chọn **Install as module anyway**.
 
 Trước khi chạy, trình quản lý kiểm tra rằng `module.prop` khai báo `oneshot` với một `id` hợp lệ và `action.sh` tồn tại ở thư mục gốc của ZIP, sau đó giải nén ZIP. Các đường dẫn tuyệt đối, `..`, liên kết tượng trưng và tệp đặc biệt bị từ chối, và nội dung giải nén bị giới hạn ở 64 MiB và 4096 mục.
@@ -41,7 +41,7 @@ Trước khi chạy, trình quản lý kiểm tra rằng `module.prop` khai báo
 Trang chạy hiển thị biểu mẫu tham số, mã nguồn `action.sh` và lần chạy gần nhất trên thiết bị này. Sau khi xác nhận, trình quản lý chạy script trong một root shell mới ở mount namespace toàn cục, giống như nút hành động (Action) của module:
 
 ```sh
-cd <dir> && <env> /data/adb/ksu/bin/busybox sh ./action.sh </dev/null
+cd <dir> && <env> /data/adb/kernmon/bin/busybox sh ./action.sh </dev/null
 ```
 
 Đầu ra được hiển thị giống như đầu ra của Action và có thể được lưu lại. Thư mục giải nén sẽ bị xóa sau đó. Trình quản lý chỉ ghi nhớ lần chạy gần nhất (phiên bản và mã thoát); không có trạng thái đã cài đặt và không kiểm tra cập nhật.
@@ -51,14 +51,14 @@ cd <dir> && <env> /data/adb/ksu/bin/busybox sh ./action.sh </dev/null
 | Biến | Giá trị |
 | --- | --- |
 | `ASH_STANDALONE` | `1` |
-| `KSU` | `true` |
-| `KSU_VER`, `KSU_VER_CODE`, `KSU_KERNEL_VER_CODE` | các phiên bản KernelSU, giống như với module |
-| `KSU_LATE_LOAD` | `1` chỉ trong [chế độ late-load](module.md#late-load-mode) |
-| `KSU_MODULE` | ID của script |
-| `KSU_ONESHOT` | `1`, để phân biệt lần chạy one-shot với nút Action của một module đã cài đặt |
+| `KernMon` | `true` |
+| `KERNMON_VER`, `KERNMON_VER_CODE`, `KERNMON_KERNEL_VER_CODE` | các phiên bản KernMon, giống như với module |
+| `KERNMON_LATE_LOAD` | `1` chỉ trong [chế độ late-load](module.md#late-load-mode) |
+| `KERNMON_MODULE` | ID của script |
+| `KERNMON_ONESHOT` | `1`, để phân biệt lần chạy one-shot với nút Action của một module đã cài đặt |
 | `MODPATH` | thư mục giải nén; hãy đọc các tệp dữ liệu của bạn từ đây |
-| `PATH` | `$PATH:/data/adb/ksu/bin` |
-| `KSU_PARAM_<KEY>` | mỗi tham số một biến, xem [`params.json`](#params-json) |
+| `PATH` | `$PATH:/data/adb/kernmon/bin` |
+| `KERNMON_PARAM_<KEY>` | mỗi tham số một biến, xem [`params.json`](#params-json) |
 
 Stdin là `/dev/null`, vì vậy script không thể đọc đầu vào một cách tương tác; hãy khai báo tham số thay thế.
 
@@ -72,7 +72,7 @@ Stdin là `/dev/null`, vì vậy script không thể đọc đầu vào một c�
 
 ## `params.json` {#params-json}
 
-`params.json` là tùy chọn. Nó nằm ở thư mục gốc của ZIP, là JSON UTF-8 và có kích thước tối đa 64 KiB. Trình quản lý xây dựng biểu mẫu từ nó và truyền mọi giá trị cho `action.sh` dưới dạng `KSU_PARAM_<KEY>`.
+`params.json` là tùy chọn. Nó nằm ở thư mục gốc của ZIP, là JSON UTF-8 và có kích thước tối đa 64 KiB. Trình quản lý xây dựng biểu mẫu từ nó và truyền mọi giá trị cho `action.sh` dưới dạng `KERNMON_PARAM_<KEY>`.
 
 ```json
 {
@@ -98,7 +98,7 @@ Stdin là `/dev/null`, vì vậy script không thể đọc đầu vào một c�
 | --- | --- |
 | `schemaVersion` | Phải là `1`. |
 | `params` | Tối đa 16 tham số. |
-| `key` | `^[A-Z][A-Z0-9_]{0,31}$`, duy nhất. Giá trị được truyền tới script dưới dạng `KSU_PARAM_<key>`. |
+| `key` | `^[A-Z][A-Z0-9_]{0,31}$`, duy nhất. Giá trị được truyền tới script dưới dạng `KERNMON_PARAM_<key>`. |
 | `type` | `bool`, `enum`, `string` hoặc `int`. |
 | `label` | Bắt buộc, 1–200 ký tự. Nhãn được hiển thị đúng như khi viết (chỉ một ngôn ngữ). |
 | `description` | Tùy chọn, quy tắc giống như `label`. |
@@ -130,8 +130,8 @@ if [ "$(getprop ro.miui.ui.version.name)" = "" ]; then
   exit 2
 fi
 
-echo "Mode: ${KSU_PARAM_MODE:-a}"
-if [ "$KSU_PARAM_ENABLE_FASTBOOT" = "true" ]; then
+echo "Mode: ${KERNMON_PARAM_MODE:-a}"
+if [ "$KERNMON_PARAM_ENABLE_FASTBOOT" = "true" ]; then
   sh "$MODPATH/fastboot.sh" || exit 1
 fi
 echo "Done"
@@ -139,13 +139,13 @@ echo "Done"
 
 ## Tương thích với trình quản lý cũ
 
-Các trình quản lý không hỗ trợ one-shot sẽ cài đặt ZIP như một module thông thường, có nút Action chạy `action.sh`. Hãy giữ cho `action.sh` cũng hoạt động trong trường hợp đó: khi ấy `KSU_ONESHOT`, `MODPATH` và `KSU_PARAM_*` không được đặt và thư mục làm việc là thư mục module. Hãy dùng giá trị mặc định thay thế, như trong ví dụ ở trên:
+Các trình quản lý không hỗ trợ one-shot sẽ cài đặt ZIP như một module thông thường, có nút Action chạy `action.sh`. Hãy giữ cho `action.sh` cũng hoạt động trong trường hợp đó: khi ấy `KERNMON_ONESHOT`, `MODPATH` và `KERNMON_PARAM_*` không được đặt và thư mục làm việc là thư mục module. Hãy dùng giá trị mặc định thay thế, như trong ví dụ ở trên:
 
 ```sh
 MODPATH=${MODPATH:-${0%/*}}
-MODE=${KSU_PARAM_MODE:-a}
+MODE=${KERNMON_PARAM_MODE:-a}
 ```
 
 ## Xuất bản
 
-Để xuất bản một script chạy một lần trên [KernelSU Modules](https://modules.kernelsu.org), hãy đặt `kind: script` trong `module.yaml`. Xem [Script entries](https://github.com/KernelSU-Modules/tools/blob/main/docs/developers/module-yaml.md#script-entries-kind-script) để biết các quy tắc của registry.
+Để xuất bản một script chạy một lần trên [KernMon Modules](https://modules.kernmon.org), hãy đặt `kind: script` trong `module.yaml`. Xem [Script entries](https://github.com/KernMon-Modules/tools/blob/main/docs/developers/module-yaml.md#script-entries-kind-script) để biết các quy tắc của registry.

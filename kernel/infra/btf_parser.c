@@ -9,7 +9,7 @@
 
 #include "klog.h"
 
-int ksu_btf_field(const char *structure, const char *member, u32 kind, u32 size, struct ksu_btf_field *field)
+int kernmon_btf_field(const char *structure, const char *member, u32 kind, u32 size, struct kernmon_btf_field *field)
 {
     const struct btf *btf;
     const struct btf_type *type;

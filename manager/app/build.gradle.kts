@@ -22,11 +22,12 @@ val androidTargetCompatibility = rootProject.extra["androidTargetCompatibility"]
 val managerVersionCode = rootProject.extra["managerVersionCode"] as Int
 val managerVersionName = rootProject.extra["managerVersionName"] as String
 
+val localBuild = System.getenv("KERNMON_LOCAL_BUILD") == "1"
 val isPrBuild = project.findProperty("IS_PR_BUILD")?.toString()?.toBoolean() ?: false
 val defaultManagerPackageName = if (isPrBuild) "com.kernmon.manager.pr" else "com.kernmon.manager"
 val defaultManagerName = if (isPrBuild) "KernMon PR" else "KernMon"
-val managerPackageName = project.findProperty("KSU_PACKAGE_NAME")?.toString() ?: defaultManagerPackageName
-val managerName = project.findProperty("KSU_NAME")?.toString() ?: defaultManagerName
+val managerPackageName = project.findProperty("KERNMON_PACKAGE_NAME")?.toString() ?: defaultManagerPackageName
+val managerName = project.findProperty("KERNMON_NAME")?.toString() ?: defaultManagerName
 
 apksign {
     storeFileProperty = "KEYSTORE_FILE"
@@ -37,7 +38,11 @@ apksign {
 
 protobuf {
     protoc {
-        artifact = libs.protobuf.protoc.get().toString()
+        if (localBuild) {
+            path = System.getenv("KERNMON_PROTOC")
+        } else {
+            artifact = libs.protobuf.protoc.get().toString()
+        }
     }
     generateProtoTasks {
         ofNonTest().forEach { task ->
@@ -61,11 +66,11 @@ val baseCFlags = listOf(
 val baseCppFlags = baseCFlags + "-fno-rtti"
 
 android {
-    namespace = "me.weishu.kernelsu"
+    namespace = "com.kernmon.manager"
 
     buildTypes {
         debug {
-            externalNativeBuild {
+            if (!localBuild) externalNativeBuild {
                 cmake {
                     arguments += listOf("-DCMAKE_CXX_FLAGS_DEBUG=-Og", "-DCMAKE_C_FLAGS_DEBUG=-Og")
                 }
@@ -76,7 +81,7 @@ android {
             isShrinkResources = true
             vcsInfo.include = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            externalNativeBuild {
+            if (!localBuild) externalNativeBuild {
                 cmake {
                     arguments += "-DDEBUG_SYMBOLS_PATH=${layout.buildDirectory.get().asFile.absolutePath}/symbols"
                     arguments += "-DCMAKE_BUILD_TYPE=Release"
@@ -105,7 +110,7 @@ android {
         buildConfig = true
         resValues = true
         compose = true
-        prefab = true
+        prefab = !localBuild
     }
 
     packaging {
@@ -118,7 +123,7 @@ android {
         }
     }
 
-    externalNativeBuild {
+    if (!localBuild) externalNativeBuild {
         cmake {
             path = file("src/main/cpp/CMakeLists.txt")
         }
@@ -139,7 +144,7 @@ android {
             }
     }
     buildToolsVersion = androidBuildToolsVersion
-    ndkVersion = androidCompileNdkVersion
+    if (!localBuild) ndkVersion = androidCompileNdkVersion
 
     defaultConfig {
         minSdk = androidMinSdkVersion
@@ -151,7 +156,7 @@ android {
         buildConfigField("boolean", "IS_PR_BUILD", isPrBuild.toString())
         resValue("string", "app_name", managerName)
 
-        externalNativeBuild {
+        if (!localBuild) externalNativeBuild {
             cmake {
                 arguments += "-DANDROID_STL=none"
                 cFlags += baseCFlags + "-std=c2x"
@@ -159,8 +164,10 @@ android {
             }
         }
 
-        ndk {
-            abiFilters += listOf("arm64-v8a", "x86_64", "riscv64")
+        if (localBuild) {
+            ndk { abiFilters += listOf("arm64-v8a") }
+        } else {
+            ndk { abiFilters += listOf("arm64-v8a", "x86_64", "riscv64") }
         }
     }
 

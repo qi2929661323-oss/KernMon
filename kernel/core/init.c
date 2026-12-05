@@ -13,13 +13,14 @@
 #include "klog.h" // IWYU pragma: keep
 #include "manager/manager_observer.h"
 #include "manager/throne_tracker.h"
+#include "hook/syscall_event_bridge.h"
 #include "hook/syscall_hook_manager.h"
 #include "hook/lsm_hook.h"
-#include "runtime/ksud.h"
-#include "runtime/ksud_boot.h"
+#include "runtime/kernmond.h"
+#include "runtime/kernmond_boot.h"
 #include "feature/sulog.h"
 #include "supercall/supercall.h"
-#include "ksu.h"
+#include "kernmon.h"
 #include "infra/file_wrapper.h"
 #include "selinux/selinux.h"
 #include "hook/syscall_hook.h"
@@ -30,7 +31,7 @@
 #include "infra/symbol_resolver.h"
 #include "preinit/preinit.h"
 
-#if defined(__x86_64__) && !defined(CONFIG_KSU_X86_PATCH_SYSCALL_DISPATCHER)
+#if defined(__x86_64__) && !defined(CONFIG_KERNMON_X86_PATCH_SYSCALL_DISPATCHER)
 #include <asm/cpufeature.h>
 #include <linux/version.h>
 #ifndef X86_FEATURE_INDIRECT_SAFE
@@ -41,7 +42,7 @@
 // workaround for A12-5.10 kernel
 // Some third-party kernel (e.g. linegaeOS) uses wrong toolchain, which supports
 // CC_HAVE_STACKPROTECTOR_SYSREG while gki's toolchain doesn't.
-// Therefore, ksu lkm, which uses gki toolchain, requires this __stack_chk_guard,
+// Therefore, kernmon lkm, which uses gki toolchain, requires this __stack_chk_guard,
 // while those third-party kernel can't provide.
 // Thus, we manually provide it instead of using kernel's
 #if defined(CONFIG_STACKPROTECTOR) &&                                                                                  \
@@ -73,30 +74,30 @@ __attribute__((naked)) int __init kernmon_init_early(void)
 #define NEED_OWN_STACKPROTECTOR 0
 #endif
 
-struct cred *ksu_cred;
-bool ksu_late_loaded;
+struct cred *kernmon_cred;
+bool kernmon_late_loaded;
 
-#ifdef CONFIG_KSU_DEBUG
+#ifdef CONFIG_KERNMON_DEBUG
 bool allow_shell = true;
 #else
 bool allow_shell = false;
 #endif
 module_param(allow_shell, bool, 0);
 
-bool ksu_no_custom_rc = false;
-module_param_named(norc, ksu_no_custom_rc, bool, 0);
+bool kernmon_no_custom_rc = false;
+module_param_named(norc, kernmon_no_custom_rc, bool, 0);
 
 #ifdef MODULE
-bool ksu_bundled = false;
-module_param_named(bundled, ksu_bundled, bool, 0);
+bool kernmon_bundled = false;
+module_param_named(bundled, kernmon_bundled, bool, 0);
 #endif
 
 int __init kernmon_init(void)
 {
     int ret;
 
-    pr_info("kernmon " __stringify(KERNEL_SU_VERSION) "\n");
-#if defined(__x86_64__) && !defined(CONFIG_KSU_X86_PATCH_SYSCALL_DISPATCHER)
+    pr_info("welcome to KernMon version " __stringify(KERNEL_SU_VERSION) ", package name " KERNMON_PACKAGE_NAME "\n");
+#if defined(__x86_64__) && !defined(CONFIG_KERNMON_X86_PATCH_SYSCALL_DISPATCHER)
     // If the kernel has the hardening patch, X86_FEATURE_INDIRECT_SAFE must be set
     if (!boot_cpu_has(X86_FEATURE_INDIRECT_SAFE)) {
         pr_alert("*************************************************************");
@@ -113,16 +114,16 @@ int __init kernmon_init(void)
 #endif
 
 #ifdef MODULE
-    ksu_late_loaded = (current->pid != 1);
+    kernmon_late_loaded = (current->pid != 1);
 #else
-    ksu_late_loaded = false;
+    kernmon_late_loaded = false;
 #endif
 
-#ifdef CONFIG_KSU_DEBUG
+#ifdef CONFIG_KERNMON_DEBUG
     pr_alert("*************************************************************");
     pr_alert("**     NOTICE NOTICE NOTICE NOTICE NOTICE NOTICE NOTICE    **");
     pr_alert("**                                                         **");
-    pr_alert("**         You are running KernMon in DEBUG mode           **");
+    pr_alert("**         You are running KernMon in DEBUG mode          **");
     pr_alert("**                                                         **");
     pr_alert("**     NOTICE NOTICE NOTICE NOTICE NOTICE NOTICE NOTICE    **");
     pr_alert("*************************************************************");
@@ -131,62 +132,63 @@ int __init kernmon_init(void)
         pr_alert("shell is allowed at init!");
     }
 
-    ksu_cred = prepare_creds();
-    if (!ksu_cred) {
+    kernmon_cred = prepare_creds();
+    if (!kernmon_cred) {
         pr_err("prepare cred failed!\n");
         return -ENOSYS;
     }
 
     pr_info("initializing symbol resolver\n");
-    ksu_init_symbol_resolver();
+    kernmon_init_symbol_resolver();
 
-    ret = ksu_selinux_inode_init();
+    ret = kernmon_selinux_inode_init();
     if (ret) {
-        put_cred(ksu_cred);
-        ksu_cred = NULL;
+        put_cred(kernmon_cred);
+        kernmon_cred = NULL;
         return ret;
     }
 
-    ksu_syscall_hook_init();
+    kernmon_syscall_hook_init();
 
     // Block modules early, before vendor modules are loaded in second stage.
-    ksu_module_blacklist_init();
+    kernmon_module_blacklist_init();
 
-    ksu_feature_init();
-    ksu_sulog_init();
-    ksu_adb_root_init();
-    ksu_lsm_hook_init();
-    ksu_selinux_hide_init();
-    ksu_shell_su_adb_only_init();
+    kernmon_feature_init();
+    kernmon_sulog_init();
+    kernmon_adb_root_init();
+    kernmon_lsm_hook_init();
+    kernmon_selinux_hide_init();
+    kernmon_shell_su_adb_only_init();
 
-    ksu_supercalls_init();
-    ksu_app_profile_init();
+    kernmon_supercalls_init();
+    kernmon_app_profile_init();
 
-    if (ksu_late_loaded) {
+    if (kernmon_late_loaded) {
         pr_info("late load mode, skipping kprobe hooks\n");
 
         apply_kernmon_rules();
         cache_sid();
-        setup_ksu_cred();
+        setup_kernmon_cred();
 
-        // Grant current process (ksud late-load) root
-        // with KSU SELinux domain before enforcing SELinux, so it
+        // Grant current process (kernmond late-load) root
+        // with KernMon SELinux domain before enforcing SELinux, so it
         // can continue to access /data/app etc. after enforcement.
         escape_to_root_for_init();
 
-        ksu_allowlist_init();
-        ksu_load_allow_list();
+        kernmon_allowlist_init();
+        kernmon_load_allow_list();
 
-        ksu_syscall_hook_manager_init();
+        kernmon_stop_kernmond_execve_hook();
+        kernmon_syscall_hook_manager_init();
 
-        ksu_throne_tracker_init();
-        ksu_observer_init();
-        ksu_file_wrapper_init();
+        kernmon_throne_tracker_init();
+        kernmon_observer_init();
+        kernmon_file_wrapper_init();
 
-        ksu_boot_completed = true;
+        kernmon_boot_completed = true;
         track_throne(false);
 
-        ksu_feature_apply_forced();
+        kernmon_feature_apply_forced();
 
         if (!getenforce()) {
             pr_info("Permissive SELinux, enforcing\n");
@@ -194,21 +196,21 @@ int __init kernmon_init(void)
         }
 
     } else {
-        ksu_syscall_hook_manager_init();
+        kernmon_syscall_hook_manager_init();
 
-        ksu_allowlist_init();
+        kernmon_allowlist_init();
 
-        ksu_throne_tracker_init();
+        kernmon_throne_tracker_init();
 
-        ksu_ksud_init();
+        kernmon_kernmond_init();
 
-        ksu_preinit_init();
+        kernmon_preinit_init();
 
-        ksu_file_wrapper_init();
+        kernmon_file_wrapper_init();
     }
 
 #ifdef MODULE
-#ifndef CONFIG_KSU_DEBUG
+#ifndef CONFIG_KERNMON_DEBUG
     kobject_del(&THIS_MODULE->mkobj.kobj);
 #endif
 #endif
@@ -218,34 +220,34 @@ int __init kernmon_init(void)
 void __exit kernmon_exit(void)
 {
     // Phase 1: Stop all hooks first to prevent new callbacks
-    ksu_syscall_hook_manager_exit();
+    kernmon_syscall_hook_manager_exit();
 
-    ksu_supercalls_exit();
+    kernmon_supercalls_exit();
 
-    if (!ksu_late_loaded) {
-        ksu_ksud_exit();
-        ksu_preinit_exit();
+    if (!kernmon_late_loaded) {
+        kernmon_kernmond_exit();
+        kernmon_preinit_exit();
     }
 
     // Wait for any in-flight RCU readers (e.g. handler traversing allow_list)
     synchronize_rcu();
 
     // Phase 2: Now safe to release data structures
-    ksu_observer_exit();
+    kernmon_observer_exit();
 
-    ksu_throne_tracker_exit();
+    kernmon_throne_tracker_exit();
 
-    ksu_allowlist_exit();
+    kernmon_allowlist_exit();
 
-    ksu_shell_su_adb_only_exit();
-    ksu_selinux_hide_exit();
-    ksu_lsm_hook_exit();
-    ksu_adb_root_exit();
-    ksu_sulog_exit();
-    ksu_feature_exit();
-    ksu_module_blacklist_exit();
+    kernmon_shell_su_adb_only_exit();
+    kernmon_selinux_hide_exit();
+    kernmon_lsm_hook_exit();
+    kernmon_adb_root_exit();
+    kernmon_sulog_exit();
+    kernmon_feature_exit();
+    kernmon_module_blacklist_exit();
 
-    put_cred(ksu_cred);
+    put_cred(kernmon_cred);
 }
 
 #if NEED_OWN_STACKPROTECTOR
@@ -256,10 +258,11 @@ module_init(kernmon_init);
 module_exit(kernmon_exit);
 
 MODULE_LICENSE("GPL");
-MODULE_AUTHOR("KernMon");
-MODULE_DESCRIPTION("KernMon");
+MODULE_AUTHOR("weishu");
+MODULE_DESCRIPTION("Android KernMon");
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 13, 0)
 MODULE_IMPORT_NS("VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver");
+MODULE_IMPORT_NS("ANDROID_GKI_VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver");
 #else
 MODULE_IMPORT_NS(VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver);
 #endif

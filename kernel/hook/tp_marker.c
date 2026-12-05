@@ -15,37 +15,37 @@
 static int tracepoint_reg_count = 0;
 static DEFINE_SPINLOCK(tracepoint_reg_lock);
 
-int ksu_tp_marker_reg_count(void)
+int kernmon_tp_marker_reg_count(void)
 {
     return tracepoint_reg_count;
 }
 
-void ksu_tp_marker_lock(unsigned long *flags)
+void kernmon_tp_marker_lock(unsigned long *flags)
 {
     spin_lock_irqsave(&tracepoint_reg_lock, *flags);
 }
 
-void ksu_tp_marker_unlock(unsigned long *flags)
+void kernmon_tp_marker_unlock(unsigned long *flags)
 {
     spin_unlock_irqrestore(&tracepoint_reg_lock, *flags);
 }
 
-void ksu_tp_marker_inc_reg_count(void)
+void kernmon_tp_marker_inc_reg_count(void)
 {
     tracepoint_reg_count++;
 }
 
-void ksu_tp_marker_dec_reg_count(void)
+void kernmon_tp_marker_dec_reg_count(void)
 {
     tracepoint_reg_count--;
 }
 
-void ksu_clear_task_tracepoint_flag_if_needed(struct task_struct *t)
+void kernmon_clear_task_tracepoint_flag_if_needed(struct task_struct *t)
 {
     unsigned long flags;
     spin_lock_irqsave(&tracepoint_reg_lock, flags);
     if (tracepoint_reg_count <= 1) {
-        ksu_clear_task_tracepoint_flag(t);
+        kernmon_clear_task_tracepoint_flag(t);
     }
     spin_unlock_irqrestore(&tracepoint_reg_lock, flags);
 }
@@ -57,24 +57,24 @@ static void handle_process_mark(bool mark)
     read_lock(&tasklist_lock);
     for_each_process_thread (p, t) {
         if (mark)
-            ksu_set_task_tracepoint_flag(t);
+            kernmon_set_task_tracepoint_flag(t);
         else
-            ksu_clear_task_tracepoint_flag(t);
+            kernmon_clear_task_tracepoint_flag(t);
     }
     read_unlock(&tasklist_lock);
 }
 
-void ksu_mark_all_process(void)
+void kernmon_mark_all_process(void)
 {
     handle_process_mark(true);
 }
 
-void ksu_unmark_all_process(void)
+void kernmon_unmark_all_process(void)
 {
     handle_process_mark(false);
 }
 
-void ksu_mark_running_process_locked(void)
+void kernmon_mark_running_process_locked(void)
 {
     struct task_struct *p, *t;
     read_lock(&tasklist_lock);
@@ -85,34 +85,34 @@ void ksu_mark_running_process_locked(void)
         }
         int uid = task_uid(t).val;
         const struct cred *cred = get_task_cred(t);
-        bool ksu_root_process = uid == 0 && is_task_ksu_domain(cred);
+        bool kernmon_root_process = uid == 0 && is_task_kernmon_domain(cred);
         bool is_zygote_process = is_zygote(cred);
         bool is_shell = uid == 2000;
         // before boot completed, we shall mark init for marking zygote
         bool is_init = t->pid == 1;
-        if (ksu_root_process || is_zygote_process || is_shell || is_init || ksu_is_allow_uid(uid)) {
-            ksu_set_task_tracepoint_flag(t);
+        if (kernmon_root_process || is_zygote_process || is_shell || is_init || kernmon_is_allow_uid(uid)) {
+            kernmon_set_task_tracepoint_flag(t);
         } else {
-            ksu_clear_task_tracepoint_flag(t);
+            kernmon_clear_task_tracepoint_flag(t);
         }
         put_cred(cred);
     }
     read_unlock(&tasklist_lock);
 }
 
-void ksu_mark_running_process(void)
+void kernmon_mark_running_process(void)
 {
     unsigned long flags;
     spin_lock_irqsave(&tracepoint_reg_lock, flags);
     if (tracepoint_reg_count <= 1) {
-        ksu_mark_running_process_locked();
+        kernmon_mark_running_process_locked();
     }
     spin_unlock_irqrestore(&tracepoint_reg_lock, flags);
 }
 
 // Get task mark status
 // Returns: 1 if marked, 0 if not marked, -ESRCH if task not found
-int ksu_get_task_mark(pid_t pid)
+int kernmon_get_task_mark(pid_t pid)
 {
     struct task_struct *task;
     int marked = -ESRCH;
@@ -137,7 +137,7 @@ int ksu_get_task_mark(pid_t pid)
 
 // Set task mark status
 // Returns: 0 on success, -ESRCH if task not found
-int ksu_set_task_mark(pid_t pid, bool mark)
+int kernmon_set_task_mark(pid_t pid, bool mark)
 {
     struct task_struct *task;
     int ret = -ESRCH;
@@ -148,9 +148,9 @@ int ksu_set_task_mark(pid_t pid, bool mark)
         get_task_struct(task);
         rcu_read_unlock();
         if (mark) {
-            ksu_set_task_tracepoint_flag(task);
+            kernmon_set_task_tracepoint_flag(task);
         } else {
-            ksu_clear_task_tracepoint_flag(task);
+            kernmon_clear_task_tracepoint_flag(task);
         }
         put_task_struct(task);
         ret = 0;

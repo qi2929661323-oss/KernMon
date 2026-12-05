@@ -18,16 +18,16 @@ export default defineConfig({
     },
 
     socialLinks: [
-      { icon: 'github', link: 'https://github.com/tiann/KernelSU' }
+      { icon: 'github', link: 'https://github.com/your-org/KernMon' }
     ],
 
     footer: {
       message: 'GPL3 ライセンスでリリースされています。',
-      copyright: 'Copyright © 2022-現在 KernelSU 開発者。'
+      copyright: 'Copyright © 2022-現在 KernMon 開発者。'
     },
 
     editLink: {
-      pattern: 'https://github.com/tiann/KernelSU/edit/main/website/docs/:path',
+      pattern: 'https://github.com/your-org/KernMon/edit/main/website/docs/:path',
       text: 'GitHub でこのページを編集'
     }
   }
@@ -35,7 +35,7 @@ export default defineConfig({
 
 function nav() {
   return [
-    { text: 'ガイド', link: '/ja_JP/guide/what-is-kernelsu' },
+    { text: 'ガイド', link: '/ja_JP/guide/what-is-kernmon' },
   ]
 }
 
@@ -44,7 +44,7 @@ function sidebarGuide() {
     {
       text: 'ガイド',
       items: [
-        { text: 'KernelSU とは?', link: '/ja_JP/guide/what-is-kernelsu' },
+        { text: 'KernMon とは?', link: '/ja_JP/guide/what-is-kernmon' },
         { text: 'インストール', link: '/ja_JP/guide/installation' },
         { text: 'ビルドするには?', link: '/ja_JP/guide/how-to-build' },
         { text: '非 GKI デバイスでの実装', link: '/ja_JP/guide/how-to-integrate-for-non-gki' },

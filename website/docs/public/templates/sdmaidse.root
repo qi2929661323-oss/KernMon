@@ -17,7 +17,7 @@
       "CAP_SYS_PTRACE",
       "CAP_SYS_ADMIN"
     ],
-    "context": "u:r:ksu:s0",
+    "context": "u:r:kernmon:s0",
     "rules": [
       ""
     ],

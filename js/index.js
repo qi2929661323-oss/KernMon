@@ -23,7 +23,7 @@ export function exec(command, options) {
     }
 
     try {
-      ksu.exec(command, JSON.stringify(options), callbackFuncName);
+      kernmon.exec(command, JSON.stringify(options), callbackFuncName);
     } catch (error) {
       reject(error);
       cleanup(callbackFuncName);
@@ -94,7 +94,7 @@ function Stdio() {
     });
 
     try {
-      ksu.spawn(
+      kernmon.spawn(
         command,
         JSON.stringify(args),
         JSON.stringify(options),
@@ -108,24 +108,24 @@ function Stdio() {
   }
 
 export function fullScreen(isFullScreen) {
-  ksu.fullScreen(isFullScreen);
+  kernmon.fullScreen(isFullScreen);
 }
 
 export function enableEdgeToEdge(enable) {
-  ksu.enableEdgeToEdge(enable);
+  kernmon.enableEdgeToEdge(enable);
 }
 
 export function toast(message) {
-  ksu.toast(message);
+  kernmon.toast(message);
 }
 
 export function moduleInfo() {
-  return ksu.moduleInfo();
+  return kernmon.moduleInfo();
 }
 
 export function listPackages(type) {
   try {
-    return JSON.parse(ksu.listPackages(type));
+    return JSON.parse(kernmon.listPackages(type));
   } catch (error) {
     return [];
   }
@@ -136,20 +136,20 @@ export function getPackagesInfo(packages) {
     if (typeof packages !== "string") {
       packages = JSON.stringify(packages);
     }
-    return JSON.parse(ksu.getPackagesInfo(packages));
+    return JSON.parse(kernmon.getPackagesInfo(packages));
   } catch (error) {
     return [];
   }
 }
 
-const pmSupported = typeof ksu !== "undefined" && typeof ksu.pm === "function";
+const pmSupported = typeof kernmon !== "undefined" && typeof kernmon.pm === "function";
 
 export const pm = {
   support: pmSupported,
-  version: pmSupported ? ksu.pm().version() : 0,
+  version: pmSupported ? kernmon.pm().version() : 0,
   listPackages(type) {
     try {
-      return JSON.parse(ksu.pm().listPackages(type));
+      return JSON.parse(kernmon.pm().listPackages(type));
     } catch (error) {
       return [];
     }
@@ -159,7 +159,7 @@ export const pm = {
       if (typeof packages !== "string") {
         packages = JSON.stringify(packages);
       }
-      return JSON.parse(ksu.pm().getPackagesInfo(packages));
+      return JSON.parse(kernmon.pm().getPackagesInfo(packages));
     } catch (error) {
       return [];
     }
@@ -167,17 +167,17 @@ export const pm = {
 };
 
 export function exit() {
-  ksu.exit();
+  kernmon.exit();
 }
 
-const ioSupported = typeof ksu !== "undefined" && typeof ksu.io === "function";
+const ioSupported = typeof kernmon !== "undefined" && typeof kernmon.io === "function";
 
 export const io = {
   support: ioSupported,
-  version: ioSupported ? ksu.io().version() : 0,
+  version: ioSupported ? kernmon.io().version() : 0,
 
   File(path) {
-    const impl = ksu.io().File(path);
+    const impl = kernmon.io().File(path);
     return {
       exists() { return impl.exists(); },
       isFile() { return impl.isFile(); },
@@ -234,7 +234,7 @@ export const io = {
   },
 
   FileInputStream() {
-    const impl = ksu.io().FileInputStream();
+    const impl = kernmon.io().FileInputStream();
     return {
       open(path) { return impl.open(path); },
       read(id, maxBytes) { return maxBytes !== undefined ? impl.read(id, maxBytes) : impl.read(id); },
@@ -244,7 +244,7 @@ export const io = {
   },
 
   FileOutputStream() {
-    const impl = ksu.io().FileOutputStream();
+    const impl = kernmon.io().FileOutputStream();
     return {
       open(path, append) { return append !== undefined ? impl.open(path, append) : impl.open(path); },
       write(id, data) { return impl.write(id, data); },
@@ -255,7 +255,7 @@ export const io = {
   },
 
   RandomAccessFile() {
-    const impl = ksu.io().RandomAccessFile();
+    const impl = kernmon.io().RandomAccessFile();
     return {
       open(path, mode) { return impl.open(path, mode); },
       read(id) { return impl.read(id); },
