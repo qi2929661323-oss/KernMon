@@ -1,4 +1,4 @@
-use crate::module::{handle_updated_modules, prune_modules, ScriptWait};
+use crate::module::{ScriptWait, handle_updated_modules, prune_modules};
 use crate::utils::is_safe_mode;
 use crate::{
     assets, defs, kernmoncalls, metamodule, restorecon,

@@ -6,15 +6,15 @@ use std::{
     time::{Duration, Instant},
 };
 
-use anyhow::{bail, ensure, Context, Result};
+use anyhow::{Context, Result, bail, ensure};
 use libc::_exit;
 use log::{error, info, warn};
 use prop_rs_android::{resetprop::ResetProp, sys_prop};
 use rustix::{
-    event::{poll, PollFd, PollFlags},
-    fs::{memfd_create, MemfdFlags, Timespec},
-    io::{fcntl_getfd, fcntl_setfd, read, Errno, FdFlags},
-    pipe::{pipe_with, PipeFlags},
+    event::{PollFd, PollFlags, poll},
+    fs::{MemfdFlags, Timespec, memfd_create},
+    io::{Errno, FdFlags, fcntl_getfd, fcntl_setfd, read},
+    pipe::{PipeFlags, pipe_with},
     process::chdir,
 };
 

@@ -13,9 +13,9 @@ use std::path::{Path, PathBuf};
 
 use android_bootimg::parser::BootImage;
 use android_bootimg::patcher::BootImagePatchOption;
-use anyhow::{anyhow, bail, ensure, Context, Result};
+use anyhow::{Context, Result, anyhow, bail, ensure};
 
-use crate::lkm_image_btf::{find_btf_candidates, KernelBtf};
+use crate::lkm_image_btf::{KernelBtf, find_btf_candidates};
 use crate::{assets, boot_patch};
 
 // Image, capsule, ELF, and kallsyms wire constants.
@@ -3090,10 +3090,14 @@ mod tests {
         let linked = object.link(image_base, &definitions).unwrap();
         assert_eq!(linked.data.len(), object.image_size());
         assert_eq!(linked.entry_address, image_base);
-        assert!((image_base..image_base + linked.data.len() as u64)
-            .contains(&linked.reserve_wrapper_address));
-        assert!((image_base..image_base + linked.data.len() as u64)
-            .contains(&linked.strndup_adapter_address));
+        assert!(
+            (image_base..image_base + linked.data.len() as u64)
+                .contains(&linked.reserve_wrapper_address)
+        );
+        assert!(
+            (image_base..image_base + linked.data.len() as u64)
+                .contains(&linked.strndup_adapter_address)
+        );
         assert_eq!(read_u32(&linked.data, 0).unwrap(), 0xd503_245f);
     }
 
@@ -3268,12 +3272,10 @@ mod tests {
             size: btf.size + 1,
             ..btf
         };
-        assert!(validate_kallsyms_btf_boundaries(
-            &symbols,
-            mismatched.file_offset,
-            mismatched.size
-        )
-        .is_err());
+        assert!(
+            validate_kallsyms_btf_boundaries(&symbols, mismatched.file_offset, mismatched.size)
+                .is_err()
+        );
     }
 
     #[test]

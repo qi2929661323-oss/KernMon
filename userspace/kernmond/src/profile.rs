@@ -1,6 +1,6 @@
 use crate::utils::ensure_dir_exists;
 use crate::{defs, sepolicy};
-use anyhow::{ensure, Context, Result};
+use anyhow::{Context, Result, ensure};
 use std::path::{Path, PathBuf};
 
 fn profile_path(dir: &str, name: &str) -> Result<PathBuf> {

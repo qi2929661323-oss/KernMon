@@ -2,7 +2,7 @@ use crate::{
     defs, kernmoncalls,
     utils::{self, umask},
 };
-use anyhow::{anyhow, bail, Context, Ok, Result};
+use anyhow::{Context, Ok, Result, anyhow, bail};
 use getopts::Options;
 use libc::c_int;
 use log::error;
@@ -17,7 +17,7 @@ use std::{
 use crate::kernmoncalls::get_wrapped_fd;
 use rustix::{
     process::getuid,
-    thread::{set_thread_res_gid, set_thread_res_uid, Gid, Uid},
+    thread::{Gid, Uid, set_thread_res_gid, set_thread_res_uid},
 };
 
 pub fn grant_root(global_mnt: bool) -> Result<()> {

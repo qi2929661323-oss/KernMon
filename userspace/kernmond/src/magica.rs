@@ -1,6 +1,6 @@
-use adb_client::tcp::ADBTcpDevice;
 use adb_client::ADBDeviceExt;
-use anyhow::{bail, Context, Result};
+use adb_client::tcp::ADBTcpDevice;
+use anyhow::{Context, Result, bail};
 use log::{error, info};
 use prop_rs_android::resetprop::ResetProp;
 use prop_rs_android::sys_prop;

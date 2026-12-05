@@ -8,16 +8,16 @@ use std::path::PathBuf;
 use android_bootimg::cpio::{Cpio, CpioEntry};
 use android_bootimg::parser::{BootImage, BootImageVersion, RamdiskImage};
 use android_bootimg::patcher::BootImagePatchOption;
+use anyhow::Context;
+use anyhow::Result;
 use anyhow::anyhow;
 use anyhow::bail;
 use anyhow::ensure;
-use anyhow::Context;
-use anyhow::Result;
 use memmap2::{Mmap, MmapOptions};
 use regex_lite::Regex;
 
 use crate::assets;
-use crate::feature_id::{parse_feature_id, FeatureId};
+use crate::feature_id::{FeatureId, parse_feature_id};
 
 #[cfg(target_os = "android")]
 mod android {
@@ -25,7 +25,7 @@ mod android {
     pub(super) use crate::defs::{BACKUP_FILENAME, KERNMON_BACKUP_DIR, KERNMON_BACKUP_FILE_PREFIX};
     use crate::defs::{DEFAULT_PACKAGE_NAME, KERNMON_TEMP_BACKUP_DIR_NAME};
     use android_bootimg::cpio::{Cpio, CpioEntry};
-    use anyhow::{anyhow, bail, ensure, Context};
+    use anyhow::{Context, anyhow, bail, ensure};
     use regex_lite::Regex;
     use rustix::process::getuid;
     use std::fs::{File, OpenOptions};

@@ -4,7 +4,7 @@ use jwalk::{Parallelism::Serial, WalkDir};
 use std::path::Path;
 
 use anyhow::{Context, Ok};
-use extattr::{lsetxattr, Flags as XattrFlags};
+use extattr::{Flags as XattrFlags, lsetxattr};
 
 pub const SYSTEM_CON: &str = "u:object_r:system_file:s0";
 pub const KERNMON_CON: &str = "u:object_r:kernmon_file:s0";

@@ -1,5 +1,5 @@
 #![allow(clippy::unreadable_literal)]
-use anyhow::{bail, Result};
+use anyhow::{Result, bail};
 
 use crate::kernmon_uapi;
 use std::cell::Cell;
@@ -134,11 +134,7 @@ fn init_driver_fd() -> Option<RawFd> {
             eprintln!("KernMon driver install syscall was blocked by seccomp");
             log::error!("KernMon driver install syscall was blocked by seccomp");
         }
-        if fd >= 0 {
-            Some(fd)
-        } else {
-            None
-        }
+        if fd >= 0 { Some(fd) } else { None }
     } else {
         fd
     }
