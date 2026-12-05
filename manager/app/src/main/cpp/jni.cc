@@ -412,7 +412,7 @@ int fork_dont_care_and_exec_kernmond(const char *path, const char *pkg) {
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_kernmon_manager_magica_AppZygotePreload_forkDontCareAndExecKernmond(JNIEnv *env, jclass clazz,
+Java_com_kernmon_manager_magica_AppZygotePreload_forkDontCareAndExecKsud(JNIEnv *env, jclass clazz,
                                                                         jstring kernmond_path, jstring pkg_name) {
     auto path = env->GetStringUTFChars(kernmond_path, nullptr);
     auto pkg = env->GetStringUTFChars(pkg_name, nullptr);
