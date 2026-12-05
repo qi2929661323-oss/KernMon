@@ -55,7 +55,9 @@ kernmon-objs += supercall/supercall.o
 
 kernmon-objs += feature/adb_root.o
 
+ifeq ($(CONFIG_KERNMON_SELINUX_HIDE),y)
 kernmon-objs += feature/selinux_hide.o
+endif
 kernmon-objs += feature/shell_su_adb_only.o
 
 ifdef KBUILD_EXTMOD
