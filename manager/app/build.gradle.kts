@@ -68,6 +68,11 @@ val baseCppFlags = baseCFlags + "-fno-rtti"
 android {
     namespace = "com.kernmon.manager"
 
+    // CI 上用 CMake 现编 libkernmon.so；本地无 NDK 时改用预编译 jniLibs，两者不能同时存在
+    if (!localBuild) {
+        sourceSets.getByName("main").jniLibs.setSrcDirs(emptyList<String>())
+    }
+
     buildTypes {
         debug {
             if (!localBuild) externalNativeBuild {
