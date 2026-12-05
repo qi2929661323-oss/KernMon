@@ -53,7 +53,7 @@ internal suspend fun isDownloadAvailable(uri: Uri): Boolean = withContext(Dispat
 
 fun checkNewVersion(): LatestVersionInfo {
     if (!isNetworkAvailable(kernmonApp)) return LatestVersionInfo()
-    val url = "https://api.github.com/repos/tiann/KernMon/releases/latest"
+    val url = "https://api.github.com/repos/qi2929661323-oss/KernMon/releases/latest"
     // default null value if failed
     val defaultValue = LatestVersionInfo()
     runCatching {
