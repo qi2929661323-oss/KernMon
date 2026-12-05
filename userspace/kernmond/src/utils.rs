@@ -1,10 +1,10 @@
-use anyhow::{Context, Error, Ok, Result, bail};
-use rustix::fs::{Mode, OFlags, open};
+use anyhow::{bail, Context, Error, Ok, Result};
+use rustix::fs::{open, Mode, OFlags};
 use rustix::process::setpgid;
 use rustix::stdio::{dup2_stderr, dup2_stdin, dup2_stdout};
 use std::{
-    ffi::{CStr, CString, c_char, c_void},
-    fs::{File, OpenOptions, create_dir_all, remove_file, write},
+    ffi::{c_char, c_void, CStr, CString},
+    fs::{create_dir_all, remove_file, write, File, OpenOptions},
     io::{
         ErrorKind::{AlreadyExists, NotFound},
         Write,
@@ -16,7 +16,7 @@ use std::{
 use crate::defs::KERNMON_TEMP_BACKUP_DIR_NAME;
 use crate::{assets, boot_patch, defs, kernmoncalls, module, restorecon};
 #[allow(unused_imports)]
-use std::fs::{Permissions, set_permissions};
+use std::fs::{set_permissions, Permissions};
 use std::os::unix::prelude::PermissionsExt;
 
 use std::path::PathBuf;
@@ -25,7 +25,7 @@ use crate::boot_patch::BootRestoreArgs;
 
 use rustix::{
     process,
-    thread::{LinkNameSpaceType, move_into_link_name_space},
+    thread::{move_into_link_name_space, LinkNameSpaceType},
 };
 
 type PropertyReadCallback = unsafe extern "C" fn(*mut c_void, *const c_char, *const c_char, u32);
@@ -175,7 +175,7 @@ pub fn get_zip_uncompressed_size(zip_path: &str) -> Result<u64> {
 pub fn switch_mnt_ns(pid: i32) -> Result<()> {
     use rustix::{
         fd::AsFd,
-        fs::{Mode, OFlags, open},
+        fs::{open, Mode, OFlags},
     };
     let path = format!("/proc/{pid}/ns/mnt");
     let fd = open(path, OFlags::RDONLY, Mode::from_raw_mode(0))?;

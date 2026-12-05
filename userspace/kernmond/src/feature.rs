@@ -1,5 +1,5 @@
 use crate::sulog;
-use anyhow::{Context, Result, bail};
+use anyhow::{bail, Context, Result};
 use const_format::concatcp;
 use std::collections::HashMap;
 use std::fs::File;
@@ -7,7 +7,7 @@ use std::io::{Read, Write};
 use std::path::Path;
 
 use crate::defs;
-use crate::feature_id::{FeatureId, parse_feature_id};
+use crate::feature_id::{parse_feature_id, FeatureId};
 
 const FEATURE_CONFIG_PATH: &str = concatcp!(defs::WORKING_DIR, ".feature_config");
 #[allow(clippy::unreadable_literal)]

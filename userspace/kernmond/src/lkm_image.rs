@@ -13,9 +13,9 @@ use std::path::{Path, PathBuf};
 
 use android_bootimg::parser::BootImage;
 use android_bootimg::patcher::BootImagePatchOption;
-use anyhow::{Context, Result, anyhow, bail, ensure};
+use anyhow::{anyhow, bail, ensure, Context, Result};
 
-use crate::lkm_image_btf::{KernelBtf, find_btf_candidates};
+use crate::lkm_image_btf::{find_btf_candidates, KernelBtf};
 use crate::{assets, boot_patch};
 
 // Image, capsule, ELF, and kallsyms wire constants.
@@ -2273,7 +2273,11 @@ impl<'a> BootstrapObject<'a> {
         }
 
         Ok(LinkedBootstrap {
-            entry_address: self.named_symbol_value("kernmon_bootstrap", code_address, definitions)?,
+            entry_address: self.named_symbol_value(
+                "kernmon_bootstrap",
+                code_address,
+                definitions,
+            )?,
             reserve_wrapper_address: self.named_symbol_value(
                 "kernmon_memblock_reserve_wrapper",
                 code_address,
@@ -2430,8 +2434,14 @@ fn inject_image(
         sites.memblock_reserve_call.target,
     );
     definitions.insert("kernmon_ext_memstart_addr", required.memstart_addr.address);
-    definitions.insert("kernmon_ext_kimage_voffset", required.kimage_voffset.address);
-    definitions.insert("kernmon_ext_async_synchronize_full", sites.async_call.target);
+    definitions.insert(
+        "kernmon_ext_kimage_voffset",
+        required.kimage_voffset.address,
+    );
+    definitions.insert(
+        "kernmon_ext_async_synchronize_full",
+        sites.async_call.target,
+    );
     definitions.insert("kernmon_ext_vmalloc", required.vmalloc.address);
     definitions.insert("kernmon_ext_memcpy", required.memcpy.address);
     definitions.insert("kernmon_ext_load_module", required.load_module.address);
@@ -2767,11 +2777,12 @@ mod tests {
             .filter(|symbol| symbol.section_index == SHN_UNDEF && !symbol.name.is_empty())
             .enumerate()
         {
-            let value = if symbol.name.starts_with("kernmon_ext_") || symbol.name == "kernmon_image_base" {
-                image_base + 0x10_000 + index as u64 * 0x100
-            } else {
-                index as u64 + 1
-            };
+            let value =
+                if symbol.name.starts_with("kernmon_ext_") || symbol.name == "kernmon_image_base" {
+                    image_base + 0x10_000 + index as u64 * 0x100
+                } else {
+                    index as u64 + 1
+                };
             definitions.insert(symbol.name.as_str(), value);
         }
         definitions
@@ -3079,14 +3090,10 @@ mod tests {
         let linked = object.link(image_base, &definitions).unwrap();
         assert_eq!(linked.data.len(), object.image_size());
         assert_eq!(linked.entry_address, image_base);
-        assert!(
-            (image_base..image_base + linked.data.len() as u64)
-                .contains(&linked.reserve_wrapper_address)
-        );
-        assert!(
-            (image_base..image_base + linked.data.len() as u64)
-                .contains(&linked.strndup_adapter_address)
-        );
+        assert!((image_base..image_base + linked.data.len() as u64)
+            .contains(&linked.reserve_wrapper_address));
+        assert!((image_base..image_base + linked.data.len() as u64)
+            .contains(&linked.strndup_adapter_address));
         assert_eq!(read_u32(&linked.data, 0).unwrap(), 0xd503_245f);
     }
 
@@ -3261,10 +3268,12 @@ mod tests {
             size: btf.size + 1,
             ..btf
         };
-        assert!(
-            validate_kallsyms_btf_boundaries(&symbols, mismatched.file_offset, mismatched.size)
-                .is_err()
-        );
+        assert!(validate_kallsyms_btf_boundaries(
+            &symbols,
+            mismatched.file_offset,
+            mismatched.size
+        )
+        .is_err());
     }
 
     #[test]

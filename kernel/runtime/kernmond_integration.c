@@ -526,7 +526,8 @@ bool kernmon_is_safe_mode()
     return false;
 }
 
-static void kernmon_execve_hook_kernmond_common(const char __user *filename_user, const char __user *const __user *argv_user)
+static void kernmon_execve_hook_kernmond_common(const char __user *filename_user,
+                                                const char __user *const __user *argv_user)
 {
     struct user_arg_ptr argv = { .ptr.native = argv_user };
     char path[32];

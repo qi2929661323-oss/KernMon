@@ -8,12 +8,12 @@
 
 use crate::{
     assets, defs,
-    module::{ScriptWait, exec_script_with},
+    module::{exec_script_with, ScriptWait},
     sepolicy,
     utils::{ensure_dir_exists, is_safe_mode, switch_mnt_ns},
 };
 
-use anyhow::{Context, Result, bail};
+use anyhow::{bail, Context, Result};
 use log::{info, warn};
 
 use std::{

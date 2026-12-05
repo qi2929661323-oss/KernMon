@@ -1,4 +1,4 @@
-use anyhow::{Context, Result, bail};
+use anyhow::{bail, Context, Result};
 use log::{debug, warn};
 use std::collections::HashMap;
 use std::fs::{self, File};

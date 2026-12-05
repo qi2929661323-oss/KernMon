@@ -51,7 +51,7 @@ void kernmon_event_queue_init(struct kernmon_event_queue *queue, __u32 max_queue
 void kernmon_event_queue_destroy(struct kernmon_event_queue *queue);
 
 int kernmon_event_queue_push(struct kernmon_event_queue *queue, __u16 type, __u16 flags, const void *payload, __u32 len,
-                         gfp_t gfp);
+                             gfp_t gfp);
 void kernmon_event_queue_drop(struct kernmon_event_queue *queue);
 
 ssize_t kernmon_event_queue_read(struct kernmon_event_queue *queue, char __user *buf, size_t count, int file_flags);

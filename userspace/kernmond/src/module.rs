@@ -6,7 +6,7 @@ use crate::{
     sepolicy,
 };
 
-use anyhow::{Context, Result, anyhow, bail, ensure};
+use anyhow::{anyhow, bail, ensure, Context, Result};
 use const_format::concatcp;
 use is_executable::is_executable;
 use java_properties::PropertiesIter;
@@ -16,7 +16,7 @@ use regex_lite::Regex;
 use std::{
     collections::{BTreeMap, HashMap},
     env::var as env_var,
-    fs::{File, Permissions, canonicalize, remove_dir_all, set_permissions},
+    fs::{canonicalize, remove_dir_all, set_permissions, File, Permissions},
     io::Cursor,
     path::{Path, PathBuf},
     process::Command,
@@ -64,11 +64,17 @@ pub fn get_common_script_envs(module_id: Option<&str>) -> Vec<(&'static str, Str
     let mut envs = vec![
         ("ASH_STANDALONE", "1".to_string()),
         ("KERNMON", "true".to_string()),
-        ("KERNMON_KERNEL_VER_CODE", kernmoncalls::get_version().to_string()),
+        (
+            "KERNMON_KERNEL_VER_CODE",
+            kernmoncalls::get_version().to_string(),
+        ),
         ("KERNMON_VER_CODE", defs::VERSION_CODE.to_string()),
         ("KERNMON_VER", defs::VERSION_NAME.to_string()),
         ("KERNMON_UAPI_VER", kernmoncalls::uapi_version().to_string()),
-        ("KERNMON_RUNTIME_MODE", kernmoncalls::runtime_mode().to_string()),
+        (
+            "KERNMON_RUNTIME_MODE",
+            kernmoncalls::runtime_mode().to_string(),
+        ),
         (
             "PATH",
             format!(

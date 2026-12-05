@@ -1,5 +1,5 @@
 #![allow(clippy::unreadable_literal)]
-use anyhow::{Result, bail};
+use anyhow::{bail, Result};
 
 use crate::kernmon_uapi;
 use std::cell::Cell;
@@ -134,7 +134,11 @@ fn init_driver_fd() -> Option<RawFd> {
             eprintln!("KernMon driver install syscall was blocked by seccomp");
             log::error!("KernMon driver install syscall was blocked by seccomp");
         }
-        if fd >= 0 { Some(fd) } else { None }
+        if fd >= 0 {
+            Some(fd)
+        } else {
+            None
+        }
     } else {
         fd
     }
@@ -214,7 +218,10 @@ pub fn ensure_uapi_version_matched() -> anyhow::Result<()> {
 }
 
 pub fn grant_root() -> Result<()> {
-    kernmonctl(kernmon_uapi::KERNMON_IOCTL_GRANT_ROOT, std::ptr::null_mut::<u8>())?;
+    kernmonctl(
+        kernmon_uapi::KERNMON_IOCTL_GRANT_ROOT,
+        std::ptr::null_mut::<u8>(),
+    )?;
     Ok(())
 }
 
@@ -353,7 +360,10 @@ pub fn nuke_ext4_sysfs(mnt: &str) -> anyhow::Result<()> {
     let mut ioctl_cmd = kernmon_uapi::kernmon_nuke_ext4_sysfs_cmd {
         arg: c_mnt.as_ptr() as u64,
     };
-    kernmonctl(kernmon_uapi::KERNMON_IOCTL_NUKE_EXT4_SYSFS, &raw mut ioctl_cmd)?;
+    kernmonctl(
+        kernmon_uapi::KERNMON_IOCTL_NUKE_EXT4_SYSFS,
+        &raw mut ioctl_cmd,
+    )?;
     Ok(())
 }
 

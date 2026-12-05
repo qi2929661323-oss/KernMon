@@ -64,7 +64,9 @@ fn find_kernmon_fd_holders() -> Vec<i32> {
             let link_path = fd_entry.path();
             if let Ok(target) = fs::read_link(&link_path) {
                 let target_str = target.to_string_lossy();
-                if target_str.contains("[kernmon_driver") || target_str.contains("[kernmon_fdwrapper]") {
+                if target_str.contains("[kernmon_driver")
+                    || target_str.contains("[kernmon_fdwrapper]")
+                {
                     pids.push(pid);
                     break;
                 }
@@ -95,7 +97,8 @@ fn close_kernmon_fds() {
         };
         if let Ok(target) = fs::read_link(entry.path()) {
             let target_str = target.to_string_lossy();
-            if target_str.contains("[kernmon_driver") || target_str.contains("[kernmon_fdwrapper]") {
+            if target_str.contains("[kernmon_driver") || target_str.contains("[kernmon_fdwrapper]")
+            {
                 info!("unload: closing fd {fd} -> {target_str}");
                 unsafe {
                     libc::close(fd);

@@ -96,10 +96,10 @@ fail:
 }
 
 // --- Architecture-specific Cache Flushing & Barriers ---
-#define kernmon_flush_dcache(start, sz)                                                                                    \
+#define kernmon_flush_dcache(start, sz)                                                                                \
     do {                                                                                                               \
     } while (0)
-#define kernmon_flush_icache(start, end)                                                                                   \
+#define kernmon_flush_icache(start, end)                                                                               \
     do {                                                                                                               \
     } while (0)
 #define kernmon_isb() smp_mb()

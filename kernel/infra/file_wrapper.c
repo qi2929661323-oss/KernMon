@@ -48,7 +48,8 @@ static int kernmon_wrapper_open(struct inode *ino, struct file *fp)
     return 0;
 }
 
-static const struct file_operations kernmon_file_wrapper_inode_fops = { .owner = THIS_MODULE, .open = kernmon_wrapper_open };
+static const struct file_operations kernmon_file_wrapper_inode_fops = { .owner = THIS_MODULE,
+                                                                        .open = kernmon_wrapper_open };
 
 static loff_t kernmon_wrapper_llseek(struct file *fp, loff_t off, int flags)
 {
@@ -190,7 +191,7 @@ static ssize_t kernmon_wrapper_sendpage(struct file *fp, struct page *pg, int ar
 #endif
 
 static unsigned long kernmon_wrapper_get_unmapped_area(struct file *fp, unsigned long arg1, unsigned long arg2,
-                                                   unsigned long arg3, unsigned long arg4)
+                                                       unsigned long arg3, unsigned long arg4)
 {
     struct kernmon_file_wrapper *data = fp->private_data;
     struct file *orig = data->orig;
@@ -213,7 +214,7 @@ static int kernmon_wrapper_flock(struct file *fp, int arg1, struct file_lock *fl
 }
 
 static ssize_t kernmon_wrapper_splice_write(struct pipe_inode_info *pii, struct file *fp, loff_t *off, size_t sz,
-                                        unsigned int arg1)
+                                            unsigned int arg1)
 {
     struct kernmon_file_wrapper *data = fp->private_data;
     struct file *orig = data->orig;
@@ -224,7 +225,7 @@ static ssize_t kernmon_wrapper_splice_write(struct pipe_inode_info *pii, struct 
 }
 
 static ssize_t kernmon_wrapper_splice_read(struct file *fp, loff_t *off, struct pipe_inode_info *pii, size_t sz,
-                                       unsigned int arg1)
+                                           unsigned int arg1)
 {
     struct kernmon_file_wrapper *data = fp->private_data;
     struct file *orig = data->orig;
@@ -297,8 +298,8 @@ static void kernmon_wrapper_show_fdinfo(struct seq_file *m, struct file *f)
 }
 
 // https://cs.android.com/android/kernel/superproject/+/common-android-mainline:common/fs/read_write.c;l=1593-1606;drc=398da7defe218d3e51b0f3bdff75147e28125b60
-static ssize_t kernmon_wrapper_copy_file_range(struct file *file_in, loff_t pos_in, struct file *file_out, loff_t pos_out,
-                                           size_t len, unsigned int flags)
+static ssize_t kernmon_wrapper_copy_file_range(struct file *file_in, loff_t pos_in, struct file *file_out,
+                                               loff_t pos_out, size_t len, unsigned int flags)
 {
     struct kernmon_file_wrapper *data = file_out->private_data;
     struct file *orig = data->orig;
@@ -310,8 +311,8 @@ static ssize_t kernmon_wrapper_copy_file_range(struct file *file_in, loff_t pos_
 // https://cs.android.com/android/kernel/superproject/+/common-android-mainline:common/fs/remap_range.c;l=403-404;drc=398da7defe218d3e51b0f3bdff75147e28125b60
 // REMAP_FILE_DEDUP: use file_out
 // https://cs.android.com/android/kernel/superproject/+/common-android-mainline:common/fs/remap_range.c;l=483-484;drc=398da7defe218d3e51b0f3bdff75147e28125b60
-static loff_t kernmon_wrapper_remap_file_range(struct file *file_in, loff_t pos_in, struct file *file_out, loff_t pos_out,
-                                           loff_t len, unsigned int remap_flags)
+static loff_t kernmon_wrapper_remap_file_range(struct file *file_in, loff_t pos_in, struct file *file_out,
+                                               loff_t pos_out, loff_t len, unsigned int remap_flags)
 {
     if (remap_flags & REMAP_FILE_DEDUP) {
         struct kernmon_file_wrapper *data = file_out->private_data;
@@ -424,7 +425,7 @@ static void kernmon_wrapper_d_release(struct dentry *dentry)
 }
 
 static const struct dentry_operations kernmon_file_wrapper_d_ops = { .d_dname = kernmon_wrapper_d_dname,
-                                                                 .d_release = kernmon_wrapper_d_release };
+                                                                     .d_release = kernmon_wrapper_d_release };
 
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 8, 0)
 #define kernmon_anon_inode_create_getfile_compat anon_inode_create_getfile
@@ -460,7 +461,7 @@ static struct inode *kernmon_anon_inode_make_secure_inode(const char *name, cons
 }
 
 static struct file *kernmon_anon_inode_create_getfile_compat(const char *name, const struct file_operations *fops,
-                                                         void *priv, int flags, const struct inode *context_inode)
+                                                             void *priv, int flags, const struct inode *context_inode)
 {
     struct inode *inode;
     struct file *file;
@@ -523,8 +524,8 @@ int kernmon_install_file_wrapper(int fd)
      * its inode has been relabeled below.
     */
     old_cred = override_creds(kernmon_cred);
-    wrapper_file = kernmon_anon_inode_create_getfile_compat("[kernmon_fdwrapper]", &file_wrapper_data->ops, file_wrapper_data,
-                                                        orig_file->f_flags, NULL);
+    wrapper_file = kernmon_anon_inode_create_getfile_compat("[kernmon_fdwrapper]", &file_wrapper_data->ops,
+                                                            file_wrapper_data, orig_file->f_flags, NULL);
     revert_creds(old_cred);
     if (IS_ERR(wrapper_file)) {
         pr_err("kernmon_fdwrapper: getfile failed: %ld\n", PTR_ERR(wrapper_file));

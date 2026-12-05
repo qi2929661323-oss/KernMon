@@ -1,6 +1,6 @@
-use anyhow::{Context, Result, bail};
-use clap::Parser;
+use anyhow::{bail, Context, Result};
 use clap::error::ErrorKind;
+use clap::Parser;
 use log::info;
 use prop_rs_android::resetprop::ResetProp;
 use prop_rs_android::sys_prop;

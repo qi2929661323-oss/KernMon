@@ -1,4 +1,4 @@
-use anyhow::{Context, Result, bail, ensure};
+use anyhow::{bail, ensure, Context, Result};
 use chrono::{Days, Local, NaiveDate};
 use std::fmt::Write as FmtWrite;
 use std::fs::{self, DirBuilder, File, OpenOptions, Permissions};

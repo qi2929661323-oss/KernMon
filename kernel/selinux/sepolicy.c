@@ -65,7 +65,7 @@ static u32 kernmon_original_types_generation;
 // rules
 #define strip_av(effect, invert) ((effect == AVTAB_AUDITDENY) == !invert)
 
-#define kernmon_hash_for_each(node_ptr, n_slot, cur)                                                                       \
+#define kernmon_hash_for_each(node_ptr, n_slot, cur)                                                                   \
     int i;                                                                                                             \
     for (i = 0; i < n_slot; ++i)                                                                                       \
         for (cur = node_ptr[i]; cur; cur = cur->next)
@@ -690,8 +690,8 @@ static bool add_type(struct policydb *db, const char *type_name, bool attr)
         return false;
     }
 
-    struct ebitmap *new_type_attr_map_array =
-        kernmon_kvrealloc(db->type_attr_map_array, value * sizeof(struct ebitmap), (value - 1) * sizeof(struct ebitmap));
+    struct ebitmap *new_type_attr_map_array = kernmon_kvrealloc(db->type_attr_map_array, value * sizeof(struct ebitmap),
+                                                                (value - 1) * sizeof(struct ebitmap));
 
     if (!new_type_attr_map_array) {
         pr_err("add_type: alloc type_attr_map_array failed\n");
@@ -850,7 +850,7 @@ bool kernmon_set_original_types(struct policydb *db, struct policydb *orig_db, u
 }
 
 bool kernmon_advance_original_types(struct policydb *db, struct policydb *old_db, u32 old_policy_generation,
-                                u32 policy_generation)
+                                    u32 policy_generation)
 {
     u32 original_types_limit = READ_ONCE(kernmon_original_types_limit);
     u32 original_types_generation = READ_ONCE(kernmon_original_types_generation);
@@ -920,7 +920,7 @@ bool kernmon_dontauditxperm(struct policydb *db, const char *src, const char *tg
 
 // Type rules
 bool kernmon_type_transition(struct policydb *db, const char *src, const char *tgt, const char *cls, const char *def,
-                         const char *obj)
+                             const char *obj)
 {
     if (obj) {
         return add_filename_trans(db, src, tgt, cls, def, obj);

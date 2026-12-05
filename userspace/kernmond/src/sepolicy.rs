@@ -1,11 +1,11 @@
-use anyhow::{Context, Result, bail};
+use anyhow::{bail, Context, Result};
 use derive_new::new;
 use nom::{
-    AsChar, IResult, Parser,
     branch::alt,
-    bytes::complete::{tag, take_while, take_while_m_n, take_while1},
+    bytes::complete::{tag, take_while, take_while1, take_while_m_n},
     character::complete::{space0, space1},
     combinator::map,
+    AsChar, IResult, Parser,
 };
 use std::{path::Path, vec};
 
@@ -651,12 +651,10 @@ const fn cmd_expected_argc(cmd: u32) -> Option<usize> {
         | crate::kernmon_uapi::KERNMON_SEPOLICY_CMD_TYPE_CHANGE => Some(4),
         crate::kernmon_uapi::KERNMON_SEPOLICY_CMD_XPERM
         | crate::kernmon_uapi::KERNMON_SEPOLICY_CMD_TYPE_TRANSITION => Some(5),
-        crate::kernmon_uapi::KERNMON_SEPOLICY_CMD_TYPE_STATE | crate::kernmon_uapi::KERNMON_SEPOLICY_CMD_ATTR => {
-            Some(1)
-        }
-        crate::kernmon_uapi::KERNMON_SEPOLICY_CMD_TYPE | crate::kernmon_uapi::KERNMON_SEPOLICY_CMD_TYPE_ATTR => {
-            Some(2)
-        }
+        crate::kernmon_uapi::KERNMON_SEPOLICY_CMD_TYPE_STATE
+        | crate::kernmon_uapi::KERNMON_SEPOLICY_CMD_ATTR => Some(1),
+        crate::kernmon_uapi::KERNMON_SEPOLICY_CMD_TYPE
+        | crate::kernmon_uapi::KERNMON_SEPOLICY_CMD_TYPE_ATTR => Some(2),
         crate::kernmon_uapi::KERNMON_SEPOLICY_CMD_GENFSCON => Some(3),
         _ => None,
     }

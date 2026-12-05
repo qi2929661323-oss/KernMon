@@ -8,16 +8,16 @@ use std::path::PathBuf;
 use android_bootimg::cpio::{Cpio, CpioEntry};
 use android_bootimg::parser::{BootImage, BootImageVersion, RamdiskImage};
 use android_bootimg::patcher::BootImagePatchOption;
-use anyhow::Context;
-use anyhow::Result;
 use anyhow::anyhow;
 use anyhow::bail;
 use anyhow::ensure;
+use anyhow::Context;
+use anyhow::Result;
 use memmap2::{Mmap, MmapOptions};
 use regex_lite::Regex;
 
 use crate::assets;
-use crate::feature_id::{FeatureId, parse_feature_id};
+use crate::feature_id::{parse_feature_id, FeatureId};
 
 #[cfg(target_os = "android")]
 mod android {
@@ -25,7 +25,7 @@ mod android {
     pub(super) use crate::defs::{BACKUP_FILENAME, KERNMON_BACKUP_DIR, KERNMON_BACKUP_FILE_PREFIX};
     use crate::defs::{DEFAULT_PACKAGE_NAME, KERNMON_TEMP_BACKUP_DIR_NAME};
     use android_bootimg::cpio::{Cpio, CpioEntry};
-    use anyhow::{Context, anyhow, bail, ensure};
+    use anyhow::{anyhow, bail, ensure, Context};
     use regex_lite::Regex;
     use rustix::process::getuid;
     use std::fs::{File, OpenOptions};
@@ -139,8 +139,9 @@ mod android {
         // Save it to /data/user_de/$USER/$PKG/boot_backup
         let user_id = getuid().as_raw() / 100_000;
 
-        let backup_dir =
-            format!("/data/user_de/{user_id}/{DEFAULT_PACKAGE_NAME}/{KERNMON_TEMP_BACKUP_DIR_NAME}");
+        let backup_dir = format!(
+            "/data/user_de/{user_id}/{DEFAULT_PACKAGE_NAME}/{KERNMON_TEMP_BACKUP_DIR_NAME}"
+        );
         std::fs::remove_dir_all(&backup_dir).ok();
         std::fs::create_dir(&backup_dir)?;
         let backup_file = format!("{backup_dir}/{filename}");
@@ -797,7 +798,8 @@ pub fn patch(args: BootPatchArgs) -> Result<()> {
         } else {
             #[cfg(not(target_os = "android"))]
             {
-                assets::get_asset(&format!("{arch}/kernmoninit")).context("Failed to load kernmoninit")?
+                assets::get_asset(&format!("{arch}/kernmoninit"))
+                    .context("Failed to load kernmoninit")?
             }
             #[cfg(target_os = "android")]
             {

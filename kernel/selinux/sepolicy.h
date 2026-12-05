@@ -21,7 +21,7 @@ bool kernmon_exists(struct policydb *db, const char *type);
 int kernmon_type_is_original(struct policydb *db, u32 policy_generation, u32 type_value);
 bool kernmon_set_original_types(struct policydb *db, struct policydb *orig_db, u32 policy_generation);
 bool kernmon_advance_original_types(struct policydb *db, struct policydb *old_db, u32 old_policy_generation,
-                                u32 policy_generation);
+                                    u32 policy_generation);
 
 // Access vector rules
 bool kernmon_allow(struct policydb *db, const char *src, const char *tgt, const char *cls, const char *perm);
@@ -36,7 +36,7 @@ bool kernmon_dontauditxperm(struct policydb *db, const char *src, const char *tg
 
 // Type rules
 bool kernmon_type_transition(struct policydb *db, const char *src, const char *tgt, const char *cls, const char *def,
-                         const char *obj);
+                             const char *obj);
 bool kernmon_type_change(struct policydb *db, const char *src, const char *tgt, const char *cls, const char *def);
 bool kernmon_type_member(struct policydb *db, const char *src, const char *tgt, const char *cls, const char *def);
 

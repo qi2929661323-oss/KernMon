@@ -4,7 +4,7 @@
 
 use std::collections::BTreeSet;
 
-use anyhow::{Result, ensure};
+use anyhow::{ensure, Result};
 
 const BTF_MAGIC: u16 = 0xeb9f;
 const BTF_VERSION: u8 = 1;
@@ -641,23 +641,19 @@ mod tests {
     #[test]
     fn rejects_conflicting_load_info_layouts() {
         let blob = build_btf(&[(136, 16, 24), (152, 24, 32)], &[2], 3);
-        assert!(
-            recover_single_btf(&blob)
-                .unwrap_err()
-                .to_string()
-                .contains("conflicting struct load_info layouts")
-        );
+        assert!(recover_single_btf(&blob)
+            .unwrap_err()
+            .to_string()
+            .contains("conflicting struct load_info layouts"));
     }
 
     #[test]
     fn rejects_incompatible_load_module_arity() {
         let blob = build_btf(&[(136, 16, 24)], &[2], 2);
-        assert!(
-            recover_single_btf(&blob)
-                .unwrap_err()
-                .to_string()
-                .contains("load_module has 2 parameters")
-        );
+        assert!(recover_single_btf(&blob)
+            .unwrap_err()
+            .to_string()
+            .contains("load_module has 2 parameters"));
     }
 
     #[test]
@@ -670,11 +666,9 @@ mod tests {
     #[test]
     fn rejects_conflicting_loading_module_values() {
         let blob = build_btf(&[(136, 16, 24)], &[2, 3], 3);
-        assert!(
-            recover_single_btf(&blob)
-                .unwrap_err()
-                .to_string()
-                .contains("conflicting LOADING_MODULE values")
-        );
+        assert!(recover_single_btf(&blob)
+            .unwrap_err()
+            .to_string()
+            .contains("conflicting LOADING_MODULE values"));
     }
 }

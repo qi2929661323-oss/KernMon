@@ -347,7 +347,7 @@ void __exit kernmon_syscall_hook_exit(void)
     int ret;
     if (x64_sys_call_patch_addr) {
         ret = kernmon_patch_text((void *)x64_sys_call_patch_addr, x64_sys_call_patch_orig_insn,
-                             sizeof(x64_sys_call_patch_orig_insn), KERNMON_PATCH_TEXT_FLUSH_ICACHE);
+                                 sizeof(x64_sys_call_patch_orig_insn), KERNMON_PATCH_TEXT_FLUSH_ICACHE);
         if (ret) {
             pr_err("restore x64_sys_call err: %d\n", ret);
         }
@@ -355,8 +355,8 @@ void __exit kernmon_syscall_hook_exit(void)
 
 #if LINUX_VERSION_CODE < KERNEL_VERSION(6, 7, 0) && !defined(CONFIG_X86_X32_ABI)
     if (do_syscall_64_patch_addr) {
-        ret = kernmon_patch_text((void *)do_syscall_64_patch_addr, do_syscall_64_orig_insn, sizeof(do_syscall_64_orig_insn),
-                             KERNMON_PATCH_TEXT_FLUSH_ICACHE);
+        ret = kernmon_patch_text((void *)do_syscall_64_patch_addr, do_syscall_64_orig_insn,
+                                 sizeof(do_syscall_64_orig_insn), KERNMON_PATCH_TEXT_FLUSH_ICACHE);
         if (ret) {
             pr_err("restore x64_sys_call err: %d\n", ret);
         }

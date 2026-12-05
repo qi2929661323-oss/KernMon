@@ -2,7 +2,7 @@
 
 #![cfg_attr(not(target_os = "android"), allow(dead_code))]
 
-use anyhow::{Result, bail};
+use anyhow::{bail, Result};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u32)]

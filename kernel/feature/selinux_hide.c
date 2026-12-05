@@ -119,8 +119,8 @@ static ssize_t my_write_context(struct file *file, char *buf, size_t size)
     u32 sid, len;
     ssize_t length;
 
-    length =
-        kernmon_avc_has_perm_compat(current_sid(), SECINITSID_SECURITY, SECCLASS_SECURITY, SECURITY__CHECK_CONTEXT, NULL);
+    length = kernmon_avc_has_perm_compat(current_sid(), SECINITSID_SECURITY, SECCLASS_SECURITY, SECURITY__CHECK_CONTEXT,
+                                         NULL);
     if (length)
         goto out;
     length = security_context_to_sid_with_policy(backup_sepolicy, buf, size, &sid, SECSID_NULL, GFP_KERNEL, NULL, NULL);
@@ -159,7 +159,8 @@ static ssize_t my_write_access(struct file *file, char *buf, size_t size)
     struct av_decision avd;
     ssize_t length;
 
-    length = kernmon_avc_has_perm_compat(current_sid(), SECINITSID_SECURITY, SECCLASS_SECURITY, SECURITY__COMPUTE_AV, NULL);
+    length =
+        kernmon_avc_has_perm_compat(current_sid(), SECINITSID_SECURITY, SECCLASS_SECURITY, SECURITY__COMPUTE_AV, NULL);
     if (length)
         goto out;
 
@@ -205,7 +206,8 @@ out:
 }
 
 static int my_setprocattr(const char *name, void *value, size_t size);
-struct kernmon_lsm_hook selinux_setprocattr_hook = KERNMON_LSM_HOOK_INIT(setprocattr, "selinux_setprocattr", my_setprocattr, 0);
+struct kernmon_lsm_hook selinux_setprocattr_hook =
+    KERNMON_LSM_HOOK_INIT(setprocattr, "selinux_setprocattr", my_setprocattr, 0);
 
 /*
  * get the security ID of a set of credentials
@@ -614,15 +616,16 @@ static void kernmon_selinux_hide_unhook()
     int ret;
     kernmon_lsm_unhook(&selinux_inode_setxattr_hook);
     if (orig_context_write) {
-        ret =
-            kernmon_patch_text(context_write, &orig_context_write, sizeof(orig_context_write), KERNMON_PATCH_TEXT_FLUSH_DCACHE);
+        ret = kernmon_patch_text(context_write, &orig_context_write, sizeof(orig_context_write),
+                                 KERNMON_PATCH_TEXT_FLUSH_DCACHE);
         orig_context_write = NULL;
         if (ret) {
             pr_err("selinux_hide: exit: patch_text context_write err: %d\n", ret);
         }
     }
     if (orig_access_write) {
-        ret = kernmon_patch_text(access_write, &orig_access_write, sizeof(orig_access_write), KERNMON_PATCH_TEXT_FLUSH_DCACHE);
+        ret = kernmon_patch_text(access_write, &orig_access_write, sizeof(orig_access_write),
+                                 KERNMON_PATCH_TEXT_FLUSH_DCACHE);
         orig_access_write = NULL;
         if (ret) {
             pr_err("selinux_hide: exit: patch_text access_write err: %d\n", ret);
@@ -630,7 +633,7 @@ static void kernmon_selinux_hide_unhook()
     }
     if (sel_open_handle_status_slot && orig_sel_open_handle_status) {
         ret = kernmon_patch_text(sel_open_handle_status_slot, &orig_sel_open_handle_status,
-                             sizeof(orig_sel_open_handle_status), KERNMON_PATCH_TEXT_FLUSH_DCACHE);
+                                 sizeof(orig_sel_open_handle_status), KERNMON_PATCH_TEXT_FLUSH_DCACHE);
         orig_sel_open_handle_status = NULL;
         if (ret) {
             pr_err("selinux_hide: exit: patch_text sel_open_handle_status err: %d\n", ret);

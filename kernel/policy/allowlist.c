@@ -183,8 +183,8 @@ int kernmon_set_app_profile(struct app_profile *profile)
     hash_for_each_possible (allow_list, p, list, profile->curr_uid) {
         if (profile->curr_uid == p->profile.curr_uid) {
             if (strcmp(profile->key, p->profile.key) != 0) {
-                pr_warn("kernmon_set_app_profile: key changed: uid=%d orig=%s new=%s\n", profile->curr_uid, p->profile.key,
-                        profile->key);
+                pr_warn("kernmon_set_app_profile: key changed: uid=%d orig=%s new=%s\n", profile->curr_uid,
+                        p->profile.key, profile->key);
             }
             // found it, just override it all!
             np = (struct perm_data *)kzalloc(sizeof(struct perm_data), GFP_KERNEL);

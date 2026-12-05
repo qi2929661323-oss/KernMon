@@ -196,7 +196,7 @@ static __u32 kernmon_sulog_flatten_argv(const char __user *const __user *argv_us
 }
 
 static struct kernmon_sulog_pending_event *kernmon_sulog_capture(__u16 event_type, const char __user *filename_user,
-                                                         const char __user *const __user *argv_user, gfp_t gfp)
+                                                                 const char __user *const __user *argv_user, gfp_t gfp)
 {
     struct kernmon_sulog_pending_event *pending = NULL;
     struct kernmon_sulog_event *event;
@@ -223,7 +223,8 @@ static struct kernmon_sulog_pending_event *kernmon_sulog_capture(__u16 event_typ
 
     remaining = KERNMON_SULOG_MAX_PAYLOAD_LEN - sizeof(*event);
     filename_buf = (char *)payload + sizeof(*event);
-    filename_len = kernmon_sulog_copy_filename(filename_user, filename_buf, min(remaining, KERNMON_SULOG_MAX_FILENAME_LEN));
+    filename_len =
+        kernmon_sulog_copy_filename(filename_user, filename_buf, min(remaining, KERNMON_SULOG_MAX_FILENAME_LEN));
     if (!filename_len)
         goto out_free_payload;
 
@@ -254,8 +255,8 @@ out_drop:
     return NULL;
 }
 
-static struct kernmon_sulog_pending_event *kernmon_sulog_capture_grant_root(const struct kernmon_sulog_identity *identity,
-                                                                    gfp_t gfp)
+static struct kernmon_sulog_pending_event *
+kernmon_sulog_capture_grant_root(const struct kernmon_sulog_identity *identity, gfp_t gfp)
 {
     struct kernmon_sulog_pending_event *pending;
     struct kernmon_sulog_event *event;
@@ -289,13 +290,14 @@ static void kernmon_sulog_free_pending(struct kernmon_sulog_pending_event *pendi
 }
 
 struct kernmon_sulog_pending_event *kernmon_sulog_capture_root_execve(const char __user *filename_user,
-                                                              const char __user *const __user *argv_user, gfp_t gfp)
+                                                                      const char __user *const __user *argv_user,
+                                                                      gfp_t gfp)
 {
     return kernmon_sulog_capture(KERNMON_SULOG_EVENT_ROOT_EXECVE, filename_user, argv_user, gfp);
 }
 
-struct kernmon_sulog_pending_event *kernmon_sulog_capture_sucompat(const char __user *filename_user,
-                                                           const char __user *const __user *argv_user, gfp_t gfp)
+struct kernmon_sulog_pending_event *
+kernmon_sulog_capture_sucompat(const char __user *filename_user, const char __user *const __user *argv_user, gfp_t gfp)
 {
     return kernmon_sulog_capture(KERNMON_SULOG_EVENT_SUCOMPAT, filename_user, argv_user, gfp);
 }

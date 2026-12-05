@@ -3,14 +3,14 @@ use clap::Parser;
 use std::path::PathBuf;
 
 use android_logger::Config;
-use log::{LevelFilter, error, info};
+use log::{error, info, LevelFilter};
 
 use crate::boot_patch::{BootPatchArgs, BootRestoreArgs};
 use crate::lkm_image::BootPatchV2Args;
 use crate::module::regenerate_preinit;
 use crate::{
-    apk_sign, assets, debug, defs, init_event, kernmon_uapi, kernmoncalls, module, module_config, sulog,
-    utils,
+    apk_sign, assets, debug, defs, init_event, kernmon_uapi, kernmoncalls, module, module_config,
+    sulog, utils,
 };
 
 /// KernMon userspace cli

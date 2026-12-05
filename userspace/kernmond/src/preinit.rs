@@ -4,14 +4,14 @@
 
 use crate::{defs, restorecon::lsetfilecon, utils::ensure_dir_exists};
 
-use anyhow::{Context, Result, bail};
+use anyhow::{bail, Context, Result};
 use log::{info, warn};
 
 use std::{
     collections::{BTreeMap, BTreeSet, HashMap},
     fmt::Write as _,
     fs::{self, File, Permissions},
-    os::unix::fs::{MetadataExt, PermissionsExt, lchown},
+    os::unix::fs::{lchown, MetadataExt, PermissionsExt},
     path::{Path, PathBuf},
 };
 
