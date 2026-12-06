@@ -25,13 +25,13 @@ pub unsafe extern "C" fn main(_argc: i32, argv: *const *const u8, envp: *const *
         cursor = unsafe { cursor.offset(1) };
     }
 
-    if let Some(state) = init::take_bringup_debug() {
-        if let Ok(extra) = CString::new(format!("androidboot.kernmon_dbg={state}")) {
-            args.push(extra);
-        }
+    if let Some(state) = init::take_bringup_debug()
+        && let Ok(extra) = CString::new(format!("androidboot.kernmon_dbg={state}"))
+    {
+        args.push(extra);
     }
 
-    let mut patched_argv: Vec<*const u8> = args.iter().map(|arg| arg.as_ptr() as *const u8).collect();
+    let mut patched_argv: Vec<*const u8> = args.iter().map(|arg| arg.as_ptr()).collect();
     patched_argv.push(std::ptr::null());
 
     unsafe {
