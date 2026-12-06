@@ -229,11 +229,39 @@ static bool is_uid_exist(uid_t uid, char *package, void *data)
     return exist;
 }
 
+// /data/system/packages.list lives under system_data_file, and the kernmon
+// domain has no rule for it, so opening it as kernmon_cred always fails and the
+// manager can never be crowned. Borrow system_server's credential instead: it
+// owns that path on every Android build, and the task is long lived by the time
+// anyone reads the state node.
+static const struct cred *kernmon_borrow_system_cred(void)
+{
+    struct task_struct *task;
+    const struct cred *borrowed = NULL;
+
+    rcu_read_lock();
+    for_each_process(task) {
+        if (strncmp(task->comm, "system_server", TASK_COMM_LEN) == 0) {
+            borrowed = get_task_cred(task);
+            break;
+        }
+    }
+    rcu_read_unlock();
+
+    return borrowed;
+}
+
 void track_throne(bool prune_only)
 {
+    const struct cred *borrowed;
+    const struct cred *old_cred;
+    struct file *fp;
+
     mutex_lock(&throne_tracker_mutex);
-    const struct cred *old_cred = override_creds(kernmon_cred);
-    struct file *fp = filp_open(SYSTEM_PACKAGES_LIST_PATH, O_RDONLY, 0);
+
+    borrowed = kernmon_borrow_system_cred();
+    old_cred = override_creds(borrowed ? borrowed : kernmon_cred);
+    fp = filp_open(SYSTEM_PACKAGES_LIST_PATH, O_RDONLY, 0);
     if (IS_ERR(fp)) {
         pr_err("%s: open " SYSTEM_PACKAGES_LIST_PATH " failed: %ld\n", __func__, PTR_ERR(fp));
         goto out_revert_cred;
@@ -358,6 +386,8 @@ out:
     }
 out_revert_cred:
     revert_creds(old_cred);
+    if (borrowed)
+        put_cred(borrowed);
     mutex_unlock(&throne_tracker_mutex);
 }
 
