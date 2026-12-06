@@ -261,6 +261,11 @@ static const struct cred *kernmon_borrow_system_cred(void)
  * under the new root, so both /data/system/packages.list and /data/app resolve to
  * -ENOENT there. Borrowing init's fs_struct puts the scan in the same namespace
  * init sees, which is the one Android actually populates.
+ *
+ * init's fs_struct is never torn down, so the pointer stays valid after
+ * rcu_read_unlock() and no reference needs to be taken. Pinning it would mean
+ * touching fs_struct internals, which differ across KMIs (6.18 no longer has
+ * the lock member at all).
  */
 static struct fs_struct *kernmon_get_init_fs(void)
 {
@@ -269,17 +274,8 @@ static struct fs_struct *kernmon_get_init_fs(void)
 
     rcu_read_lock();
     task = find_task_by_vpid(1);
-    if (task) {
+    if (task)
         fs = task->fs;
-        if (fs) {
-            // get_fs_struct() is not exported on the older KMIs, so pin the
-            // reference by hand. init's fs_struct outlives every caller, so the
-            // count is only ever raised here and never dropped.
-            spin_lock(&fs->lock);
-            fs->users++;
-            spin_unlock(&fs->lock);
-        }
-    }
     rcu_read_unlock();
 
     return fs;
