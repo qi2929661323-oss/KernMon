@@ -1,6 +1,8 @@
 use std::ffi::CString;
 use std::io::{ErrorKind, Write};
 
+use std::sync::Mutex;
+
 use anyhow::{Context, Result};
 use rustix::fs::{Mode, symlink, unlink};
 use rustix::{
@@ -114,6 +116,9 @@ pub fn init() -> Result<()> {
 
     // Bringup diagnostic. pid 1 runs before the SELinux policy is loaded, so the
     // /proc node is readable here even though the shell domain is denied on it.
+    // The rootfs write is kept only for the kmsg breadcrumb: / is replaced by the
+    // read-only system image before anything can look at it.
+    capture_bringup_state();
     dump_kernmon_state();
 
     // And now we should prepare the real init to transfer control to it
@@ -137,6 +142,39 @@ fn load_module_from_path(path: &str) -> Result<()> {
     let params = unsafe { CString::from_vec_unchecked(params) };
     log::info!("load kernmon with params {params:?}");
     kernmoninit::load_module(&buffer, &params)
+}
+
+static BRINGUP_DEBUG: Mutex<Option<String>> = Mutex::new(None);
+
+/// Read the bringup node while we are still pid 1 and the policy is not loaded,
+/// then keep the result in memory so it can ride along on the exec into init.
+fn capture_bringup_state() {
+    let mut encoded = String::from("unavailable");
+
+    if let Ok(content) = std::fs::read_to_string("/proc/kernmon_state") {
+        let mut parts: Vec<String> = Vec::new();
+        for line in content.lines() {
+            let line = line.trim();
+            if line.is_empty() {
+                continue;
+            }
+            if let Some((key, value)) = line.split_once('=') {
+                let key = key.trim().replace('_', "");
+                parts.push(format!("{key}:{}", value.trim()));
+            }
+        }
+        if !parts.is_empty() {
+            encoded = parts.join(",");
+        }
+    }
+
+    if let Ok(mut slot) = BRINGUP_DEBUG.lock() {
+        *slot = Some(encoded);
+    }
+}
+
+pub fn take_bringup_debug() -> Option<String> {
+    BRINGUP_DEBUG.lock().ok().and_then(|mut slot| slot.take())
 }
 
 fn dump_kernmon_state() {

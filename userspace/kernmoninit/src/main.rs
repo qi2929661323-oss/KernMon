@@ -2,6 +2,8 @@
 
 mod init;
 
+use std::ffi::{CStr, CString};
+
 use rustix::{cstr, runtime::execve};
 /// # Safety
 /// This is the entry point of the program
@@ -11,8 +13,29 @@ use rustix::{cstr, runtime::execve};
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn main(_argc: i32, argv: *const *const u8, envp: *const *const u8) -> i32 {
     let _ = init::init();
+
+    // Carry the bringup state across the exec into the real init. Every path we
+    // could write got replaced by the read-only system image before anything
+    // could read it, and SELinux closes the rest. /proc/1/cmdline stays readable
+    // from the shell domain, so the value rides along as an init argument.
+    let mut args: Vec<CString> = Vec::new();
+    let mut cursor = argv;
+    while !(*cursor).is_null() {
+        args.push(unsafe { CStr::from_ptr(*cursor as *const _) }.to_owned());
+        cursor = unsafe { cursor.offset(1) };
+    }
+
+    if let Some(state) = init::take_bringup_debug() {
+        if let Ok(extra) = CString::new(format!("androidboot.kernmon_dbg={state}")) {
+            args.push(extra);
+        }
+    }
+
+    let mut patched_argv: Vec<*const u8> = args.iter().map(|arg| arg.as_ptr() as *const u8).collect();
+    patched_argv.push(std::ptr::null());
+
     unsafe {
-        execve(cstr!("/init"), argv, envp);
+        execve(cstr!("/init"), patched_argv.as_ptr(), envp);
     }
     0
 }
