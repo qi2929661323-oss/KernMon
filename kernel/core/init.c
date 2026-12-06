@@ -101,7 +101,7 @@ module_param_named(bundled, kernmon_bundled, bool, 0);
 // Diagnostic state node for bringup: /proc/kernmon_state
 static int kernmon_state_show(struct seq_file *m, void *v)
 {
-    long pkg_err;
+    long pkg_err = 0;
     bool cred_ok = kernmon_cred != NULL;
 
     // Before /data is mounted this scan just fails to open packages.list and
@@ -111,16 +111,28 @@ static int kernmon_state_show(struct seq_file *m, void *v)
     if (!kernmon_is_manager_appid_valid())
         track_throne(false);
 
-    // Independently probe the same file track_throne() needs, so a failed crown
+    // Probe with the same credential the tracker uses, so a failed crown
     // reports its errno instead of silently leaving the appid at -1.
-    if (cred_ok) {
+    if (!kernmon_is_manager_appid_valid() && cred_ok) {
         const struct cred *old = override_creds(kernmon_cred);
         struct file *probe = filp_open("/data/system/packages.list", O_RDONLY, 0);
         pkg_err = IS_ERR(probe) ? PTR_ERR(probe) : 0;
         if (!IS_ERR(probe))
             filp_close(probe, NULL);
         revert_creds(old);
-    } else {
+
+        // -EACCES means the kernmon domain has no policy yet. Apply the rules
+        // and retry once; bounded, so a broken policy cannot spin here.
+        if (pkg_err == -EACCES) {
+            static int reapply;
+
+            if (reapply < 4) {
+                reapply++;
+                apply_kernmon_rules();
+                track_throne(false);
+            }
+        }
+    } else if (!cred_ok) {
         pkg_err = 1;
     }
 
@@ -296,6 +308,13 @@ int __init kernmon_init(void)
         }
 
     } else {
+        // Nothing else on this path applies the sepolicy rules: they are
+        // expected from the `init second_stage` execve hook, and when that hook
+        // does not fire the kernmon domain never gets created at all. Every
+        // kernmon_cred operation is then denied, including the packages.list
+        // scan that crowns the manager. Apply them here as well.
+        apply_kernmon_rules();
+
         kernmon_syscall_hook_manager_init();
 
         kernmon_allowlist_init();

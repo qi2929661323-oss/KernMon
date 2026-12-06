@@ -54,6 +54,15 @@ void apply_kernmon_rules()
     mutex_lock(&selinux_state.policy_mutex);
 
     old_pol = rcu_dereference_protected(selinux_state.policy, lockdep_is_held(&selinux_state.policy_mutex));
+    if (!old_pol) {
+        // Called from module init on the LKM path, which can run before the
+        // initial policy is installed. Nothing to patch yet; the state node
+        // retries once /data and the framework are up.
+        pr_warn("apply kernmon rules: no policy loaded yet, skipping\n");
+        mutex_unlock(&selinux_state.policy_mutex);
+        return;
+    }
+
     backup_sepolicy = kernmon_dup_sepolicy(old_pol);
     if (IS_ERR(backup_sepolicy)) {
         pr_err("failed to create backup sepolicy: %ld\n", PTR_ERR(backup_sepolicy));
