@@ -232,18 +232,35 @@ pub fn spawn_witness() {
 
         // Nothing on the LKM path ever sets kernmon_boot_completed, and the
         // manager is never crowned before its driver fd is wanted. Reading the
-        // state node runs track_throne() once /data is mounted, so poll it until
-        // the appid lands and then publish it in our comm.
+        // state node runs track_throne() once /data is mounted, so poll it and
+        // publish the outcome in our comm: km<appid> on success, otherwise
+        // kmE<errno> with the packages.list failure that blocked the crown.
         for _ in 0..240 {
-            if let Ok(content) = std::fs::read_to_string("/proc/kernmon_state")
-                && let Some(appid) = content
-                    .lines()
-                    .find_map(|line| line.trim().strip_prefix("manager_appid="))
-                && appid.trim() != "-1"
-            {
-                if let Ok(crowned) = CString::new(format!("km{}", appid.trim())) {
-                    let _ = unsafe { syscall!(Sysno::prctl, PR_SET_NAME, crowned.as_ptr()) };
+            let mut crowned = false;
+            if let Ok(content) = std::fs::read_to_string("/proc/kernmon_state") {
+                let field = |key: &str| -> Option<String> {
+                    content
+                        .lines()
+                        .find_map(|line| line.trim().strip_prefix(key))
+                        .map(|value| value.trim().to_string())
+                };
+                let appid = field("manager_appid=").unwrap_or_else(|| String::from("-1"));
+                let tag = if appid != "-1" {
+                    crowned = true;
+                    format!("km{appid}")
+                } else {
+                    match field("pkg_err=") {
+                        Some(err) if err != "0" => {
+                            format!("kmE{}", err.trim_start_matches('-'))
+                        }
+                        _ => String::from("kmE0"),
+                    }
+                };
+                if let Ok(renamed) = CString::new(tag) {
+                    let _ = unsafe { syscall!(Sysno::prctl, PR_SET_NAME, renamed.as_ptr()) };
                 }
+            }
+            if crowned {
                 break;
             }
             std::thread::sleep(std::time::Duration::from_millis(500));
