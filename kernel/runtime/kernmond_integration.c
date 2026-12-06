@@ -598,9 +598,8 @@ static void vfs_fstat_handler_post(struct kprobe *p, struct pt_regs *regs, unsig
         pr_info("stat init.rc");
         load_module_rc_once();
         if (extra) {
-            pr_info("kprobe fstat init.rc: size %llu -> %llu (static=%zu module=%zu)\n",
-                    (unsigned long long)stat->size, (unsigned long long)(stat->size + extra),
-                    kernmon_rc_len, module_rc_len);
+            pr_info("kprobe fstat init.rc: size %llu -> %llu (static=%zu module=%zu)\n", (unsigned long long)stat->size,
+                    (unsigned long long)(stat->size + extra), kernmon_rc_len, module_rc_len);
             stat->size += extra;
         }
     }
