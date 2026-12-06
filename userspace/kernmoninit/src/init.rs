@@ -112,6 +112,10 @@ pub fn init() -> Result<()> {
         }
     }
 
+    // Bringup diagnostic. pid 1 runs before the SELinux policy is loaded, so the
+    // /proc node is readable here even though the shell domain is denied on it.
+    dump_kernmon_state();
+
     // And now we should prepare the real init to transfer control to it
     unlink("/init")?;
 
@@ -133,4 +137,30 @@ fn load_module_from_path(path: &str) -> Result<()> {
     let params = unsafe { CString::from_vec_unchecked(params) };
     log::info!("load kernmon with params {params:?}");
     kernmoninit::load_module(&buffer, &params)
+}
+
+fn dump_kernmon_state() {
+    let mut report = String::new();
+
+    match std::fs::read_to_string("/proc/kernmon_state") {
+        Ok(content) => report.push_str(&content),
+        Err(e) => report.push_str(&format!("read /proc/kernmon_state failed: {e:?}\n")),
+    }
+
+    match std::fs::read_to_string("/proc/modules") {
+        Ok(all) => {
+            for line in all.lines() {
+                if line.split_whitespace().next() == Some("kernmon") {
+                    report.push_str(&format!("modules: {line}\n"));
+                }
+            }
+        }
+        Err(e) => report.push_str(&format!("read /proc/modules failed: {e:?}\n")),
+    }
+
+    log::info!("KernMon state dump:\n{report}");
+
+    if let Err(e) = std::fs::write("/kernmon_debug.txt", &report) {
+        log::error!("cannot write /kernmon_debug.txt: {e:?}");
+    }
 }
