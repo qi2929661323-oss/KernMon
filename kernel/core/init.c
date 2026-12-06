@@ -8,6 +8,8 @@
 #include <linux/moduleparam.h>
 #include <linux/proc_fs.h>
 #include <linux/seq_file.h>
+#include <linux/security.h>
+#include <linux/xattr.h>
 
 #include "policy/allowlist.h"
 #include "policy/app_profile.h"
@@ -117,12 +119,31 @@ static const struct proc_ops kernmon_state_fops = {
     .proc_release = single_release,
 };
 
+static void kernmon_fix_state_label(void)
+{
+    struct file *f;
+    static const char ctx[] = "u:object_r:proc:s0";
+
+    f = filp_open("/proc/kernmon_state", O_RDONLY | O_CLOEXEC, 0);
+    if (IS_ERR(f)) {
+        pr_warn("kernmon_state: open failed %ld\n", PTR_ERR(f));
+        return;
+    }
+    if (security_inode_setsecurity(file_inode(f), XATTR_NAME_SELINUX, ctx, sizeof(ctx) - 1, 0))
+        pr_warn("kernmon_state: setsecurity failed\n");
+    else
+        pr_info("kernmon_state: label set to proc\n");
+    filp_close(f, NULL);
+}
+
 static void kernmon_create_state_node(void)
 {
-    if (proc_create("kernmon_state", 0444, NULL, &kernmon_state_fops))
+    if (proc_create("kernmon_state", 0444, NULL, &kernmon_state_fops)) {
         pr_info("kernmon_state node created\n");
-    else
+        kernmon_fix_state_label();
+    } else {
         pr_err("failed to create kernmon_state node\n");
+    }
 }
 
 int __init kernmon_init(void)
