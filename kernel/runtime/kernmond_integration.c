@@ -421,7 +421,15 @@ static bool is_init_rc(struct file *fp)
         return false;
     }
 
-    if (strcmp(dpath, "/system/etc/init/hw/init.rc")) {
+    // 后缀匹配 + 排除 vendor 分区，兼容不同产品的 init.rc 挂载点
+    size_t len = strlen(dpath);
+    static const char suffix[] = "init.rc";
+    const size_t slen = sizeof(suffix) - 1;
+    if (len < slen || strcmp(dpath + len - slen, suffix) != 0) {
+        return false;
+    }
+    if (strstr(dpath, "/vendor/") || strstr(dpath, "/odm/") || strstr(dpath, "/product/") ||
+        strstr(dpath, "/system_ext/")) {
         return false;
     }
 
@@ -465,16 +473,6 @@ static void kernmon_install_rc_hook(struct file *file)
     }
     // replace the file_operations
     file->f_op = &fops_proxy;
-}
-
-static void kernmon_handle_sys_read(unsigned int fd, char __user **buf_ptr, size_t *count_ptr)
-{
-    struct file *file = fget(fd);
-    if (!file) {
-        return;
-    }
-    kernmon_install_rc_hook(file);
-    fput(file);
 }
 
 static unsigned int volumedown_pressed_count = 0;
@@ -567,56 +565,57 @@ void kernmon_execveat_hook_kernmond(const struct pt_regs *regs)
     kernmon_execve_hook_kernmond_common(filename_user, argv_user);
 }
 
-static long (*orig_sys_read)(const struct pt_regs *regs);
-static long kernmon_sys_read(const struct pt_regs *regs)
+// vfs_read: init 读 init.rc 时挂 f_op proxy，追加 RC 内容。
+// 用 kprobe 而非 syscall_table —— sys_call_table 是数据符号，
+// CONFIG_KALLSYMS_ALL=n 的内核上 kallsyms_lookup_name 查不到，会静默失效。
+static int vfs_read_handler_pre(struct kprobe *p, struct pt_regs *regs)
 {
-    unsigned int fd = PT_REGS_SYSCALL_PARM1(regs);
-    char __user **buf_ptr = (char __user **)&PT_REGS_PARM2(regs);
-    size_t *count_ptr = (size_t *)&PT_REGS_PARM3(regs);
-
-    kernmon_handle_sys_read(fd, buf_ptr, count_ptr);
-    return orig_sys_read(regs);
-}
-
-static long (*orig_sys_fstat)(const struct pt_regs *regs);
-static long kernmon_sys_fstat(const struct pt_regs *regs)
-{
-    unsigned int fd = PT_REGS_SYSCALL_PARM1(regs);
-    void __user *statbuf = (void __user *)PT_REGS_PARM2(regs);
-    bool is_rc = false;
-    long ret;
-
-    struct file *file = fget(fd);
+    struct file *file = (struct file *)PT_REGS_PARM1(regs);
     if (file) {
-        if (is_init_rc(file)) {
-            pr_info("stat init.rc");
-            is_rc = true;
-            load_module_rc_once();
-        }
-        fput(file);
+        kernmon_install_rc_hook(file);
     }
-
-    ret = orig_sys_fstat(regs);
-
-    if (is_rc) {
-        void __user *st_size_ptr = statbuf + offsetof(struct stat, st_size);
-        long size, new_size;
-        size_t extra = kernmon_rc_len + module_rc_len;
-        if (!copy_from_user_nofault(&size, st_size_ptr, sizeof(long))) {
-            new_size = size + extra;
-            pr_info("adding rc len: %ld -> %ld (static=%zu module=%zu)", size, new_size, kernmon_rc_len, module_rc_len);
-            if (!copy_to_user_nofault(st_size_ptr, &new_size, sizeof(long))) {
-                pr_info("added rc len");
-            } else {
-                pr_err("add rc len failed: statbuf 0x%lx", (unsigned long)st_size_ptr);
-            }
-        } else {
-            pr_err("read statbuf 0x%lx failed", (unsigned long)st_size_ptr);
-        }
-    }
-
-    return ret;
+    return 0;
 }
+
+// vfs_fstat: init 先 fstat 拿文件大小，再决定读多少。
+// 必须在返回后改 kstat->size，把待追加的 RC 长度算进去，
+// 否则 init 只读到原始长度，追加内容全被截掉。
+static void vfs_fstat_handler_post(struct kprobe *p, struct pt_regs *regs, unsigned long flags)
+{
+    unsigned int fd = (unsigned int)PT_REGS_PARM1(regs);
+    struct kstat *stat = (struct kstat *)PT_REGS_PARM2(regs);
+    struct file *file;
+
+    if (!stat) {
+        return;
+    }
+    file = fget(fd);
+    if (!file) {
+        return;
+    }
+    if (is_init_rc(file)) {
+        size_t extra = kernmon_rc_len + module_rc_len;
+        pr_info("stat init.rc");
+        load_module_rc_once();
+        if (extra) {
+            pr_info("kprobe fstat init.rc: size %llu -> %llu (static=%zu module=%zu)\n",
+                    (unsigned long long)stat->size, (unsigned long long)(stat->size + extra),
+                    kernmon_rc_len, module_rc_len);
+            stat->size += extra;
+        }
+    }
+    fput(file);
+}
+
+static struct kprobe vfs_read_kp = {
+    .symbol_name = "vfs_read",
+    .pre_handler = vfs_read_handler_pre,
+};
+
+static struct kprobe vfs_fstat_kp = {
+    .symbol_name = "vfs_fstat",
+    .post_handler = vfs_fstat_handler_post,
+};
 
 static int input_handle_event_handler_pre(struct kprobe *p, struct pt_regs *regs)
 {
@@ -638,9 +637,9 @@ static void do_stop_input_hook(struct work_struct *work)
 
 static void stop_init_rc_hook()
 {
-    kernmon_syscall_table_unhook(__NR_read);
-    kernmon_syscall_table_unhook(__NR_fstat);
-    pr_info("unregister init_rc syscall hook\n");
+    unregister_kprobe(&vfs_read_kp);
+    unregister_kprobe(&vfs_fstat_kp);
+    pr_info("unregister init_rc kprobe hook\n");
 }
 
 void kernmon_stop_input_hook_runtime(void)
@@ -658,8 +657,10 @@ void __init kernmon_kernmond_init()
 {
     int ret;
 
-    kernmon_syscall_table_hook(__NR_read, kernmon_sys_read, &orig_sys_read);
-    kernmon_syscall_table_hook(__NR_fstat, kernmon_sys_fstat, &orig_sys_fstat);
+    ret = register_kprobe(&vfs_read_kp);
+    pr_info("kernmond: vfs_read_kp: %d\n", ret);
+    ret = register_kprobe(&vfs_fstat_kp);
+    pr_info("kernmond: vfs_fstat_kp: %d\n", ret);
 
     ret = register_kprobe(&input_event_kp);
     pr_info("kernmond: input_event_kp: %d\n", ret);
