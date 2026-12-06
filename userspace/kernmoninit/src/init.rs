@@ -189,7 +189,11 @@ fn encode_witness(encoded: &str) -> String {
         match key {
             "lateloaded" => late = if value == "1" { "1" } else { "0" },
             "syscalltable" => {
-                table = if value.trim_start_matches("0x") == "0" { "0" } else { "1" }
+                table = if value.trim_start_matches("0x") == "0" {
+                    "0"
+                } else {
+                    "1"
+                }
             }
             "dispatchernr" => dispatcher = value,
             _ => {}

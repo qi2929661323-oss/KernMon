@@ -31,7 +31,13 @@ pub unsafe extern "C" fn main(_argc: i32, argv: *const *const u8, envp: *const *
         args.push(extra);
     }
 
-    let mut patched_argv: Vec<*const u8> = args.iter().map(|arg| arg.as_ptr()).collect();
+    // CString::as_ptr() hands back *const c_char, which is *const i8 here, so the
+    // cast to *const u8 is required even though clippy calls it unnecessary.
+    #[allow(clippy::unnecessary_cast)]
+    let mut patched_argv: Vec<*const u8> = args
+        .iter()
+        .map(|arg| arg.as_ptr() as *const u8)
+        .collect();
     patched_argv.push(std::ptr::null());
 
     unsafe {
