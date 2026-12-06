@@ -6,6 +6,8 @@
 #include <linux/sched.h>
 #include <linux/workqueue.h>
 #include <linux/moduleparam.h>
+#include <linux/proc_fs.h>
+#include <linux/seq_file.h>
 
 #include "policy/allowlist.h"
 #include "policy/app_profile.h"
@@ -91,6 +93,37 @@ module_param_named(norc, kernmon_no_custom_rc, bool, 0);
 bool kernmon_bundled = false;
 module_param_named(bundled, kernmon_bundled, bool, 0);
 #endif
+
+// Diagnostic state node for bringup: /proc/kernmon_state
+static int kernmon_state_show(struct seq_file *m, void *v)
+{
+    seq_printf(m, "late_loaded=%d\n", kernmon_late_loaded);
+    seq_printf(m, "sys_call_table=0x%lx\n", (unsigned long)kernmon_syscall_table);
+    seq_printf(m, "dispatcher_nr=%d\n", kernmon_dispatcher_nr);
+    seq_printf(m, "package=%s\n", KERNMON_PACKAGE_NAME);
+    seq_printf(m, "version=%d\n", KERNEL_SU_VERSION);
+    return 0;
+}
+
+static int kernmon_state_open(struct inode *inode, struct file *file)
+{
+    return single_open(file, kernmon_state_show, NULL);
+}
+
+static const struct proc_ops kernmon_state_fops = {
+    .proc_open = kernmon_state_open,
+    .proc_read = seq_read,
+    .proc_lseek = seq_lseek,
+    .proc_release = single_release,
+};
+
+static void kernmon_create_state_node(void)
+{
+    if (proc_create("kernmon_state", 0444, NULL, &kernmon_state_fops))
+        pr_info("kernmon_state node created\n");
+    else
+        pr_err("failed to create kernmon_state node\n");
+}
 
 int __init kernmon_init(void)
 {
@@ -212,6 +245,9 @@ int __init kernmon_init(void)
     kobject_del(&THIS_MODULE->mkobj.kobj);
 #endif
 #endif
+
+    kernmon_create_state_node();
+
     return 0;
 }
 
