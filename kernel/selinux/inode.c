@@ -12,6 +12,7 @@
 #include <uapi/linux/btf.h>
 
 static u32 inode_blob_offset __ro_after_init;
+static bool inode_blob_valid __ro_after_init;
 
 int __init kernmon_selinux_inode_init(void)
 {
@@ -33,6 +34,7 @@ int __init kernmon_selinux_inode_init(void)
         goto fail;
     }
     inode_blob_offset = blob_offset;
+    inode_blob_valid = true;
     pr_info("offset from vmlinux.btf, lbs_inode@%u, blob=%u\n", blob_field.offset, inode_blob_offset);
     return 0;
 fail:
@@ -68,6 +70,8 @@ struct inode_security_struct *kernmon_selinux_inode(const struct inode *inode)
 #if defined(MODULE) && defined(CONFIG_DEBUG_INFO_BTF)
     struct inode_security_struct *security;
 
+    if (!inode_blob_valid)
+        return NULL;
     if (!inode->i_security)
         return NULL;
     security = (void *)((char *)inode->i_security + inode_blob_offset);

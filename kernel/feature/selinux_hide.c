@@ -378,6 +378,8 @@ static int __nocfi my_inode_setxattr(struct dentry *dentry, const char *name, co
     isec = kernmon_selinux_inode(inode);
     if (IS_ERR(isec))
         return PTR_ERR(isec);
+    if (!isec)
+        return -EINVAL;
     // Match backing_inode_security: keep old label if reload fails
     if (READ_ONCE(isec->initialized) != LABEL_INITIALIZED)
         inode_doinit_with_dentry_fn(inode, dentry);

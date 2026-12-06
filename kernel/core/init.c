@@ -143,9 +143,7 @@ int __init kernmon_init(void)
 
     ret = kernmon_selinux_inode_init();
     if (ret) {
-        put_cred(kernmon_cred);
-        kernmon_cred = NULL;
-        return ret;
+        pr_warn("selinux inode init failed (%d), continuing without selinux offset\n", ret);
     }
 
     kernmon_syscall_hook_init();
