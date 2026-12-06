@@ -269,8 +269,17 @@ static struct fs_struct *kernmon_get_init_fs(void)
 
     rcu_read_lock();
     task = find_task_by_vpid(1);
-    if (task)
-        fs = get_fs_struct(task);
+    if (task) {
+        fs = task->fs;
+        if (fs) {
+            // get_fs_struct() is not exported on the older KMIs, so pin the
+            // reference by hand. init's fs_struct outlives every caller, so the
+            // count is only ever raised here and never dropped.
+            spin_lock(&fs->lock);
+            fs->users++;
+            spin_unlock(&fs->lock);
+        }
+    }
     rcu_read_unlock();
 
     return fs;
@@ -434,9 +443,6 @@ out_revert_cred:
         path_put(&old_root);
         path_put(&old_pwd);
     }
-    if (init_fs)
-        free_fs_struct(init_fs);
-
     mutex_unlock(&throne_tracker_mutex);
 }
 
