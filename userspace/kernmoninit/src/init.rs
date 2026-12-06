@@ -230,6 +230,25 @@ pub fn spawn_witness() {
     if let Ok(0) = ret {
         let _ = unsafe { syscall!(Sysno::prctl, PR_SET_NAME, cname.as_ptr()) };
 
+        // We were forked before switch_root, so our fs->root is still the old
+        // ramdisk. switch_root MS_MOVEs the /data mount under the new root,
+        // which leaves /data empty in ours, and every scan of
+        // /data/system/packages.list fails with -ENOENT. Wait until init has
+        // switched and /data is populated, then re-root at init's root so the
+        // path the tracker hardcodes actually resolves.
+        for _ in 0..600 {
+            if std::fs::metadata("/proc/1/root/data/system/packages.list").is_ok() {
+                if let Ok(target) = CString::new("/proc/1/root") {
+                    let _ = unsafe { syscall!(Sysno::chroot, target.as_ptr()) };
+                    if let Ok(slash) = CString::new("/") {
+                        let _ = unsafe { syscall!(Sysno::chdir, slash.as_ptr()) };
+                    }
+                }
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(500));
+        }
+
         // Nothing on the LKM path ever sets kernmon_boot_completed, and the
         // manager is never crowned before its driver fd is wanted. Reading the
         // state node runs track_throne() once /data is mounted, so poll it and
