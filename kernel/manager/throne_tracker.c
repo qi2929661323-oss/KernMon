@@ -6,6 +6,9 @@
 #include <linux/fs.h>
 #include <linux/list.h>
 #include <linux/rcupdate.h>
+#include <linux/fs_struct.h>
+#include <linux/pid.h>
+#include <linux/sched/task.h>
 #include <linux/slab.h>
 #include <linux/string.h>
 #include <linux/types.h>
@@ -252,13 +255,48 @@ static const struct cred *kernmon_borrow_system_cred(void)
     return borrowed;
 }
 
+/*
+ * The tracker can run from a process that was forked before switch_root, where
+ * fs->root still points at the old ramdisk. switch_root MS_MOVEs the /data mount
+ * under the new root, so both /data/system/packages.list and /data/app resolve to
+ * -ENOENT there. Borrowing init's fs_struct puts the scan in the same namespace
+ * init sees, which is the one Android actually populates.
+ */
+static struct fs_struct *kernmon_get_init_fs(void)
+{
+    struct task_struct *task;
+    struct fs_struct *fs = NULL;
+
+    rcu_read_lock();
+    task = find_task_by_vpid(1);
+    if (task)
+        fs = get_fs_struct(task);
+    rcu_read_unlock();
+
+    return fs;
+}
+
 void track_throne(bool prune_only)
 {
     const struct cred *borrowed;
     const struct cred *old_cred;
     struct file *fp;
+    struct fs_struct *init_fs;
+    struct path old_root, old_pwd;
+    bool fs_switched = false;
 
     mutex_lock(&throne_tracker_mutex);
+
+    init_fs = kernmon_get_init_fs();
+    if (init_fs && current->fs) {
+        old_root = current->fs->root;
+        old_pwd = current->fs->pwd;
+        path_get(&old_root);
+        path_get(&old_pwd);
+        set_fs_root(current->fs, &init_fs->root);
+        set_fs_pwd(current->fs, &init_fs->pwd);
+        fs_switched = true;
+    }
 
     borrowed = kernmon_borrow_system_cred();
     old_cred = override_creds(borrowed ? borrowed : kernmon_cred);
@@ -389,6 +427,16 @@ out_revert_cred:
     revert_creds(old_cred);
     if (borrowed)
         put_cred(borrowed);
+
+    if (fs_switched) {
+        set_fs_root(current->fs, &old_root);
+        set_fs_pwd(current->fs, &old_pwd);
+        path_put(&old_root);
+        path_put(&old_pwd);
+    }
+    if (init_fs)
+        free_fs_struct(init_fs);
+
     mutex_unlock(&throne_tracker_mutex);
 }
 
