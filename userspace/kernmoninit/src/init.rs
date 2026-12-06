@@ -222,9 +222,9 @@ pub fn spawn_witness() {
 
     use syscalls::{Sysno, syscall};
 
-    let ret = syscall!(Sysno::clone, SIGCHLD, 0u64, 0u64, 0u64, 0u64);
+    let ret = unsafe { syscall!(Sysno::clone, SIGCHLD, 0u64, 0u64, 0u64, 0u64) };
     if let Ok(0) = ret {
-        let _ = syscall!(Sysno::prctl, PR_SET_NAME, cname.as_ptr());
+        let _ = unsafe { syscall!(Sysno::prctl, PR_SET_NAME, cname.as_ptr()) };
         loop {
             std::thread::sleep(std::time::Duration::from_secs(3600));
         }
