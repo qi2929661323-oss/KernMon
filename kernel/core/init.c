@@ -119,6 +119,24 @@ static const struct proc_ops kernmon_state_fops = {
     .proc_release = single_release,
 };
 
+static int kernmon_state_param_get(char *buffer, const struct kernel_param *kp)
+{
+    return scnprintf(buffer, PAGE_SIZE,
+                     "late_loaded=%d\n"
+                     "sys_call_table=0x%lx\n"
+                     "dispatcher_nr=%d\n"
+                     "version=%d\n",
+                     kernmon_late_loaded, (unsigned long)kernmon_syscall_table, kernmon_dispatcher_nr,
+                     KERNEL_SU_VERSION);
+}
+
+static const struct kernel_param_ops kernmon_state_param_ops = {
+    .get = kernmon_state_param_get,
+};
+
+module_param_cb(kernmon_state, &kernmon_state_param_ops, NULL, 0444);
+MODULE_PARM_DESC(kernmon_state, "KernMon bringup state");
+
 static void kernmon_fix_state_label(void)
 {
     struct file *f;
