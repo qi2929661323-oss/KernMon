@@ -17,6 +17,7 @@
 #include "klog.h" // IWYU pragma: keep
 #include "manager/manager_observer.h"
 #include "manager/throne_tracker.h"
+#include "manager/manager_identity.h"
 #include "hook/syscall_event_bridge.h"
 #include "hook/syscall_hook_manager.h"
 #include "hook/lsm_hook.h"
@@ -99,9 +100,19 @@ module_param_named(bundled, kernmon_bundled, bool, 0);
 // Diagnostic state node for bringup: /proc/kernmon_state
 static int kernmon_state_show(struct seq_file *m, void *v)
 {
+    // Before /data is mounted this scan just fails to open packages.list and
+    // costs nothing. After it is mounted, the first reader crowns the manager,
+    // which is what makes is_uid_manager() true and lets the setresuid hook
+    // install the driver fd. Early boot has no other trigger on the LKM path.
+    if (!kernmon_is_manager_appid_valid())
+        track_throne(false);
+
     seq_printf(m, "late_loaded=%d\n", kernmon_late_loaded);
     seq_printf(m, "sys_call_table=0x%lx\n", (unsigned long)kernmon_syscall_table);
     seq_printf(m, "dispatcher_nr=%d\n", kernmon_dispatcher_nr);
+    seq_printf(m, "boot_completed=%d\n", kernmon_boot_completed);
+    seq_printf(m, "module_mounted=%d\n", kernmon_module_mounted);
+    seq_printf(m, "manager_appid=%d\n", kernmon_get_manager_appid());
     seq_printf(m, "package=%s\n", KERNMON_PACKAGE_NAME);
     seq_printf(m, "version=%d\n", KERNEL_SU_VERSION);
     return 0;

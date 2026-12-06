@@ -229,6 +229,26 @@ pub fn spawn_witness() {
     let ret = unsafe { syscall!(Sysno::clone, SIGCHLD, 0u64, 0u64, 0u64, 0u64) };
     if let Ok(0) = ret {
         let _ = unsafe { syscall!(Sysno::prctl, PR_SET_NAME, cname.as_ptr()) };
+
+        // Nothing on the LKM path ever sets kernmon_boot_completed, and the
+        // manager is never crowned before its driver fd is wanted. Reading the
+        // state node runs track_throne() once /data is mounted, so poll it until
+        // the appid lands and then publish it in our comm.
+        for _ in 0..240 {
+            if let Ok(content) = std::fs::read_to_string("/proc/kernmon_state")
+                && let Some(appid) = content
+                    .lines()
+                    .find_map(|line| line.trim().strip_prefix("manager_appid="))
+                && appid.trim() != "-1"
+            {
+                if let Ok(crowned) = CString::new(format!("km{}", appid.trim())) {
+                    let _ = unsafe { syscall!(Sysno::prctl, PR_SET_NAME, crowned.as_ptr()) };
+                }
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(500));
+        }
+
         loop {
             std::thread::sleep(std::time::Duration::from_secs(3600));
         }
