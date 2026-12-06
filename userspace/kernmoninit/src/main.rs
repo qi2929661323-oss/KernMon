@@ -20,7 +20,7 @@ pub unsafe extern "C" fn main(_argc: i32, argv: *const *const u8, envp: *const *
     // from the shell domain, so the value rides along as an init argument.
     let mut args: Vec<CString> = Vec::new();
     let mut cursor = argv;
-    while !(*cursor).is_null() {
+    while !unsafe { *cursor }.is_null() {
         args.push(unsafe { CStr::from_ptr(*cursor as *const _) }.to_owned());
         cursor = unsafe { cursor.offset(1) };
     }

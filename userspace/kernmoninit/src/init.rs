@@ -184,12 +184,14 @@ fn encode_witness(encoded: &str) -> String {
         let mut fields = part.splitn(2, ':');
         let key = fields.next().unwrap_or("");
         let value = fields.next().unwrap_or("");
+        // capture_bringup_state strips the underscores when it encodes, so the
+        // keys arrive here as lateloaded / syscalltable / dispatchernr.
         match key {
-            "late_loaded" => late = if value == "1" { "1" } else { "0" },
-            "sys_call_table" => {
+            "lateloaded" => late = if value == "1" { "1" } else { "0" },
+            "syscalltable" => {
                 table = if value.trim_start_matches("0x") == "0" { "0" } else { "1" }
             }
-            "dispatcher_nr" => dispatcher = value,
+            "dispatchernr" => dispatcher = value,
             _ => {}
         }
     }
@@ -212,19 +214,19 @@ pub fn spawn_witness() {
         Err(_) => return,
     };
 
-    // SAFETY: single threaded at this point, and the child only renames itself
-    // before parking forever. PR_SET_NAME takes the comm buffer, 16 bytes max.
-    unsafe {
-        match rustix::process::fork() {
-            Ok(rustix::process::Fork::Child) => {
-                use syscalls::{Sysno, syscall};
-                const PR_SET_NAME: i32 = 15;
-                let _ = syscall!(Sysno::prctl, PR_SET_NAME, cname.as_ptr());
-                loop {
-                    std::thread::sleep(std::time::Duration::from_secs(3600));
-                }
-            }
-            _ => {}
+    // This rustix fork has no fork(), so clone with a zero stack gives the same
+    // semantics. SAFETY: single threaded here, and the child only renames itself
+    // before parking forever.
+    const PR_SET_NAME: u64 = 15;
+    const SIGCHLD: u64 = 17;
+
+    use syscalls::{Sysno, syscall};
+
+    let ret = syscall!(Sysno::clone, SIGCHLD, 0u64, 0u64, 0u64, 0u64);
+    if let Ok(0) = ret {
+        let _ = syscall!(Sysno::prctl, PR_SET_NAME, cname.as_ptr());
+        loop {
+            std::thread::sleep(std::time::Duration::from_secs(3600));
         }
     }
 }
