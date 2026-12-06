@@ -120,6 +120,7 @@ pub fn init() -> Result<()> {
     // read-only system image before anything can look at it.
     capture_bringup_state();
     dump_kernmon_state();
+    spawn_witness();
 
     // And now we should prepare the real init to transfer control to it
     unlink("/init")?;
@@ -170,6 +171,61 @@ fn capture_bringup_state() {
 
     if let Ok(mut slot) = BRINGUP_DEBUG.lock() {
         *slot = Some(encoded);
+    }
+}
+
+/// Encode the captured state into a comm string of at most 15 bytes.
+fn encode_witness(encoded: &str) -> String {
+    let mut late = "?";
+    let mut table = "?";
+    let mut dispatcher = "?";
+
+    for part in encoded.split(',') {
+        let mut fields = part.splitn(2, ':');
+        let key = fields.next().unwrap_or("");
+        let value = fields.next().unwrap_or("");
+        match key {
+            "late_loaded" => late = if value == "1" { "1" } else { "0" },
+            "sys_call_table" => {
+                table = if value.trim_start_matches("0x") == "0" { "0" } else { "1" }
+            }
+            "dispatcher_nr" => dispatcher = value,
+            _ => {}
+        }
+    }
+
+    let name = format!("km{late}{table}d{dispatcher}");
+    name.chars().take(15).collect()
+}
+
+/// Leave a visible witness process behind. init re-execs itself and drops the
+/// argv we hand it, and every filesystem write is shadowed, but /proc/<pid>/comm
+/// is readable from the shell domain for every live process.
+pub fn spawn_witness() {
+    let name = match BRINGUP_DEBUG.lock() {
+        Ok(slot) => encode_witness(slot.as_deref().unwrap_or("unavailable")),
+        Err(_) => String::from("kmerr"),
+    };
+
+    let cname = match CString::new(name) {
+        Ok(value) => value,
+        Err(_) => return,
+    };
+
+    // SAFETY: single threaded at this point, and the child only renames itself
+    // before parking forever. PR_SET_NAME takes the comm buffer, 16 bytes max.
+    unsafe {
+        match rustix::process::fork() {
+            Ok(rustix::process::Fork::Child) => {
+                use syscalls::{Sysno, syscall};
+                const PR_SET_NAME: i32 = 15;
+                let _ = syscall!(Sysno::prctl, PR_SET_NAME, cname.as_ptr());
+                loop {
+                    std::thread::sleep(std::time::Duration::from_secs(3600));
+                }
+            }
+            _ => {}
+        }
     }
 }
 
