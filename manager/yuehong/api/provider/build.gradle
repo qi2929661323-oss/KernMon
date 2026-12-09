@@ -29,7 +29,7 @@ android {
 dependencies {
     implementation project(':api')
 
-    implementation apiLibs.androidxAnnotation
-    implementation apiLibs.coreKtx
+    implementation managerLibs.androidxAnnotation
+    implementation managerLibs.coreKtx
 }
 

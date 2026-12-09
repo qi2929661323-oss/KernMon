@@ -30,6 +30,6 @@ android {
 dependencies {
     implementation project(':aidl')
 
-    implementation apiLibs.androidxAnnotation
+    implementation managerLibs.androidxAnnotation
 }
 

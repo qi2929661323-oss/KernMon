@@ -16,5 +16,5 @@ android {
 }
 
 dependencies {
-    implementation serverLibs.androidxAnnotation
+    implementation managerLibs.androidxAnnotation
 }
