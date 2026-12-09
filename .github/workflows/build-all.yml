@@ -227,6 +227,7 @@ jobs:
       - name: cargo build
         env:
           ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
+          BINDGEN_EXTRA_CLANG_ARGS: "-I/usr/include/x86_64-linux-gnu -I/usr/include"
         run: |
           export CC_aarch64_linux_android="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang"
           export AR_aarch64_linux_android="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar"
