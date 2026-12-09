@@ -1,0 +1,293 @@
+name: Build Root Manager
+
+# 一条流水线：固定 keystore → 算常量 → 编 ko → 编 ksud → 编 APK
+on:
+  workflow_dispatch:
+    inputs:
+      kmi:
+        description: 'KMI，如 android12-5.10 / android15-6.6'
+        required: true
+        default: 'android12-5.10'
+      package_name:
+        description: '管理器 applicationId（默认 com.kernmon.root）'
+        required: true
+        default: 'com.kernmon.root'
+      ddk_release:
+        description: 'DDK 镜像版本'
+        required: true
+        default: '20260828'
+      disable_manager_check:
+        description: '关掉管理器签名校验（true=改包名不用重编 ko）'
+        required: true
+        default: 'false'
+        type: choice
+        options: ['true', 'false']
+
+env:
+  KMI: ${{ inputs.kmi }}
+  PKG: ${{ inputs.package_name }}
+  DDK: ${{ inputs.ddk_release }}
+
+jobs:
+  # ============================================================
+  # 1. 从固定 keystore 推导 KSU 需要写进 ko 的两个常量
+  # ============================================================
+  sign-params:
+    name: 推导签名常量
+    runs-on: ubuntu-latest
+    outputs:
+      expected_size: ${{ steps.derive.outputs.expected_size }}
+      expected_hash: ${{ steps.derive.outputs.expected_hash }}
+      keystore_pass: ${{ steps.ks.outputs.pass }}
+      keystore_alias: ${{ steps.ks.outputs.alias }}
+      key_pass: ${{ steps.ks.outputs.keypass }}
+      keystore_b64: ${{ steps.ks.outputs.b64 }}
+      generated: ${{ steps.ks.outputs.generated }}
+    steps:
+      - name: 准备 keystore（有 secret 就用，没有就现场生成）
+        id: ks
+        env:
+          KS_B64: ${{ secrets.KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASS }}
+          ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.KEY_PASS }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > release.jks
+            echo "generated=false"   >> $GITHUB_OUTPUT
+            echo "pass=$KS_PASS"     >> $GITHUB_OUTPUT
+            echo "alias=$ALIAS"      >> $GITHUB_OUTPUT
+            echo "keypass=$KEY_PASS" >> $GITHUB_OUTPUT
+            echo "使用仓库 Secrets 里的固定 keystore"
+          else
+            PASS=$(head -c 48 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 20)
+            keytool -genkeypair -v \
+              -keystore release.jks -alias kernmon \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$PASS" -keypass "$PASS" \
+              -dname "CN=KernMon, OU=Dev, O=KernMon, L=NA, ST=NA, C=CN"
+            echo "generated=true"   >> $GITHUB_OUTPUT
+            echo "pass=$PASS"       >> $GITHUB_OUTPUT
+            echo "alias=kernmon"    >> $GITHUB_OUTPUT
+            echo "keypass=$PASS"    >> $GITHUB_OUTPUT
+            echo "::warning::没配 KEYSTORE_B64，已生成临时 keystore —— 每次签名不同，覆盖安装前要先卸载"
+          fi
+          echo "b64=$(base64 -w 0 release.jks)" >> $GITHUB_OUTPUT
+          ls -l release.jks
+
+      - name: 导出 DER 证书并算 size / sha256
+        id: derive
+        env:
+          KS_PASS: ${{ steps.ks.outputs.pass }}
+          ALIAS:   ${{ steps.ks.outputs.alias }}
+        run: |
+          keytool -exportcert \
+            -alias "$ALIAS" \
+            -keystore release.jks \
+            -storepass "$KS_PASS" \
+            -file cert.der
+
+          SIZE_DEC=$(stat -c%s cert.der)
+          SIZE_HEX=$(printf '0x%04x' "$SIZE_DEC")
+          HASH=$(sha256sum cert.der | awk '{print $1}')
+
+          echo "expected_size=$SIZE_HEX" >> $GITHUB_OUTPUT
+          echo "expected_hash=$HASH"     >> $GITHUB_OUTPUT
+
+          echo "证书大小: $SIZE_HEX ($SIZE_DEC 字节)"
+          echo "证书哈希: $HASH"
+
+      - name: 打包临时 keystore 供下载保存
+        if: steps.ks.outputs.generated == 'true'
+        env:
+          KS_PASS: ${{ steps.ks.outputs.pass }}
+          ALIAS:   ${{ steps.ks.outputs.alias }}
+        run: |
+          {
+            echo "=================================================="
+            echo " 临时 keystore —— 存好这个文件，下次填进 Secrets"
+            echo "=================================================="
+            echo
+            echo "KEYSTORE_B64 = $(base64 -w 0 release.jks)"
+            echo
+            echo "KEYSTORE_PASS = $KS_PASS"
+            echo "KEY_ALIAS     = $ALIAS"
+            echo "KEY_PASS      = $KS_PASS"
+          } > keystore-info.txt
+          cat keystore-info.txt
+
+      - uses: actions/upload-artifact@v4
+        if: steps.ks.outputs.generated == 'true'
+        with:
+          name: keystore-backup
+          path: |
+            release.jks
+            keystore-info.txt
+          retention-days: 90
+
+  # ============================================================
+  # 2. 编 kernelsu.ko（DDK 容器，按 KMI）
+  # ============================================================
+  build-ko:
+    name: 编 ko (${{ inputs.kmi }})
+    needs: sign-params
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/ylarod/ddk-min:${{ inputs.kmi }}-${{ inputs.ddk_release }}
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 编 kernelsu.ko
+        env:
+          ESIZE: ${{ needs.sign-params.outputs.expected_size }}
+          EHASH: ${{ needs.sign-params.outputs.expected_hash }}
+          NOMGR: ${{ inputs.disable_manager_check }}
+        run: |
+          cd kernel
+          ARGS="KSU_PACKAGE_NAME=$PKG"
+          if [ "$NOMGR" = "true" ]; then
+            ARGS="$ARGS CONFIG_KSU_DISABLE_MANAGER=y"
+          else
+            ARGS="$ARGS KSU_EXPECTED_SIZE=$ESIZE KSU_EXPECTED_HASH=$EHASH"
+          fi
+          echo "make $ARGS"
+          CONFIG_KSU=m CC=clang make $ARGS
+
+          ls -lh kernelsu.ko
+          file kernelsu.ko
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ko
+          path: kernel/kernelsu.ko
+          if-no-files-found: error
+
+  # ============================================================
+  # 3. 把 ko 嵌进 ksud，编出 libksud.so
+  # ============================================================
+  build-ksud:
+    name: 编 ksud
+    needs: build-ko
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: ko
+          path: /tmp/ko
+
+      - name: ko 按 KMI 命名塞进 assets
+        run: |
+          mkdir -p userspace/ksud/assets
+          cp /tmp/ko/kernelsu.ko "userspace/ksud/assets/${KMI}_kernelsu.ko"
+          ls -l userspace/ksud/assets/
+
+      - name: 装 Rust target
+        run: |
+          rustup target add aarch64-linux-android
+          rustc --version
+
+      - uses: nttld/setup-ndk@v1
+        id: ndk
+        with:
+          ndk-version: r29
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: userspace/ksud
+          cache-targets: false
+
+      - name: cargo build
+        env:
+          ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
+        run: |
+          export CC_aarch64_linux_android="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang"
+          export AR_aarch64_linux_android="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar"
+          export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$CC_aarch64_linux_android"
+          cargo build --release --target aarch64-linux-android \
+            --manifest-path userspace/ksud/Cargo.toml
+          ls -lh target/aarch64-linux-android/release/ksud
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: libksud
+          path: target/aarch64-linux-android/release/ksud
+          if-no-files-found: error
+
+  # ============================================================
+  # 4. 组装 APK
+  # ============================================================
+  build-apk:
+    name: 编 APK
+    needs: [sign-params, build-ksud]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: libksud
+          path: /tmp/ksud
+
+      - name: libksud.so 放进 jniLibs
+        run: |
+          mkdir -p manager/app/src/main/jniLibs/arm64-v8a
+          cp /tmp/ksud/ksud manager/app/src/main/jniLibs/arm64-v8a/libksud.so
+          chmod +x manager/app/src/main/jniLibs/arm64-v8a/libksud.so
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: 缓存 Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+
+      - name: 写入签名配置
+        env:
+          KS_PASS: ${{ needs.sign-params.outputs.keystore_pass }}
+          KEY_PASS: ${{ needs.sign-params.outputs.key_pass }}
+          ALIAS:   ${{ needs.sign-params.outputs.keystore_alias }}
+        run: |
+          # keystore 在 sign-params 里生成/还原，这里重新生成一份（内容由 pass+alias 决定不了，
+          # 所以直接把 artifact 取回来）
+          {
+            echo "RELEASE_STORE_FILE=release.jks"
+            echo "RELEASE_STORE_PASSWORD=$KS_PASS"
+            echo "RELEASE_KEY_ALIAS=$ALIAS"
+            echo "RELEASE_KEY_PASSWORD=$KEY_PASS"
+          } >> manager/gradle.properties
+          cat manager/gradle.properties | grep RELEASE || true
+
+      - name: 放好 keystore
+        env:
+          KS_B64: ${{ needs.sign-params.outputs.keystore_b64 }}
+        run: |
+          if [ -z "$KS_B64" ]; then echo "::error::没拿到 keystore"; exit 1; fi
+          echo "$KS_B64" | base64 -d > manager/app/release.jks
+          ls -l manager/app/release.jks
+
+      - name: assembleRelease
+        working-directory: manager
+        run: ./gradlew :app:assembleRelease --no-daemon
+
+      - name: 找产物
+        run: find . -name "*.apk" -not -path "*/intermediates/*" -exec ls -lh {} \;
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: |
+            **/build/outputs/apk/release/*.apk
+          if-no-files-found: error

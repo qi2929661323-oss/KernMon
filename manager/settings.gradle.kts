@@ -1,0 +1,51 @@
+@file:Suppress("UnstableApiUsage")
+
+enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
+
+pluginManagement {
+    repositories {
+        google {
+            content {
+                includeGroupByRegex("com\\.android.*")
+                includeGroupByRegex("com\\.google.*")
+                includeGroupByRegex("androidx.*")
+            }
+        }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+        maven("https://jitpack.io")
+    }
+    versionCatalogs {
+        create("managerLibs") {
+            from(files("yuehong/api/api.versions.toml"))
+        }
+    }
+}
+
+rootProject.name = "KernMon"
+include(":app")
+
+// ===== 月虹提权模块 =====
+listOf(
+    "assistant"     to "yuehong/assistant",
+    "api"           to "yuehong/api/api",
+    "aidl"          to "yuehong/api/aidl",
+    "provider"      to "yuehong/api/provider",
+    "shared"        to "yuehong/api/shared",
+    "userservice"   to "yuehong/api/userservice",
+    "shizuku-aidl"  to "yuehong/shizuku/aidl",
+    "shizuku-api"   to "yuehong/shizuku/api",
+    "ghostlock-app" to "yuehong/third_party/ghostlock/app",
+    "profile-core"  to "yuehong/third_party/ghostlock/profile-core",
+    "ghostkey-app"  to "yuehong/third_party/ghostkey/app",
+).forEach { (name, path) ->
+    include(":$name")
+    project(":$name").projectDir = file(path)
+}
