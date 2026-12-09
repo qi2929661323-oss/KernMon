@@ -3,6 +3,7 @@ plugins {
 }
 
 android {
+    compileSdk = 37
     namespace 'moe.shizuku.server'
     buildFeatures {
         buildConfig = false

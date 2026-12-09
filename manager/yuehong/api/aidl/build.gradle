@@ -3,6 +3,7 @@ plugins {
 }
 
 android {
+    compileSdk = 37
     namespace 'com.stellar.aidl'
     buildFeatures {
         buildConfig false
@@ -19,4 +20,3 @@ android {
     }
 }
 
-apply from: file('../publish.gradle')

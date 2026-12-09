@@ -4,6 +4,7 @@ plugins {
 }
 
 android {
+    compileSdk = 37
     namespace 'roro.stellar.shizuku'
     defaultConfig {
         consumerProguardFiles "consumer-rules.pro"

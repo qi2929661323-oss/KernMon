@@ -4,6 +4,7 @@ plugins {
 }
 
 android {
+    compileSdk = 37
     namespace 'roro.stellar.userservice'
     buildFeatures {
         buildConfig false
@@ -31,4 +32,3 @@ dependencies {
     implementation apiLibs.coreKtx
 }
 
-apply from: file('../publish.gradle')

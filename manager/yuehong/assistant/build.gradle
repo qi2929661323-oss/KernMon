@@ -16,6 +16,7 @@ def dirtyFragVrBuild = layout.buildDirectory.dir('native/dirtyfrag-vr')
 def dirtyFragVrJniLibs = layout.buildDirectory.dir('generated/dirtyfrag-vr/jniLibs')
 
 android {
+    compileSdk = 37
     namespace 'roro.stellar.yuehong'
 
     defaultConfig {
