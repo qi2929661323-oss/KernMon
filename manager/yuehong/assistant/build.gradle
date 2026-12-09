@@ -126,6 +126,9 @@ tasks.register('buildDirtyFragVrExtractor', Exec) {
         if (!clang.isFile() || !ar.isFile()) {
             throw new GradleException("Android NDK arm64 linker tools missing under ${toolchain}")
         }
+        // 让 cargo 的报错直接进构建日志，否则失败时只能看到 exit 101
+        standardOutput = System.out
+        errorOutput = System.err
         commandLine(resolveDirtyFragVrCargo(), 'build', '--release', '--features', 'http',
                 '--target', 'aarch64-linux-android', '--target-dir', dirtyFragVrBuild.get().asFile)
         environment 'CC_aarch64_linux_android', clang.absolutePath
