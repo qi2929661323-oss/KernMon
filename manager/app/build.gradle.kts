@@ -183,7 +183,11 @@ android {
         }
 
         ndk {
-            abiFilters += listOf("arm64-v8a", "x86_64", "riscv64")
+            // 月虹提权引擎（dfroot / uhidroot）的内联汇编是纯 AArch64 指令
+            // （stp/ldp/svc #0 等），编到 x86_64/riscv64 必然报 "unknown operand"。
+            // 另外 CI 只产出 arm64-v8a 的 libksud.so，其他 ABI 打包也会缺库。
+            // 上游 KSU 的三 ABI 是给纯 Kotlin 管理器准备的，这里收窄到实机 ABI。
+            abiFilters += listOf("arm64-v8a")
         }
     }
 
