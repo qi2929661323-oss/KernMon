@@ -19,7 +19,7 @@ on:
       disable_manager_check:
         description: '关掉管理器签名校验（true=改包名不用重编 ko）'
         required: true
-        default: 'false'
+        default: 'true'
         type: choice
         options: ['true', 'false']
 
@@ -140,6 +140,7 @@ jobs:
 
       - name: 编 kernelsu.ko
         env:
+          PKG:   ${{ inputs.package_name }}
           ESIZE: ${{ needs.sign-params.outputs.expected_size }}
           EHASH: ${{ needs.sign-params.outputs.expected_hash }}
           NOMGR: ${{ inputs.disable_manager_check }}
@@ -179,6 +180,8 @@ jobs:
           path: /tmp/ko
 
       - name: ko 按 KMI 命名塞进 assets
+        env:
+          KMI: ${{ inputs.kmi }}
         run: |
           mkdir -p userspace/ksud/assets
           cp /tmp/ko/kernelsu.ko "userspace/ksud/assets/${KMI}_kernelsu.ko"
