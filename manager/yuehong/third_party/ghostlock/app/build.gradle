@@ -274,8 +274,20 @@ tasks.register('prepareGhostlockJniLibs', Copy) {
 tasks.register('buildGhostlockExtract', Exec) {
     description = 'Build the upstream Rust OTA/image extractor.'
     def ndkBin = ndkBinDir()
-    def clang = new File(ndkBin, 'aarch64-linux-android34-clang.cmd').absolutePath
-    def ar = new File(ndkBin, 'llvm-ar.exe').absolutePath
+    // 后缀按宿主 OS 决定：Windows 才有 .cmd/.exe，Linux/macOS 无后缀。
+    // 之前这里硬编码 '.cmd'/'.exe'，Linux runner 上拿到不存在的路径，cargo 链接直接 101。
+    def hostOs = System.getProperty('os.name').toLowerCase(Locale.ROOT)
+    def isWindows = hostOs.contains('windows')
+    def clangSuffix = isWindows ? '.cmd' : ''
+    def exeSuffix = isWindows ? '.exe' : ''
+    def clang = new File(ndkBin, "aarch64-linux-android34-clang${clangSuffix}").absolutePath
+    def ar = new File(ndkBin, "llvm-ar${exeSuffix}").absolutePath
+    if (!new File(clang).isFile()) {
+        throw new GradleException("找不到 NDK clang: ${clang}（检查 NDK 版本是否含 API 34）")
+    }
+    if (!new File(ar).isFile()) {
+        throw new GradleException("找不到 NDK llvm-ar: ${ar}")
+    }
     def cargoCommand = [resolveCargoExecutable()]
     if (useOndk()) cargoCommand << '+ondk'
     cargoCommand.addAll(['build', '--release', '--target', 'aarch64-linux-android'])
@@ -284,6 +296,9 @@ tasks.register('buildGhostlockExtract', Exec) {
         cargoCommand.addAll(['-Z', 'build-std-features=optimize_for_size'])
     }
     workingDir extractRoot
+    // 把 cargo 的报错接进构建日志，否则失败只剩 exit 101
+    standardOutput = System.out
+    errorOutput = System.err
     commandLine cargoCommand
     environment 'CC_aarch64_linux_android', clang
     environment 'AR_aarch64_linux_android', ar
