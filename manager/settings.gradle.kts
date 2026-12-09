@@ -23,8 +23,13 @@ dependencyResolutionManagement {
         maven("https://jitpack.io")
     }
     versionCatalogs {
-        create("managerLibs") {
+        // apiLibs：Stellar API 那套（aidl/api/provider/shared/userservice/shizuku-*）
+        create("apiLibs") {
             from(files("yuehong/api/api.versions.toml"))
+        }
+        // managerLibs：月虹 manager 那套（assistant/ghostlock/ghostkey）
+        create("managerLibs") {
+            from(files("yuehong/manager.versions.toml"))
         }
     }
 }

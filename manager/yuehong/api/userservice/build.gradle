@@ -28,7 +28,7 @@ dependencies {
     api project(':shared')
     api project(':api')
 
-    implementation managerLibs.androidxAnnotation
-    implementation managerLibs.coreKtx
+    implementation apiLibs.androidxAnnotation
+    implementation apiLibs.coreKtx
 }
 

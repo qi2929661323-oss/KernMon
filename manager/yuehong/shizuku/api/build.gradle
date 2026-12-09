@@ -25,5 +25,5 @@ android {
 dependencies {
     api project(':shizuku-aidl')
 
-    implementation managerLibs.androidxAnnotation
+    implementation apiLibs.androidxAnnotation
 }
