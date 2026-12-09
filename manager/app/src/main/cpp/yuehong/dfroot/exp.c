@@ -244,7 +244,7 @@ extern uint32_t libcxx_len;
 extern char libcxx_first_inst_copy[];
 extern uint32_t libcxx_ko_target_off;
 
-asm(
+__asm__(
     ".section .rodata\n"
     ".global dfroot_ko_12_5_10_start\n.global dfroot_ko_12_5_10_end\n"
     "dfroot_ko_12_5_10_start:\n.incbin \"" DFROOT_KO_DIR "/dfroot-android12-5.10.ko\"\ndfroot_ko_12_5_10_end:\n"
@@ -264,7 +264,7 @@ asm(
     "dfroot_ko_17_6_18_start:\n.incbin \"" DFROOT_KO_DIR "/dfroot-android17-6.18.ko\"\ndfroot_ko_17_6_18_end:\n"
 );
 
-asm(
+__asm__(
     ".section .rodata\n"
     ".global splice_helper_start\n.global splice_helper_end\n"
     "splice_helper_start:\n.incbin \"" DFROOT_SPLICEHELPER_PATH "\"\nsplice_helper_end:\n"
