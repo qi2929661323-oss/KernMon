@@ -31,22 +31,30 @@
 #include "hook/syscall_event_bridge.h"
 #include "preinit/preinit.h"
 
+// The daemon ships inside the ramdisk as /kernmond. /data is not mounted when
+// this rc snippet is parsed, so the binary cannot live there yet: boot from the
+// ramdisk copy and let it install itself into /data/adb on first start. After
+// that the copy under /data/adb is the one sucompat opens.
+#ifndef KERNMOND_BOOTSTRAP_PATH
+#define KERNMOND_BOOTSTRAP_PATH "/kernmond"
+#endif
+
 // clang-format off
 static const char KERNEL_SU_RC[] =
     "\n"
     "on post-fs-data\n"
     "    start logd\n"
     // We should wait for the post-fs-data finish
-    "    exec u:r:" KERNEL_SU_DOMAIN ":s0 root -- " KERNMOND_PATH " post-fs-data\n"
+    "    exec u:r:" KERNEL_SU_DOMAIN ":s0 root -- " KERNMOND_BOOTSTRAP_PATH " post-fs-data\n"
     "\n"
     "on nonencrypted\n"
-    "    exec u:r:" KERNEL_SU_DOMAIN ":s0 root -- " KERNMOND_PATH " services\n"
+    "    exec u:r:" KERNEL_SU_DOMAIN ":s0 root -- " KERNMOND_BOOTSTRAP_PATH " services\n"
     "\n"
     "on property:vold.decrypt=trigger_restart_framework\n"
-    "    exec u:r:" KERNEL_SU_DOMAIN ":s0 root -- " KERNMOND_PATH " services\n"
+    "    exec u:r:" KERNEL_SU_DOMAIN ":s0 root -- " KERNMOND_BOOTSTRAP_PATH " services\n"
     "\n"
     "on property:sys.boot_completed=1\n"
-    "    exec u:r:" KERNEL_SU_DOMAIN ":s0 root -- " KERNMOND_PATH " boot-completed\n"
+    "    exec u:r:" KERNEL_SU_DOMAIN ":s0 root -- " KERNMOND_BOOTSTRAP_PATH " boot-completed\n"
     "\n"
     "\n";
 // clang-format on
