@@ -138,6 +138,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: 修复 uapi 符号链接
+        run: |
+          # Android 上 core.symlinks=false，checkout 出来的是普通文件
+          if [ ! -d kernel/include/uapi ]; then
+            rm -f kernel/include/uapi
+            ln -s ../../uapi kernel/include/uapi
+          fi
+          ls -la kernel/include/uapi/
+          test -f kernel/include/uapi/app_profile.h && echo "✅ uapi 可解析"
+
+
       - name: 编 kernelsu.ko
         env:
           PKG:   ${{ inputs.package_name }}
@@ -173,6 +184,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: 修复 uapi 符号链接
+        run: |
+          # Android 上 core.symlinks=false，checkout 出来的是普通文件
+          if [ ! -d kernel/include/uapi ]; then
+            rm -f kernel/include/uapi
+            ln -s ../../uapi kernel/include/uapi
+          fi
+          ls -la kernel/include/uapi/
+          test -f kernel/include/uapi/app_profile.h && echo "✅ uapi 可解析"
+
 
       - uses: actions/download-artifact@v4
         with:
@@ -228,6 +250,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: 修复 uapi 符号链接
+        run: |
+          # Android 上 core.symlinks=false，checkout 出来的是普通文件
+          if [ ! -d kernel/include/uapi ]; then
+            rm -f kernel/include/uapi
+            ln -s ../../uapi kernel/include/uapi
+          fi
+          ls -la kernel/include/uapi/
+          test -f kernel/include/uapi/app_profile.h && echo "✅ uapi 可解析"
+
 
       - uses: actions/download-artifact@v4
         with:
