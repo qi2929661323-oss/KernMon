@@ -35,10 +35,7 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = '17'
-    }
-
+    // AGP 9 移除了 android.kotlinOptions；jvmTarget 改为跟随下面的 toolchain
     kotlin {
         jvmToolchain(21)
     }
