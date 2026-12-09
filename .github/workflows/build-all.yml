@@ -47,13 +47,17 @@ jobs:
       - name: 准备 keystore（有 secret 就用，没有就现场生成）
         id: ks
         env:
-          KS_B64: ${{ secrets.KEYSTORE_B64 }}
-          KS_PASS: ${{ secrets.KEYSTORE_PASS }}
+          KS_B64: ${{ secrets.KEYSTORE }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
           ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASS: ${{ secrets.KEY_PASS }}
+          KEY_PASS: ${{ secrets.KEY_PASSWORD }}
         run: |
           if [ -n "$KS_B64" ]; then
-            echo "$KS_B64" | base64 -d > release.jks
+            echo "$KS_B64" | base64 -d > release.jks 2>/dev/null \
+              || { echo "::error::KEYSTORE secret 不是合法 base64"; exit 1; }
+            keytool -list -keystore release.jks -storepass "$KS_PASS" >/dev/null 2>&1 \
+              || { echo "::error::keystore 打不开（密码或内容不对）"; exit 1; }
+            [ -n "$ALIAS" ] || { echo "::error::KEY_ALIAS secret 是空的"; exit 1; }
             echo "generated=false"   >> $GITHUB_OUTPUT
             echo "pass=$KS_PASS"     >> $GITHUB_OUTPUT
             echo "alias=$ALIAS"      >> $GITHUB_OUTPUT
@@ -303,7 +307,7 @@ jobs:
         env:
           KS_PASS: ${{ needs.sign-params.outputs.keystore_pass }}
           KEY_PASS: ${{ needs.sign-params.outputs.key_pass }}
-          ALIAS:   ${{ needs.sign-params.outputs.keystore_alias }}
+          ALIAS:   ${{ needs.sign-params.outputs.keystore_alias || 'kernmon' }}
         run: |
           # keystore 在 sign-params 里生成/还原，这里重新生成一份（内容由 pass+alias 决定不了，
           # 所以直接把 artifact 取回来）
@@ -325,7 +329,10 @@ jobs:
 
       - name: assembleRelease
         working-directory: manager
-        run: ./gradlew :app:assembleRelease --no-daemon
+        run: |
+          # Android 存储丢了 100755，git 里记的是 100644
+          chmod +x gradlew
+          ./gradlew :app:assembleRelease --no-daemon
 
       - name: 找产物
         run: find . -name "*.apk" -not -path "*/intermediates/*" -exec ls -lh {} \;
