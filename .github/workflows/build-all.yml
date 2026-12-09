@@ -74,7 +74,7 @@ jobs:
             echo "pass=$PASS"       >> $GITHUB_OUTPUT
             echo "alias=kernmon"    >> $GITHUB_OUTPUT
             echo "keypass=$PASS"    >> $GITHUB_OUTPUT
-            echo "::warning::没配 KEYSTORE_B64，已生成临时 keystore —— 每次签名不同，覆盖安装前要先卸载"
+            echo "::warning::没配 KEYSTORE secret，已生成临时 keystore —— 每次签名不同，覆盖安装前要先卸载"
           fi
           echo "b64=$(base64 -w 0 release.jks)" >> $GITHUB_OUTPUT
           ls -l release.jks
@@ -321,11 +321,20 @@ jobs:
 
       - name: 放好 keystore
         env:
-          KS_B64: ${{ needs.sign-params.outputs.keystore_b64 }}
+          # 直接从 secrets 读，不走 job output 中转（base64 内容经 output 会丢）
+          KS_B64:  ${{ secrets.KEYSTORE }}
+          KS_B64B: ${{ needs.sign-params.outputs.keystore_b64 }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          ALIAS:   ${{ secrets.KEY_ALIAS }}
         run: |
-          if [ -z "$KS_B64" ]; then echo "::error::没拿到 keystore"; exit 1; fi
-          echo "$KS_B64" | base64 -d > manager/app/release.jks
+          B64="${KS_B64:-$KS_B64B}"
+          if [ -z "$B64" ]; then echo "::error::没拿到 keystore（KEYSTORE secret 为空）"; exit 1; fi
+          echo "$B64" | base64 -d > manager/app/release.jks 2>/dev/null \
+            || { echo "::error::KEYSTORE 不是合法 base64"; exit 1; }
+          keytool -list -keystore manager/app/release.jks -storepass "$KS_PASS" >/dev/null 2>&1 \
+            || { echo "::error::keystore 打不开（密码不对）"; exit 1; }
           ls -l manager/app/release.jks
+          keytool -list -keystore manager/app/release.jks -storepass "$KS_PASS" | grep -i "PrivateKeyEntry" || true
 
       - name: assembleRelease
         working-directory: manager
