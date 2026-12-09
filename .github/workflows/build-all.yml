@@ -264,7 +264,17 @@ jobs:
             ln -s ../../uapi kernel/include/uapi
           fi
           ls -la kernel/include/uapi/
-          test -f kernel/include/uapi/app_profile.h && echo "✅ uapi 可解析"
+          test -f kernel/include/uapi/app_profile.h && echo "✅ kernel uapi 可解析"
+
+          # manager/app 的 cpp 也要 uapi/ksu.h（ksu.h 里 #include "uapi/ksu.h"）
+          # CMake 只加了 target_include_directories(PRIVATE .)，所以必须就地可解析
+          CPP_UAPI=manager/app/src/main/cpp/uapi
+          if [ ! -d "$CPP_UAPI" ]; then
+            rm -f "$CPP_UAPI"
+            ln -s ../../../../../uapi "$CPP_UAPI"
+          fi
+          ls -la "$CPP_UAPI"/
+          test -f "$CPP_UAPI/ksu.h" && echo "✅ cpp uapi 可解析"
 
 
       - uses: actions/download-artifact@v4
