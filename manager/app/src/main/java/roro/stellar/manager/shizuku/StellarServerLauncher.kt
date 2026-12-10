@@ -37,6 +37,11 @@ object StellarServerLauncher {
             "--nice-name=$SERVER_PROCESS_NAME $SERVER_CLASS"
     }
 
+    /** 当前 shell 的 uid；非 0 说明 libsu 没拿到 root，后续 app_process 必然失败。 */
+    private fun currentUid(): Int = runCatching {
+        Shell.cmd("id -u").exec().out.firstOrNull()?.trim()?.toIntOrNull()
+    }.getOrNull() ?: -1
+
     /** server 是否已在跑（按 --nice-name 精确匹配，避免误判同名前缀进程）。 */
     fun isRunning(): Boolean = runCatching {
         val result = Shell.cmd("ps -A -o NAME 2>/dev/null | grep -x $SERVER_PROCESS_NAME").exec()
@@ -48,6 +53,11 @@ object StellarServerLauncher {
      * @return true 表示调用后 server 处于运行状态
      */
     fun start(context: Context): Boolean {
+        val uid = currentUid()
+        if (uid != 0) {
+            Log.e(TAG, "shell 不是 root（id -u = $uid），无法拉起 server")
+            return false
+        }
         if (isRunning()) {
             Log.i(TAG, "stellar_server 已在运行，跳过")
             return true
