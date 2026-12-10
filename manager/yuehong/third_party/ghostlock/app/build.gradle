@@ -203,7 +203,12 @@ tasks.named('preBuild').configure {
 tasks.register('buildGhostlockNative') {
     description = 'Build the upstream GhostLock native executable with the Android NDK.'
     def ndk = resolveNdkDir()
-    def compiler = new File(ndkBinDir(), 'clang++.exe')
+    // 后缀按宿主 OS 决定，别硬编码 .exe（Linux runner 上不存在该文件）
+    def _hostOs = System.getProperty('os.name').toLowerCase(Locale.ROOT)
+    def compiler = new File(ndkBinDir(), "clang++${_hostOs.contains('windows') ? '.exe' : ''}")
+    if (!compiler.isFile()) {
+        throw new GradleException("找不到 NDK clang++: ${compiler}")
+    }
     def output = new File(nativeBuildDir, 'ghostlock')
     def objectDir = new File(nativeBuildDir, 'obj')
     def targetConfigDefine = '-DTARGET_CONFIG_H=' + '\\' + '"kernel/target.h' + '\\' + '"'
@@ -264,7 +269,11 @@ tasks.register('prepareGhostlockJniLibs', Copy) {
     into generatedArm64JniLibs
     rename { 'libghostlock.so' }
     doLast {
-        def strip = new File(ndkBinDir(), 'llvm-strip.exe')
+        def _stripOs = System.getProperty('os.name').toLowerCase(Locale.ROOT)
+        def strip = new File(ndkBinDir(), "llvm-strip${_stripOs.contains('windows') ? '.exe' : ''}")
+        if (!strip.isFile()) {
+            throw new GradleException("找不到 NDK llvm-strip: ${strip}")
+        }
         def code = new ProcessBuilder(strip.absolutePath, '--strip-all', packagedBinary.absolutePath)
                 .inheritIO().start().waitFor()
         if (code != 0) throw new GradleException("llvm-strip failed with ${code}")
