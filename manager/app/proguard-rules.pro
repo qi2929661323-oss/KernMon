@@ -50,4 +50,8 @@
 -dontwarn roro.stellar.server.**
 -dontwarn moe.shizuku.**
 -dontwarn rikka.**
+# hidden API stub 现在随 APK 打包（server 用 implementation 引入），常量类必须保留，
+# 否则 R8 会把它当 dead code 裁掉，app_process 里又要 ClassNotFoundException。
+-keep class android.app.ActivityManagerHidden { *; }
+-keep class android.app.ActivityManagerHidden$* { *; }
 -dontwarn android.app.ActivityManagerHidden
