@@ -28,6 +28,9 @@ object StellarServerLauncher {
     /** 所有 app_process 起法共用的环境前缀：缺 libz.so 时 app_process 直接 link 失败。 */
     private const val ENV_PREFIX = "LD_LIBRARY_PATH=/system/lib64:/system_ext/lib64"
 
+    /** server 的 stdout/stderr 落盘位置，abort 时这是唯一线索。 */
+    const val SERVER_LOG = "/data/local/tmp/stellar_server.log"
+
     fun buildCommand(context: Context): String {
         val apk = context.applicationInfo.sourceDir
         return "$ENV_PREFIX CLASSPATH=$apk app_process /system/bin " +
@@ -49,7 +52,9 @@ object StellarServerLauncher {
             Log.i(TAG, "stellar_server 已在运行，跳过")
             return true
         }
-        val command = "(nohup ${buildCommand(context)} >/dev/null 2>&1 &)"
+        // setsid 让 server 脱离当前 su shell 的会话，shell 退出不会连带回收；
+        // 输出重定向到日志文件而不是 /dev/null，否则 abort 时无从查起。
+        val command = "(setsid ${buildCommand(context)} > $SERVER_LOG 2>&1 &)"
         Log.i(TAG, "启动 stellar_server: $command")
         val result = runCatching { Shell.cmd(command).exec() }.getOrNull()
         if (result == null) {
@@ -72,4 +77,10 @@ object StellarServerLauncher {
             Shell.cmd("pkill -f $SERVER_CLASS").exec()
         }.onFailure { Log.w(TAG, "停止失败", it) }
     }
+
+    /** 读回 server 的启动日志，用于定位 abort / ClassNotFoundException。 */
+    fun readLog(lines: Int = 60): String = runCatching {
+        Shell.cmd("tail -n $lines $SERVER_LOG 2>/dev/null").exec()
+            .out.joinToString("\n")
+    }.getOrElse { "" }
 }
