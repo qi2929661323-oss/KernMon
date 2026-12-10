@@ -414,6 +414,21 @@ fun PrivilegeWorkbenchScreen(
                                     ksudPath = managerTarget?.libKsudPath.orEmpty(),
                                     log = dirtyFragLog,
                                     onLogChanged = { dirtyFragLog = it },
+                                    onFinished = { exitCode ->
+                                        // 越狱跑完（成功）立刻把 Stellar 服务端拉起来，
+                                        // 让 Stellar / GhostKey / GhostLock 的权限通道直接接管，
+                                        // 不必等用户退出再进或手动点无线调试卡片。
+                                        if (exitCode == 0) {
+                                            scope.launch {
+                                                withContext(Dispatchers.IO) {
+                                                    runCatching {
+                                                        StellarServerLauncher.start(context.applicationContext)
+                                                    }
+                                                }
+                                                controller.refreshStatus()
+                                            }
+                                        }
+                                    },
                                 )
                                 WorkbenchMode.GhostLock -> AssistantGhostlockWorkbenchControls(
                                     state = ghostlockState,

@@ -58,6 +58,8 @@ fun DirtyFragVrWorkbenchControls(
     ksudPath: String,
     log: String,
     onLogChanged: (String) -> Unit,
+    /** 运行结束回调，参数为退出码（0 表示成功）。用于越狱后立刻接管权限通道。 */
+    onFinished: (Int) -> Unit = {},
 ) {
     val context = LocalContext.current
     val prefs = remember(context) { dirtyFragPreferences(context) }
@@ -265,6 +267,7 @@ fun DirtyFragVrWorkbenchControls(
                                 },
                             )
                             running = false
+                            onFinished(outcome.getOrNull() ?: -1)
                         }
                     }
                 },
