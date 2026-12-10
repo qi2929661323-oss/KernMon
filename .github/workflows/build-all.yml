@@ -350,9 +350,12 @@ jobs:
 
       - name: 写入签名配置
         env:
-          KS_PASS: ${{ needs.sign-params.outputs.keystore_pass }}
-          KEY_PASS: ${{ needs.sign-params.outputs.key_pass }}
-          ALIAS:   ${{ needs.sign-params.outputs.keystore_alias || 'kernmon' }}
+          # GitHub 会拒绝把可能含 secret 的 job output 传给下游（日志里是
+          # "Skip output 'keystore_pass' since it may contain secret."），
+          # 所以密码和别名一律从这里直接读 secrets，不走 output 中转。
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.KEY_PASSWORD }}
+          ALIAS:   ${{ secrets.KEY_ALIAS }}
         run: |
           # AGP 9 的 apksign 扩展读 KEYSTORE_FILE / KEYSTORE_PASSWORD / KEY_ALIAS / KEY_PASSWORD，
           # 老式 android.signingConfigs 读 RELEASE_*；只写一套会让另一边拿到空密码，
@@ -380,8 +383,7 @@ jobs:
           # 直接从 secrets 读，不走 job output 中转（base64 内容经 output 会丢）
           KS_B64:  ${{ secrets.KEYSTORE }}
           KS_B64B: ${{ needs.sign-params.outputs.keystore_b64 }}
-          # 必须用 sign-params 处理后的口令：空 secret 已被改写成固定值
-          KS_PASS: ${{ needs.sign-params.outputs.keystore_pass }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
           ALIAS:   ${{ secrets.KEY_ALIAS }}
         run: |
           B64="${KS_B64:-$KS_B64B}"
