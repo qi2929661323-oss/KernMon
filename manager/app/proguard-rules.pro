@@ -55,3 +55,6 @@
 -keep class android.app.ActivityManagerHidden { *; }
 -keep class android.app.ActivityManagerHidden$* { *; }
 -dontwarn android.app.ActivityManagerHidden
+
+# stub 里的 @RefineAs 只是编译期记录，运行时不需要 RefineProcessor
+-dontwarn dev.rikka.tools.refine.**
