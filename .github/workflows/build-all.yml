@@ -331,15 +331,26 @@ jobs:
           KEY_PASS: ${{ needs.sign-params.outputs.key_pass }}
           ALIAS:   ${{ needs.sign-params.outputs.keystore_alias || 'kernmon' }}
         run: |
-          # keystore 在 sign-params 里生成/还原，这里重新生成一份（内容由 pass+alias 决定不了，
-          # 所以直接把 artifact 取回来）
+          # AGP 9 的 apksign 扩展读 KEYSTORE_FILE / KEYSTORE_PASSWORD / KEY_ALIAS / KEY_PASSWORD，
+          # 老式 android.signingConfigs 读 RELEASE_*；只写一套会让另一边拿到空密码，
+          # 表现为 "keystore password was incorrect"。两套同时写，并先清掉旧行避免累积。
+          GP=manager/gradle.properties
+          touch "$GP"
+          grep -vE '^(KEYSTORE_FILE|KEYSTORE_PASSWORD|KEY_ALIAS|KEY_PASSWORD|RELEASE_STORE_FILE|RELEASE_STORE_PASSWORD|RELEASE_KEY_ALIAS|RELEASE_KEY_PASSWORD)=' \
+            "$GP" > "$GP.tmp" || true
+          mv "$GP.tmp" "$GP"
           {
+            echo "KEYSTORE_FILE=release.jks"
+            echo "KEYSTORE_PASSWORD=$KS_PASS"
+            echo "KEY_ALIAS=$ALIAS"
+            echo "KEY_PASSWORD=$KEY_PASS"
             echo "RELEASE_STORE_FILE=release.jks"
             echo "RELEASE_STORE_PASSWORD=$KS_PASS"
             echo "RELEASE_KEY_ALIAS=$ALIAS"
             echo "RELEASE_KEY_PASSWORD=$KEY_PASS"
-          } >> manager/gradle.properties
-          cat manager/gradle.properties | grep RELEASE || true
+          } >> "$GP"
+          # 只打印键名，不泄露密码
+          grep -E 'KEYSTORE_|KEY_' "$GP" | sed 's/=.*/=<set>/' || true
 
       - name: 放好 keystore
         env:
