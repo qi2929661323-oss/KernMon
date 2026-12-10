@@ -221,6 +221,7 @@ base {
 dependencies {
     // ===== 月虹提权模块 =====
     implementation(project(":assistant"))
+    implementation(project(":provider"))
     implementation(project(":ghostlock-app"))
     implementation(project(":ghostkey-app"))
 
