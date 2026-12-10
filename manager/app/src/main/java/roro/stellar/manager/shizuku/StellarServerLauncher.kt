@@ -49,10 +49,11 @@ object StellarServerLauncher {
             Log.i(TAG, "stellar_server 已在运行，跳过")
             return true
         }
-        val command = "nohup ${buildCommand(context)} >/dev/null 2>&1 &"
+        val command = "(nohup ${buildCommand(context)} >/dev/null 2>&1 &)"
         Log.i(TAG, "启动 stellar_server: $command")
-        val result = runCatching { Shell.cmd(command).exec() }.getOrElse { error ->
-            Log.e(TAG, "启动失败", error)
+        val result = runCatching { Shell.cmd(command).exec() }.getOrNull()
+        if (result == null) {
+            Log.e(TAG, "启动异常：无法执行 shell 命令")
             return false
         }
         if (!result.isSuccess) {
