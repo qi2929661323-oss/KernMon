@@ -14,6 +14,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -23,6 +24,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -57,6 +59,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
@@ -117,6 +120,17 @@ private enum class WorkbenchMode(val title: String) {
 
 private fun WorkbenchMode.isCurrentlySupported(): Boolean =
     this != WorkbenchMode.DirtyFragVr || android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
+
+private data class ModeMeta(val symbol: String, val hint: String)
+
+private fun WorkbenchMode.meta(): ModeMeta = when (this) {
+    WorkbenchMode.Stellar -> ModeMeta("\u03df", "注入预载 · 需无线调试")
+    WorkbenchMode.DirtyFragVr -> ModeMeta("\u2726", "内核漏洞 · 免 root 首跳")
+    WorkbenchMode.GhostLock -> ModeMeta("\u25c8", "OTA 通道提权")
+    WorkbenchMode.GhostKey -> ModeMeta("\u26bf", "密钥服务提权")
+    WorkbenchMode.VivoWired -> ModeMeta("\u2301", "vivo / iQOO 有线")
+    WorkbenchMode.UhidRoot -> ModeMeta("\u2b21", "UHID 设备注入")
+}
 
 private data class ManagerDisplay(
     val label: String,
@@ -361,8 +375,9 @@ fun PrivilegeWorkbenchScreen(
                         WorkbenchCard(
                             manager = managerDisplay,
                             mode = selectedMode,
+                            busy = modeRunning,
                             onSelectManager = { if (!modeRunning) managerPickerVisible = true },
-                            onSelectMode = { if (!modeRunning) modePickerVisible = true },
+                            onSelectMode = { if (!modeRunning) selectedMode = it },
                             onModeInfo = { modeInfoVisible = true },
                         ) {
                             wirelessActivationHint?.let { hint ->
@@ -545,8 +560,9 @@ private fun WorkbenchAppHeader() {
 private fun WorkbenchCard(
     manager: ManagerDisplay,
     mode: WorkbenchMode,
+    busy: Boolean,
     onSelectManager: () -> Unit,
-    onSelectMode: () -> Unit,
+    onSelectMode: (WorkbenchMode) -> Unit,
     onModeInfo: () -> Unit,
     content: @Composable () -> Unit,
 ) {
@@ -568,14 +584,16 @@ private fun WorkbenchCard(
                 modifier = Modifier.padding(start = 68.dp),
                 color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f),
             )
-            SelectorRow(
-                title = "提权模式",
-                value = mode.title,
-                icon = null,
-                fallbackSymbol = "ϟ",
-                onClick = onSelectMode,
-                infoAction = onModeInfo,
-            )
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+            ) {
+                ModeCards(
+                    selected = mode,
+                    enabled = !busy,
+                    onSelect = onSelectMode,
+                    onInfo = onModeInfo,
+                )
+            }
             HorizontalDivider(
                 modifier = Modifier.padding(horizontal = 18.dp),
                 color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.82f),
@@ -586,6 +604,134 @@ private fun WorkbenchCard(
             ) {
                 content()
             }
+        }
+    }
+}
+
+@Composable
+private fun ModeCards(
+    selected: WorkbenchMode,
+    enabled: Boolean,
+    onSelect: (WorkbenchMode) -> Unit,
+    onInfo: () -> Unit,
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = "提权模式",
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Box(
+                modifier = Modifier
+                    .size(32.dp)
+                    .clip(CircleShape)
+                    .clickable(role = Role.Button, onClick = onInfo)
+                    .semantics { contentDescription = "提权模式说明" },
+                contentAlignment = Alignment.Center,
+            ) {
+                Surface(
+                    modifier = Modifier.size(24.dp),
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text("?", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    }
+                }
+            }
+        }
+        WorkbenchMode.entries.chunked(2).forEach { pair ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                pair.forEach { item ->
+                    ModeCard(
+                        mode = item,
+                        active = item == selected,
+                        usable = enabled && item.isCurrentlySupported(),
+                        modifier = Modifier.weight(1f),
+                        onClick = { onSelect(item) },
+                    )
+                }
+                if (pair.size == 1) Spacer(modifier = Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ModeCard(
+    mode: WorkbenchMode,
+    active: Boolean,
+    usable: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val info = mode.meta()
+    val accent = MaterialTheme.colorScheme.primary
+    val borderColor = when {
+        active -> accent
+        usable -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+        else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)
+    }
+    val container = when {
+        active -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+        else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.30f)
+    }
+    val titleColor = when {
+        active -> MaterialTheme.colorScheme.onPrimaryContainer
+        usable -> MaterialTheme.colorScheme.onSurface
+        else -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+    }
+    Surface(
+        modifier = modifier
+            .clip(RoundedCornerShape(15.dp))
+            .clickable(enabled = usable, onClick = onClick),
+        shape = RoundedCornerShape(15.dp),
+        color = container,
+        border = BorderStroke(if (active) 1.5.dp else 1.dp, borderColor),
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 11.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                Text(
+                    text = info.symbol,
+                    fontSize = 14.sp,
+                    color = if (active) accent else titleColor,
+                )
+                Text(
+                    text = mode.title,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = titleColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Text(
+                text = info.hint,
+                fontSize = 10.sp,
+                lineHeight = 13.sp,
+                color = titleColor.copy(alpha = 0.68f),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }
