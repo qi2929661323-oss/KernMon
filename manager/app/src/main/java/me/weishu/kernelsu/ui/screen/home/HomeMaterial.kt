@@ -93,24 +93,6 @@ fun HomePagerMaterial(
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(13.dp)
         ) {
-            val context = androidx.compose.ui.platform.LocalContext.current
-            if (!state.isRootAvailable) {
-                WarningCard(
-                    message = "未越狱 · 点此选择提权模式",
-                    level = WarningLevel.Notice,
-                    onClick = {
-                        context.startActivity(
-                            android.content.Intent(
-                                context,
-                                me.weishu.kernelsu.ui.JailbreakActivity::class.java,
-                            ),
-                        )
-                    },
-                )
-            }
-            if (state.checkUpdateEnabled) {
-                UpdateCard(state = state, actions = actions)
-            }
             if (state.showManagerPrBuildWarning) {
                 WarningCard(stringResource(id = R.string.home_pr_build_warning), level = WarningLevel.Notice)
             } else if (state.showKernelPrBuildWarning) {
