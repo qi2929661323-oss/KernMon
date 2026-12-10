@@ -102,6 +102,7 @@ import roro.stellar.yuehong.R
 import roro.stellar.yuehong.shell.KernelSuManagerInfo
 import roro.stellar.yuehong.shell.KernelSuManagerSelection
 import roro.stellar.yuehong.shell.KernelSuManagerTarget
+import roro.stellar.manager.shizuku.StellarServerLauncher
 import roro.stellar.yuehong.shell.PrivilegeEscalator
 import roro.stellar.yuehong.shell.StellarShellController
 import roro.stellar.yuehong.shell.StellarStatus
@@ -181,7 +182,14 @@ fun PrivilegeWorkbenchScreen(
         wirelessDebugEnabled = runCatching {
             Settings.Global.getInt(context.contentResolver, "adb_wifi_enabled", 0) == 1
         }.getOrDefault(false)
-        controller.refreshStatus()
+        // Stellar 服务端不是常驻系统服务：binder 拿不到时 refreshStatus() 只会是
+        // Unavailable，Shizuku 兼容层永远不通。这里先通过 app_process + root 把它拉起来。
+        scope.launch {
+            withContext(Dispatchers.IO) {
+                runCatching { StellarServerLauncher.start(context.applicationContext) }
+            }
+            controller.refreshStatus()
+        }
     }
 
     /**
