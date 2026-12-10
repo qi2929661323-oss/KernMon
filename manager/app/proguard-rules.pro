@@ -30,3 +30,21 @@
 -keepclassmembers class * {
     @androidx.annotation.Keep *;
 }
+
+# ===== Stellar / Shizuku 服务端 =====
+# ServerBootstrap 是由 app_process 以类名反射启动的（CLASSPATH=base.apk
+# app_process ... roro.stellar.server.bootstrap.ServerBootstrap），R8 在 APK 里
+# 看不到任何静态引用，会把整个 :server 模块当成 dead code 裁掉，导致运行期
+# ClassNotFoundException 直接 abort。下面整包钉住，不许裁剪、不许改名。
+-keep class roro.stellar.server.** { *; }
+-keep class com.stellar.server.** { *; }
+-keep class com.stellar.api.** { *; }
+-keep class roro.stellar.shizuku.** { *; }
+-keep class moe.shizuku.** { *; }
+-keep class rikka.rish.** { *; }
+-keep class rikka.hidden.** { *; }
+-keep class dev.rikka.shizuku.** { *; }
+-keep class android.app.ActivityManagerHidden { *; }
+-dontwarn roro.stellar.server.**
+-dontwarn moe.shizuku.**
+-dontwarn rikka.**
