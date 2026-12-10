@@ -570,8 +570,24 @@ class PrivilegeEscalator(
         return null
     }
 
-    @Suppress("DEPRECATION")
+    /**
+     * 执行外部命令。
+     *
+     * 优先走 Stellar binder（root/shell 身份，yuehong 原版路径）。但 Stellar 服务端本身
+     * 需要 root 才能拉起，首次提权时 binder 必然不存在——此时退回本进程直接 fork，
+     * 否则「第一次越狱」永远在 startWithBundledPayload 就抛异常。
+     */
     private fun executeProcess(arguments: Array<String>): CommandExecution {
+        return runCatching {
+            executeViaStellar(arguments)
+        }.getOrElse { stellarFailure ->
+            log("Stellar 通道不可用（${stellarFailure.javaClass.simpleName}），退回本地 fork")
+            executeLocally(arguments)
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun executeViaStellar(arguments: Array<String>): CommandExecution {
         val nullableArguments = Array<String?>(arguments.size) { index -> arguments[index] }
         val process = Stellar.newProcess(nullableArguments, null, "/")
         return try {
@@ -584,6 +600,19 @@ class PrivilegeEscalator(
             CommandExecution(output, process.waitFor())
         } finally {
             runCatching { process.destroy() }
+        }
+    }
+
+    private fun executeLocally(arguments: Array<String>): CommandExecution {
+        return try {
+            val builder = ProcessBuilder(*arguments)
+            builder.directory(java.io.File("/"))
+            builder.redirectErrorStream(true)
+            val process = builder.start()
+            val output = process.inputStream.bufferedReader().use { it.readText() }
+            CommandExecution(output, process.waitFor())
+        } catch (error: Throwable) {
+            CommandExecution(error.message ?: error.javaClass.simpleName, -1)
         }
     }
 
