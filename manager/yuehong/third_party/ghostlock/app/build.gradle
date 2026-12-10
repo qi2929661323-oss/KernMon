@@ -211,7 +211,9 @@ tasks.register('buildGhostlockNative') {
     }
     def output = new File(nativeBuildDir, 'ghostlock')
     def objectDir = new File(nativeBuildDir, 'obj')
-    def targetConfigDefine = '-DTARGET_CONFIG_H=' + '\\' + '"kernel/target.h' + '\\' + '"'
+    // ProcessBuilder 不经过 shell，反斜杠不会被吃掉。之前拼成 -DTARGET_CONFIG_H=\"kernel/target.h\"
+    // 会让 clang 把宏定义成字面的 \"kernel/target.h\"，导致 #include TARGET_CONFIG_H 直接失败。
+    def targetConfigDefine = '-DTARGET_CONFIG_H="kernel/target.h"'
     def compileFlags = [
             '-O2', '-flto', '-Wall', '-Wextra', '-Wconversion', '-Wsign-conversion',
             '-Wno-unused-parameter', '-Wno-sign-compare', '-Wno-unused-function',
