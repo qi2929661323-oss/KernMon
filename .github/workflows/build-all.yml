@@ -17,9 +17,9 @@ on:
         required: true
         default: '20260828'
       disable_manager_check:
-        description: '关掉管理器签名校验（true=改包名不用重编 ko）'
+        description: '关掉管理器签名校验（请保持 false：true 会把 is_manager 变成 uid==0，本应用永远拿不到 root）'
         required: true
-        default: 'true'
+        default: 'false'
         type: choice
         options: ['true', 'false']
 
