@@ -5,6 +5,15 @@
 
 #include "kernel/offset.h"
 
+// NDK sysroot 的 <bits/page_size.h>（经 <sys/mman.h>/<unistd.h> 等引入）把
+// PAGE_SIZE 定义成对象式宏 4096，会和下面的 constexpr 同名。预处理器会把
+// "constexpr unsigned long PAGE_SIZE = ..." 展开成非法声明，所以先解除宏，
+// 让 C++ 层重新拥有这个名字。kernelsnitch.h 走独立 include 链并自带
+// "#ifndef PAGE_SIZE"，不受这里影响。
+#ifdef PAGE_SIZE
+#undef PAGE_SIZE
+#endif
+
 namespace ghostlock::kernel {
     inline constexpr unsigned PAGE_SHIFT = 12;
     inline constexpr unsigned long PAGE_SIZE = 1UL << PAGE_SHIFT;
