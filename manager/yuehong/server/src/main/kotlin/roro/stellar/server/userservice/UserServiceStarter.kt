@@ -23,8 +23,8 @@ import roro.stellar.server.util.UserHandleCompat.PER_USER_RANGE
 
 object UserServiceStarter {
     private const val TAG = "StellarUserServiceStarter"
-    private const val EXTRA_BINDER = "roro.stellar.manager.intent.extra.BINDER"
-    private const val EXTRA_CLIENT_BINDER = "roro.stellar.manager.intent.extra.CLIENT_BINDER"
+    private const val EXTRA_BINDER = "com.kernmon.manager.intent.extra.BINDER"
+    private const val EXTRA_CLIENT_BINDER = "com.kernmon.manager.intent.extra.CLIENT_BINDER"
 
     @Suppress("FieldCanBeLocal")
     private var stellarBinder: IBinder? = null
