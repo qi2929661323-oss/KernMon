@@ -264,6 +264,9 @@ dependencies {
     implementation(libs.lsposed.cxx)
 
     implementation(libs.hiddenapibypass)
+    // AdbKey.kt 用 bouncycastle 生成 ADB 密钥证书；主 catalog 之前只在
+    // managerLibs 里定义，app 模块走 libs.* 取不到。
+    implementation(libs.bcpkix)
 
     implementation(libs.miuix.ui)
     implementation(libs.miuix.icons.symbol)

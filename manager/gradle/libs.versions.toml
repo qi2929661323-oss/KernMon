@@ -29,6 +29,7 @@ protobuf = "0.10.1"
 protobuf-protoc = "4.36.2"
 commons-compress = "1.28.0"
 xz = "1.12"
+bcpkix = "1.80"
 
 [plugins]
 agp-app = { id = "com.android.application", version.ref = "agp" }
@@ -105,3 +106,4 @@ protobuf-kotlin-lite = { module = "com.google.protobuf:protobuf-kotlin-lite", ve
 protobuf-protoc = { module = "com.google.protobuf:protoc", version.ref = "protobuf-protoc" }
 commons-compress = { module = "org.apache.commons:commons-compress", version.ref = "commons-compress" }
 xz = { module = "org.tukaani:xz", version.ref = "xz" }
+bcpkix = { module = "org.bouncycastle:bcpkix-jdk18on", version.ref = "bcpkix" }
