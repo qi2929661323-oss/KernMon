@@ -375,4 +375,30 @@
     <string name="script_param_below_min">Must be at least %d</string>
     <string name="script_param_above_max">Must be at most %d</string>
     <string name="script_param_invalid">Invalid value</string>
+
+    <!-- 月虹月蚀侧 ADB 无线配对 / 主题选择所需的文案（合并自 yuehong manager 模块） -->
+    <string name="retry">Retry</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_auto">Auto</string>
+    <string name="pairing_service_found">Pairing service found</string>
+    <string name="enter_pairing_code">Enter pairing code</string>
+    <string name="wireless_debugging_pairing_channel">Wireless Debugging Pairing</string>
+    <string name="pairing_alert_channel">Pairing Alert</string>
+    <string name="searching_pairing_service">Searching for pairing service</string>
+    <string name="pairing_success">Pairing successful</string>
+    <string name="searching_connect_service">Searching for connection service…</string>
+    <string name="pairing_failed_retrying">Pairing failed, retrying…</string>
+    <string name="please_wait_auto_return">Please wait, returning to input screen</string>
+    <string name="connect_service_not_found">Connection service not found</string>
+    <string name="please_open_app_manually">Please open the app to start the service</string>
+    <string name="stop_search">Stop Search</string>
+    <string name="cannot_find_pairing">Can\'t find pairing</string>
+    <string name="pairing_code">Pairing code</string>
+    <string name="enter_pairing_code_action">Enter Pairing Code</string>
+    <string name="pairing_service_not_found">Pairing service not found</string>
+    <string name="ensure_wireless_debugging_open">Make sure the wireless debugging pairing page is open</string>
+    <string name="pairing_in_progress">Pairing in progress</string>
+    <string name="search_stopped">Search stopped</string>
+    <string name="pairing_service_not_found_retry">Pairing service not found, please retry</string>
 </resources>
