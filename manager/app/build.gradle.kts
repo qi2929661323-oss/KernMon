@@ -137,6 +137,10 @@ android {
         jniLibs {
             useLegacyPackaging = true
             excludes += "lib/*/libandroidx.graphics.path.so"
+            // 内置提权 payload 的 SHA-256/长度由 bundled_payloads.json 校验，
+            // AGP 默认 strip 会改变文件长度导致校验失败，必须原样打入。
+            keepDebugSymbols += "**/libksu_*.so"
+            keepDebugSymbols += "**/libbs.so"
         }
     }
 

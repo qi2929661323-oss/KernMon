@@ -1,12 +1,15 @@
 package roro.stellar.manager.ui.features.workbench
 
 import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.provider.Settings
 import android.widget.Toast
+import androidx.core.content.ContextCompat
+import roro.stellar.manager.adb.AdbPairingService
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -167,6 +170,40 @@ fun PrivilegeWorkbenchScreen(
         controller.refreshStatus()
     }
 
+    /**
+     * 无线调试卡片的点击入口：
+     * 1. 无线调试没开 —— 直接跳开发者选项，让用户自己打开开关；
+     * 2. 已开启 —— 启动 [AdbPairingService] 去 mDNS 发现配对服务，
+     *    命中后由通知栏的 RemoteInput 收配对码完成配对，配对成功即拉起提权服务。
+     */
+    fun startWirelessService() {
+        if (!wirelessDebugEnabled) {
+            val opened = runCatching {
+                context.startActivity(
+                    Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
+            }.isSuccess
+            Toast.makeText(
+                context,
+                if (opened) "请在开发者选项里打开「无线调试」" else "请到 设置 → 开发者选项 开启无线调试",
+                Toast.LENGTH_LONG,
+            ).show()
+            return
+        }
+        runCatching {
+            ContextCompat.startForegroundService(context, AdbPairingService.startIntent(context))
+        }.onSuccess {
+            Toast.makeText(context, "正在搜索无线调试配对服务，请留意通知栏", Toast.LENGTH_SHORT).show()
+        }.onFailure { error ->
+            Toast.makeText(
+                context,
+                "启动配对服务失败：${error.message ?: error.javaClass.simpleName}",
+                Toast.LENGTH_LONG,
+            ).show()
+        }
+    }
+
     fun updateManagerTarget(packageName: String, path: String?) {
         managerTarget = path?.takeIf(String::isNotBlank)?.let {
             KernelSuManagerTarget(packageName, it)
@@ -318,13 +355,7 @@ fun PrivilegeWorkbenchScreen(
                         WirelessStatus(
                             wirelessDebugEnabled = wirelessDebugEnabled,
                             stellarStatus = controller.status,
-                            onStart = {
-                                android.widget.Toast.makeText(
-                                    context,
-                                    "无线调试启动未接入",
-                                    android.widget.Toast.LENGTH_SHORT,
-                                ).show()
-                            },
+                            onStart = { startWirelessService() },
                         )
 
                         WorkbenchCard(
