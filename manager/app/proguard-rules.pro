@@ -47,7 +47,7 @@
 -keep class rikka.rish.** { *; }
 -keep class rikka.hidden.** { *; }
 -keep class dev.rikka.shizuku.** { *; }
--keep class android.app.ActivityManagerHidden { *; }
 -dontwarn roro.stellar.server.**
 -dontwarn moe.shizuku.**
 -dontwarn rikka.**
+-dontwarn android.app.ActivityManagerHidden
