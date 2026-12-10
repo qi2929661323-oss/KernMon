@@ -548,7 +548,7 @@ private fun WorkbenchAppHeader() {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = "月虹提权助手",
+            text = "KernMon",
             modifier = Modifier.weight(1f),
             style = MaterialTheme.typography.headlineLarge,
             fontWeight = FontWeight.Bold,
