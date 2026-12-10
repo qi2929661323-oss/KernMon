@@ -444,12 +444,10 @@ class AdbPairingService : Service() {
     }
 
     private fun navigateToStarter(port: Int) {
-        val intent = roro.stellar.manager.ui.features.manager.ManagerActivity.createStarterIntent(
-            this,
-            isRoot = false,
-            host = "127.0.0.1",
-            port = port
-        ).apply {
+        // KernMon 接管后不再有月虹的 ManagerActivity（那是一整套 Compose 旧界面）。
+        // 配对完成直接回到 KernMon 主界面；端口由 StellarSettings 持久化，
+        // 主界面读回后即可发起连接。
+        val intent = Intent(this, me.weishu.kernelsu.ui.MainActivity::class.java).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         }
         startActivity(intent)
