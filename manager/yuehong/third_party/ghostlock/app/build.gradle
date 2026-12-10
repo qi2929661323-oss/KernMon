@@ -230,12 +230,17 @@ tasks.register('buildGhostlockNative') {
             def command = [compiler.absolutePath, '--target=aarch64-linux-android35'] +
                     compileFlags + ['-c', source, '-o', objectFile.absolutePath]
             logger.lifecycle("Compile GhostLock Native: ${source}")
-            def builder = new ProcessBuilder(command).directory(nativeRoot).inheritIO()
+            def builder = new ProcessBuilder(command).directory(nativeRoot)
+            builder.redirectErrorStream(true)
             builder.environment().put('ANDROID_NDK_HOME', ndk.absolutePath)
             builder.environment().put('NDK_ROOT', ndk.absolutePath)
             def process = builder.start()
+            // 必须读走管道，否则编译器写满缓冲区后会阻塞；同时把报错留在日志里
+            def compileOutput = process.inputStream.getText('UTF-8')
             def exitCode = process.waitFor()
             if (exitCode != 0) {
+                logger.error("clang 命令: ${command.join(' ')}")
+                logger.error("clang 输出:\n${compileOutput}")
                 throw new GradleException("GhostLock Native compile failed for ${source} (exit ${exitCode})")
             }
             objectFiles.add(objectFile.absolutePath)
@@ -244,12 +249,16 @@ tasks.register('buildGhostlockNative') {
         def linkCommand = [compiler.absolutePath, '--target=aarch64-linux-android35'] +
                 objectFiles + linkFlags + ['-o', output.absolutePath]
         logger.lifecycle('Link GhostLock Native executable')
-        def linkBuilder = new ProcessBuilder(linkCommand).directory(nativeRoot).inheritIO()
+        def linkBuilder = new ProcessBuilder(linkCommand).directory(nativeRoot)
+        linkBuilder.redirectErrorStream(true)
         linkBuilder.environment().put('ANDROID_NDK_HOME', ndk.absolutePath)
         linkBuilder.environment().put('NDK_ROOT', ndk.absolutePath)
         def linkProcess = linkBuilder.start()
+        def linkOutput = linkProcess.inputStream.getText('UTF-8')
         def linkExitCode = linkProcess.waitFor()
         if (linkExitCode != 0) {
+            logger.error("link 命令: ${linkCommand.join(' ')}")
+            logger.error("link 输出:\n${linkOutput}")
             throw new GradleException("GhostLock Native link failed (exit ${linkExitCode})")
         }
     }
