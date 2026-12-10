@@ -318,26 +318,30 @@ fun PrivilegeWorkbenchScreen(
         WorkbenchMode.VivoWired -> vivoState.running
         WorkbenchMode.UhidRoot -> uhidRootRunning
     }
-    val wirelessPrivilegeReady = wirelessDebugEnabled && controller.status in setOf(
+    // Stellar 服务就绪与否只看 binder 是否连上：root 通道（app_process 拉起 server）
+    // 和无线调试（ADB 自激活）都能达成，不再硬绑 wirelessDebugEnabled，
+    // 否则越狱拿到 root 后仍会被提示「需要先激活无线调试」。
+    val stellarPrivilegeReady = controller.status in setOf(
         StellarStatus.Granted,
         StellarStatus.NeedsPermission,
     )
+    val wirelessPrivilegeReady = stellarPrivilegeReady
     val wirelessActivationHint = when {
         selectedMode == WorkbenchMode.Stellar && !wirelessPrivilegeReady ->
-            if (!wirelessDebugEnabled) "需要先激活无线调试才能使用 Stellar 模式"
-            else "无线调试提权服务未就绪，请点击上方无线调试卡片启动"
+            if (wirelessDebugEnabled) "提权服务未就绪，请点击上方无线调试卡片启动"
+            else "提权服务未就绪：先点「越狱」拿到临时 root，或开启无线调试自激活"
         selectedMode == WorkbenchMode.GhostKey && !wirelessPrivilegeReady ->
-            if (!wirelessDebugEnabled) "需要先激活无线调试才能使用 GhostKey 模式"
-            else "无线调试提权服务未就绪，请点击上方无线调试卡片启动"
+            if (wirelessDebugEnabled) "提权服务未就绪，请点击上方无线调试卡片启动"
+            else "提权服务未就绪：先点「越狱」拿到临时 root，或开启无线调试自激活"
         selectedMode == WorkbenchMode.GhostLock && ghostlockState.shizukuEnabled && !wirelessPrivilegeReady ->
-            if (!wirelessDebugEnabled) "Shizuku 路线需要无线调试；未就绪时不会回退，可在设置中关闭 Shizuku 改用基础路线"
-            else "无线调试提权服务未就绪；Shizuku 路线不会回退，可在设置中关闭 Shizuku 改用基础路线"
+            if (wirelessDebugEnabled) "提权服务未就绪；Shizuku 路线不会回退，可在设置中关闭 Shizuku 改用基础路线"
+            else "提权服务未就绪：先点「越狱」拿到临时 root；Shizuku 路线不回退，也可在设置里关掉"
         selectedMode == WorkbenchMode.GhostLock && ghostlockState.shizukuEnabled &&
             ghostlockState.shizukuStatus != com.ghostlock.app.domain.model.ShizukuStatus.READY ->
             "Shizuku 执行服务未就绪；点击运行会失败且不会回退，可在设置中关闭 Shizuku 改用基础路线"
         selectedMode == WorkbenchMode.UhidRoot && !wirelessPrivilegeReady ->
-            if (!wirelessDebugEnabled) "UHIDRoot 使用 Stellar 自激活；请先开启无线调试"
-            else "Stellar 服务未就绪；UHIDRoot 不会回退到其他权限通道"
+            if (wirelessDebugEnabled) "Stellar 服务未就绪；UHIDRoot 不会回退到其他权限通道"
+            else "提权服务未就绪：先点「越狱」拿到临时 root，或开启无线调试自激活"
         else -> null
     }
     Surface(
