@@ -231,6 +231,10 @@ dependencies {
     implementation(project(":ghostlock-app"))
     implementation(project(":ghostkey-app"))
 
+    // hidden API 编译桩：AdbPairingClient 需要 com.android.org.conscrypt.Conscrypt 的签名。
+    // :server 用 implementation 引入同一 artifact，不向 app 的编译 classpath 传递，故此处单独 compileOnly。
+    compileOnly(libs.hidden.stub)
+
     // prefab native
     implementation(libs.lsposed.cxx)
     implementation(libs.boringssl)
