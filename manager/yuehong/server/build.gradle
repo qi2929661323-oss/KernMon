@@ -6,6 +6,19 @@ plugins {
 
 android {
     namespace 'com.stellar.server'
+    // KernMon 不用月虹那种 subprojects 全局注入，各模块自带版本号
+    compileSdk = 37
+
+    defaultConfig {
+        minSdk 28
+        targetSdk 37
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
+    }
+
     buildFeatures {
         buildConfig = false
     }
