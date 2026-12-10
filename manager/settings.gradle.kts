@@ -14,6 +14,10 @@ pluginManagement {
         mavenCentral()
         gradlePluginPortal()
     }
+
+    plugins {
+        id("dev.rikka.tools.refine") version "4.4.0"
+    }
 }
 
 dependencyResolutionManagement {
@@ -31,6 +35,10 @@ dependencyResolutionManagement {
         create("managerLibs") {
             from(files("yuehong/manager.versions.toml"))
         }
+        // serverLibs：Stellar 服务端（server 模块自带 catalog）
+        create("serverLibs") {
+            from(files("yuehong/server/server.versions.toml"))
+        }
     }
 }
 
@@ -40,6 +48,7 @@ include(":app")
 // ===== 月虹提权模块 =====
 listOf(
     "assistant"     to "yuehong/assistant",
+    "server"        to "yuehong/server",
     "api"           to "yuehong/api/api",
     "aidl"          to "yuehong/api/aidl",
     "provider"      to "yuehong/api/provider",

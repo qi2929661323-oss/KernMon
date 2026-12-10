@@ -222,6 +222,12 @@ dependencies {
     // ===== 月虹提权模块 =====
     implementation(project(":assistant"))
     implementation(project(":provider"))
+    implementation(project(":server"))
+    implementation(project(":shizuku-api"))
+    // Shizuku 兼容层：Manifest 注册的是该库的 rikka.shizuku.ShizukuProvider
+    implementation("dev.rikka.shizuku:provider:13.1.5") {
+        exclude(group = "dev.rikka.shizuku", module = "aidl")
+    }
     implementation(project(":ghostlock-app"))
     implementation(project(":ghostkey-app"))
 

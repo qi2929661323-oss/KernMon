@@ -1,4 +1,6 @@
 [versions]
+hiddenApi = "4.4.0"
+refine = "4.4.0"
 agp = "9.5.3"
 kotlin = "2.5.0"
 compose-bom = "2026.12.00"
@@ -32,6 +34,7 @@ xz = "1.12"
 bcpkix = "1.80"
 
 [plugins]
+refine = { id = "dev.rikka.tools.refine", version.ref = "refine" }
 agp-app = { id = "com.android.application", version.ref = "agp" }
 
 kotlin = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
@@ -97,6 +100,10 @@ okhttp = { module = "com.squareup.okhttp3:okhttp" }
 okhttp-bom = { module = "com.squareup.okhttp3:okhttp-bom", version.ref = "okhttp" }
 
 hiddenapibypass = { module = "org.lsposed.hiddenapibypass:hiddenapibypass", version.ref = "hiddenapibypass" }
+hidden-compat = { module = "dev.rikka.hidden:compat", version.ref = "hiddenApi" }
+hidden-stub = { module = "dev.rikka.hidden:stub", version.ref = "hiddenApi" }
+refine-runtime = { module = "dev.rikka.tools.refine:runtime", version.ref = "refine" }
+refine-annotation = { module = "dev.rikka.tools.refine:annotation", version.ref = "refine" }
 
 material-color-utilities = { module = "com.materialkolor:material-color-utilities", version.ref = "materialkolor" }
 
