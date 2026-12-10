@@ -1,6 +1,5 @@
 package roro.stellar.server
 
-import android.app.ActivityManagerHidden
 import android.app.ActivityManager
 import android.content.pm.PackageManager
 import android.os.Build
@@ -174,16 +173,15 @@ object BinderSender {
         }
 
         if (Build.VERSION.SDK_INT >= 26) {
-            var flags =
-                ActivityManagerHidden.UID_OBSERVER_GONE or ActivityManagerHidden.UID_OBSERVER_IDLE or ActivityManagerHidden.UID_OBSERVER_ACTIVE
+            var flags = UID_OBSERVER_GONE or UID_OBSERVER_IDLE or UID_OBSERVER_ACTIVE
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
-                flags = flags or ActivityManagerHidden.UID_OBSERVER_CACHED
+                flags = flags or UID_OBSERVER_CACHED
             }
             try {
                 ActivityManagerApis.registerUidObserver(
                     UidObserver(),
                     flags,
-                    ActivityManagerHidden.PROCESS_STATE_UNKNOWN,
+                    PROCESS_STATE_UNKNOWN,
                     null
                 )
             } catch (tr: Throwable) {
@@ -191,6 +189,17 @@ object BinderSender {
             }
         }
     }
+
+    // 取自 AOSP ActivityManager / ActivityManagerInternal 的对应常量。
+    // 不引用 dev.rikka.hidden:stub 的 android.app.ActivityManagerHidden：
+    // 该 artifact 同时包含 android.ddm.DdmHandleAppName、android.os.ServiceManager
+    // 等真实系统类，一旦被 R8 打进 APK，app_process 起来后这些类被当作真实实现
+    // 调用，方法体直接抛 RuntimeException("STUB")。
+    private const val UID_OBSERVER_GONE = 0x1
+    private const val UID_OBSERVER_IDLE = 0x2
+    private const val UID_OBSERVER_ACTIVE = 0x4
+    private const val UID_OBSERVER_CACHED = 0x8
+    private const val PROCESS_STATE_UNKNOWN = 9999
 
     fun sendBinderToAuthorizedRunningClients(configManager: ConfigManager) {
         val runningProcesses = getRunningAppProcesses()
