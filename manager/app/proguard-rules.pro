@@ -37,6 +37,9 @@
 # 看不到任何静态引用，会把整个 :server 模块当成 dead code 裁掉，导致运行期
 # ClassNotFoundException 直接 abort。下面整包钉住，不许裁剪、不许改名。
 -keep class roro.stellar.server.** { *; }
+-keep class roro.stellar.userservice.** { *; }
+-keep class roro.stellar.StellarProvider { *; }
+-keep class roro.stellar.StellarApiConstants { *; }
 -keep class com.stellar.server.** { *; }
 -keep class com.stellar.api.** { *; }
 -keep class roro.stellar.shizuku.** { *; }
