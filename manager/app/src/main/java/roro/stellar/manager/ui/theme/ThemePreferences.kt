@@ -3,7 +3,7 @@ package roro.stellar.manager.ui.theme
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.core.content.edit
-import roro.stellar.manager.R
+import me.weishu.kernelsu.R
 import roro.stellar.manager.StellarSettings
 import roro.stellar.manager.StellarSettings.THEME_MODE
 
