@@ -55,9 +55,32 @@ jobs:
           if [ -n "$KS_B64" ]; then
             echo "$KS_B64" | base64 -d > release.jks 2>/dev/null \
               || { echo "::error::KEYSTORE secret 不是合法 base64"; exit 1; }
+            [ -n "$ALIAS" ] || { echo "::error::KEY_ALIAS secret 是空的"; exit 1; }
+
+            # KEYSTORE_PASSWORD secret 为空 → keystore 本身是用空口令创建的。
+            # AGP 9 的 apksign 拿到空 storePassword 会拒签，报 "keystore password was incorrect"。
+            # 这里把外层保护口令改成固定值：证书和私钥完全不动，
+            # 只换 keystore 的保护密码，签名指纹和已编进 ko 的常量都不受影响。
+            if [ -z "$KS_PASS" ]; then
+              NEWPASS="kernmon-ci-store-pass"
+              echo "::warning::KEYSTORE_PASSWORD 为空，把 keystore 密码改为固定值（证书与签名指纹不变）"
+              printf '' > /tmp/empty.pass
+              keytool -storepasswd -keystore release.jks \
+                -storepass "" -new "$NEWPASS" 2>&1 \
+                || keytool -storepasswd -keystore release.jks \
+                     -storepass:file /tmp/empty.pass -new "$NEWPASS" 2>&1 \
+                || { echo "::error::空密码 keystore 改密失败"; exit 1; }
+              keytool -keypasswd -keystore release.jks -alias "$ALIAS" \
+                -storepass "$NEWPASS" -keypass "" -new "$NEWPASS" 2>&1 \
+                || keytool -keypasswd -keystore release.jks -alias "$ALIAS" \
+                     -storepass "$NEWPASS" -keypass:file /tmp/empty.pass -new "$NEWPASS" 2>&1 \
+                || echo "::warning::key 口令改密跳过（多数 keystore 的 key 口令跟随 store 口令）"
+              KS_PASS="$NEWPASS"
+              [ -n "$KEY_PASS" ] || KEY_PASS="$NEWPASS"
+            fi
+
             keytool -list -keystore release.jks -storepass "$KS_PASS" >/dev/null 2>&1 \
               || { echo "::error::keystore 打不开（密码或内容不对）"; exit 1; }
-            [ -n "$ALIAS" ] || { echo "::error::KEY_ALIAS secret 是空的"; exit 1; }
             echo "generated=false"   >> $GITHUB_OUTPUT
             echo "pass=$KS_PASS"     >> $GITHUB_OUTPUT
             echo "alias=$ALIAS"      >> $GITHUB_OUTPUT
@@ -357,7 +380,8 @@ jobs:
           # 直接从 secrets 读，不走 job output 中转（base64 内容经 output 会丢）
           KS_B64:  ${{ secrets.KEYSTORE }}
           KS_B64B: ${{ needs.sign-params.outputs.keystore_b64 }}
-          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          # 必须用 sign-params 处理后的口令：空 secret 已被改写成固定值
+          KS_PASS: ${{ needs.sign-params.outputs.keystore_pass }}
           ALIAS:   ${{ secrets.KEY_ALIAS }}
         run: |
           B64="${KS_B64:-$KS_B64B}"
