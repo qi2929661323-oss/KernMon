@@ -137,6 +137,10 @@ android {
     sourceSets {
         main {
             java.srcDir(buildInfoSrc.get().asFile)
+            // AGP 9 内置 Kotlin 后，sourceSets.main.java 里的 .kt 不再自动进入
+            // Kotlin 编译，必须同时注册到 kotlin 源集，否则生成的 BuildInfo.kt
+            // 会报 Unresolved reference 'BuildInfo'。
+            kotlin.srcDir(buildInfoSrc.get().asFile)
             jniLibs.srcDir(generatedJniLibs.get().asFile)
             // Isolate every GhostLock asset from the other embedded modules.
             assets.setSrcDirs([generatedGhostlockAssets.get().asFile])
