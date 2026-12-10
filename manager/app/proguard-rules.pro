@@ -52,9 +52,14 @@
 -dontwarn rikka.**
 # hidden API stub 现在随 APK 打包（server 用 implementation 引入），常量类必须保留，
 # 否则 R8 会把它当 dead code 裁掉，app_process 里又要 ClassNotFoundException。
--keep class android.app.ActivityManagerHidden { *; }
--keep class android.app.ActivityManagerHidden$* { *; }
+# 只保留主类（常量 UID_OBSERVER_* / PROCESS_STATE_UNKNOWN 在这里）。
+# $5721935 之类的版本化内部类是 @RefineAs 的产物，引用 refine.* 影子类，
+# refine 插件未启用时不生成，必须让 R8 裁掉，否则 Missing class。
+-keep class android.app.ActivityManagerHidden {
+    public static final int *;
+}
 -dontwarn android.app.ActivityManagerHidden
+-dontwarn refine.**
 
 # stub 里的 @RefineAs 只是编译期记录，运行时不需要 RefineProcessor
 -dontwarn dev.rikka.tools.refine.**
