@@ -178,6 +178,22 @@ fun PrivilegeWorkbenchScreen(
     var uhidRootLog by remember { mutableStateOf("") }
     var uhidRootRunning by remember { mutableStateOf(false) }
 
+    // 提权成功后的统一接管：把 Stellar 服务端拉起来，让权限通道立刻可用，
+    // 不用用户退出重进或手动去点无线调试卡片。所有模式共用这一条路径。
+    fun takeOverPrivilegeChannel() {
+        scope.launch {
+            withContext(Dispatchers.IO) {
+                runCatching { StellarServerLauncher.start(context.applicationContext) }
+            }
+            controller.refreshStatus()
+        }
+    }
+
+    // Stellar 模式（含内置 libbs.so 通用引擎）成功后同样自动接管。
+    LaunchedEffect(escalator.successGeneration) {
+        if (escalator.successGeneration > 0) takeOverPrivilegeChannel()
+    }
+
     fun refreshWirelessStatus() {
         wirelessDebugEnabled = runCatching {
             Settings.Global.getInt(context.contentResolver, "adb_wifi_enabled", 0) == 1
@@ -415,19 +431,7 @@ fun PrivilegeWorkbenchScreen(
                                     log = dirtyFragLog,
                                     onLogChanged = { dirtyFragLog = it },
                                     onFinished = { exitCode ->
-                                        // 越狱跑完（成功）立刻把 Stellar 服务端拉起来，
-                                        // 让 Stellar / GhostKey / GhostLock 的权限通道直接接管，
-                                        // 不必等用户退出再进或手动点无线调试卡片。
-                                        if (exitCode == 0) {
-                                            scope.launch {
-                                                withContext(Dispatchers.IO) {
-                                                    runCatching {
-                                                        StellarServerLauncher.start(context.applicationContext)
-                                                    }
-                                                }
-                                                controller.refreshStatus()
-                                            }
-                                        }
+                                        if (exitCode == 0) takeOverPrivilegeChannel()
                                     },
                                 )
                                 WorkbenchMode.GhostLock -> AssistantGhostlockWorkbenchControls(

@@ -175,6 +175,9 @@ class PrivilegeEscalator(
             updateStage(EscalationStage.Done)
             mainHandler.post {
                 result = EscalationResult.RootConfirmed(output, rootCheck.path)
+                // 拿到 root 的这一刻就是该接管的时刻：workbench 监听这个信号
+                // 立刻把 Stellar 服务端以 root 拉起，命令通道随即可用。
+                successGeneration += 1
             }
         } catch (error: Throwable) {
             val reason = error.message?.takeIf(String::isNotBlank) ?: error.javaClass.simpleName
