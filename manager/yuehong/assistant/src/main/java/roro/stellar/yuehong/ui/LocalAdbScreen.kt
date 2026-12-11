@@ -81,6 +81,7 @@ import roro.stellar.yuehong.shell.EscalationResult
 import roro.stellar.yuehong.shell.EscalationStage
 import roro.stellar.yuehong.shell.BundledPayload
 import roro.stellar.yuehong.shell.BundledPayloadCatalog
+import roro.stellar.yuehong.shell.PayloadMatcher
 import roro.stellar.yuehong.shell.CachedLocalPayloadInfo
 import roro.stellar.yuehong.shell.OutputLine
 import roro.stellar.yuehong.shell.PrivilegeEscalator
@@ -655,7 +656,11 @@ fun BundledPayloadDialog(
     onDismiss: () -> Unit,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
-    val filtered = payloads.filter { payload ->
+    // 按本机特征排序：明显不适用本机的沉底，最可能适配的置顶并标注理由。
+    // 排序不改变用户的选择权，只是避免"顺手点第一条 = 拿了别家机型的载荷"。
+    val ranked = remember(payloads) { PayloadMatcher.rank(payloads) }
+    val filtered = ranked.filter { item ->
+        val payload = item.payload
         query.isBlank() ||
             payload.displayName.contains(query, ignoreCase = true) ||
             payload.library.contains(query, ignoreCase = true) ||
@@ -685,7 +690,8 @@ fun BundledPayloadDialog(
                         .heightIn(min = 0.dp, max = 520.dp),
                     verticalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
-                    items(filtered) { payload ->
+                    items(filtered) { item ->
+                        val payload = item.payload
                         TextButton(
                             modifier = Modifier.fillMaxWidth(),
                             onClick = { onSelect(payload) },
@@ -694,10 +700,23 @@ fun BundledPayloadDialog(
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalArrangement = Arrangement.spacedBy(2.dp),
                             ) {
+                                if (item.recommended) {
+                                    Text(
+                                        text = "推荐 · 适配本机",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
                                 Text(
                                     text = payload.label,
                                     fontFamily = FontFamily.Monospace,
                                     style = MaterialTheme.typography.bodySmall,
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Start,
+                                )
+                                Text(
+                                    text = item.reason,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     textAlign = androidx.compose.ui.text.style.TextAlign.Start,
                                 )
                             }
