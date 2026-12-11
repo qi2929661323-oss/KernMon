@@ -78,9 +78,18 @@ object PayloadMatcher {
         var score = 0
         val notes = mutableListOf<String>()
 
+        // 0) 内置 KernelSnitch 通用引擎：靠页碰撞暴力定位内核，不绑定机型或内核版本，
+        //    是 catalog 没收录的设备唯一能走的路，必须先于厂商判定给足权重。
+        val universal = payload.library == ALL_IN_ONE_LIBRARY
+        if (universal) {
+            score += 60
+            notes += "内置内核探测引擎（不限机型）"
+        }
+
         // 1) 厂商
         val vendor = payload.vendor.lowercase(Locale.ROOT).trim()
         when {
+            universal -> Unit
             vendor.isEmpty() -> Unit
             vendor == "other" -> {
                 score += 8
@@ -134,12 +143,6 @@ object PayloadMatcher {
             }
             kv != null -> notes += "需内核 $kv"
             payload.kernelUnknown -> notes += "不限内核"
-        }
-
-        // 5) 内置 all-in-one 引擎：不按机型分片，天然最通用
-        if (payload.library == ALL_IN_ONE_LIBRARY) {
-            score += 25
-            notes += "内置通用引擎"
         }
 
         return Ranked(payload, score, notes.joinToString(" · ").ifBlank { "无匹配信息" })
